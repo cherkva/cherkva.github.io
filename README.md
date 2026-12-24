@@ -11,7 +11,6 @@ Without it the page still shows the date, with a message that the calendar could
 
 Bulgarian text is in the page itself. The English is in the `data-en` attribute of the same element.
 
-## When the domain is connected
+## When cherkva.org is connected
 
-1. Set `cherkva.org` as the custom domain in this repository's Pages settings.
-2. In `index.html`, change `https://cherkva.github.io/cherkva.dev/` to `https://cherkva.dev/`.
+Set `cherkva.org` as the custom domain in this repository's Pages settings.
