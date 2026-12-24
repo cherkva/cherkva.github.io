@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Черква: православен календар и услуги</title>
+<meta name="description" content="Кой празник е днес, пости ли се и какво се яде. Календар и услуги за българската православна общност.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#240c0e);--ink:light-dark(#1d1113,#fdf0ea);--soft:light-dark(#6a5558,#d3b5ae);--line:light-dark(#e3d5d3,#54292c);
+  --red:light-dark(#a8161c,#ff8a80);--band:#a8161c;--stone:light-dark(#1d1113,#0d0405);--plaster:#fff;--mortar:#1d1113;
+  --none:#f6dd95;--dairy:#eda71f;--fish:#2877ad;--oil:#527c28;--strict:#5b2a83;--abstain:light-dark(#1d1113,#fdf0ea)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3,svg text,.week b{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:800}
+.in{max-width:1120px;margin:auto;padding-inline:16px}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid light-dark(#0b57d0,#ffd27a);outline-offset:2px}
+header :focus-visible,.dev :focus-visible,footer :focus-visible{outline-color:#fff}
+header{background:var(--band);color:#fff}
+header .in{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding-block:14px}
+h1{font-size:clamp(38px,5vw,48px);line-height:1}
+header p{flex:1 1 220px;line-height:1.3}
+button,.go{font:600 16px/1.2 "Sofia Sans",system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:4px;cursor:pointer}
+button{background:#fff;color:#1d1113}
+.go{display:inline-flex;align-items:center;margin-top:20px;background:var(--band);color:#fff;text-decoration:none}
+.go:hover{background:#8a1116}
+.today{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:56px;align-items:center;padding-block:40px 52px}
+#arch{display:block;width:100%}
+#arch .ink{fill:var(--ink)}#arch .soft{fill:var(--soft)}#arch.redday .n{fill:var(--red)}
+#arch text{text-anchor:middle}
+.today h2{font-size:clamp(38px,5vw,60px);line-height:1;text-wrap:balance}
+.redday h2{color:var(--red)}
+#names{margin-top:14px}#names li{padding-block:3px}#names .g{font-weight:700;color:var(--red)}#names .f{font-weight:700}
+#note{margin-top:10px;font-weight:600}
+#fast{margin-top:22px;padding:16px 18px;background:var(--c);color:#fff}
+#fast.none,#fast.dairy{color:#1d1113}#fast.abstain{color:var(--bg)}
+#fast h3{font-size:28px;line-height:1.1}
+#fast ul{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-weight:600}
+#fast s{font-weight:400}
+.none{--c:var(--none)}.dairy{--c:var(--dairy)}.fish{--c:var(--fish)}.oil{--c:var(--oil)}.strict{--c:var(--strict)}.abstain{--c:var(--abstain)}
+.services{border-top:1px solid var(--line);padding-block:44px 52px}
+.services h2{font-size:clamp(34px,4vw,44px);line-height:1.05}
+.services h3{font-size:30px;line-height:1.1;margin-top:20px}
+.services p{max-width:66ch;margin-top:6px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:22px}
+.week a{display:flex;flex-direction:column;height:100%;padding:10px 8px 12px;text-decoration:none;line-height:1.3;border-bottom:8px solid var(--c);background:color-mix(in oklab,var(--c) 14%,var(--bg))}
+.week a:hover .t{text-decoration:underline}
+.week b{font-size:40px;line-height:1}
+.week .t{flex:1;margin-block:6px 10px;font-size:14px;overflow-wrap:break-word;hyphens:auto}
+.week small{font-size:14px}.week .redday b{color:var(--red)}
+.dev{background:var(--stone);color:#fff}
+.dev .in{padding-block:36px 28px}
+.dev h2{font-size:34px;line-height:1.1}
+footer{background:var(--stone);color:#fff;font-size:15px}
+footer .in{padding-block:20px 32px}footer p{max-width:80ch}footer p+p{margin-top:8px}
+footer .in::before{content:"";display:block;height:1px;background:#6a5558;margin-bottom:20px}
+@media(max-width:820px){
+  header .in{justify-content:space-between}header p{order:3;flex-basis:100%}
+  .today{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:24px 36px}#arch{max-width:250px;margin:auto}
+  .week{grid-template-columns:minmax(0,1fr)}
+  .week a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:0 10px;align-items:center;border-bottom:0;border-inline-start:8px solid var(--c);padding:8px 10px}
+  .week b{grid-row:1/3}.week .d{grid-column:2;font-size:14px}.week .t{grid-column:2;margin:0;font-size:16px}.week small{grid-column:3;grid-row:1/3;max-width:92px;text-align:end}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1 data-en="Cherkva">Черква</h1>
+  <p data-en="For the Bulgarian Orthodox community">За българската православна общност</p>
+  <button id="lang" lang="en">English</button>
+</div></header>
+<main>
+<div class="in today" id="today">
+  <svg id="arch" viewBox="0 0 380 500" role="img"></svg>
+  <div>
+    <h2 id="title"></h2>
+    <ul id="names"></ul>
+    <p id="note"><noscript>Включете JavaScript, за да видите днешния ден.</noscript></p>
+    <div id="fast" hidden></div>
+    <a class="go" id="open" href="/calendar/" data-en="Open the calendar">Отвори календара</a>
+  </div>
+</div>
+<section class="services"><div class="in">
+  <h2 data-en="Services">Услуги</h2>
+  <h3><a href="/calendar/" data-en="Calendar">Календар</a></h3>
+  <p data-en="Feasts, saints and fasts for any day from 1583 to 2799. See a whole month or year, or download days to the calendar on your phone.">Празници, светци и пости за всеки ден от 1583 до 2799 г. Вижте цял месец или година, или изтеглете дните за календара в телефона си.</p>
+  <ul class="week" id="week"></ul>
+</div></section>
+<section class="dev"><div class="in">
+  <h2 data-en="For developers">За разработчици</h2>
+  <p><span data-en="The software behind these services is listed on">Софтуерът зад тези услуги е описан на</span> <a id="dev" href="https://cherkva.github.io/cherkva.dev/">cherkva.dev</a>.</p>
+</div></section>
+</main>
+<footer><div class="in">
+  <p data-en="An independent project, not an official website of the Bulgarian Orthodox Church. If you cannot keep a fast because of illness or another personal reason, ask your priest.">Независим проект, а не официален сайт на Българската православна църква. Ако не можете да спазвате поста поради болест или друга лична причина, посъветвайте се със свещеник.</p>
+  <p><span data-en="The Patriarchate's own calendar:">Календарът на Патриаршията:</span> <a href="https://bg-patriarshia.bg/calendar">bg-patriarshia.bg/calendar</a></p>
+</div></footer>
+<script src="/calendar/bg-orthodox-calendar.js"></script>
+<script>
+{
+const C = window.BgOrthodoxCalendar, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const T = {
+  bg: { months: ['януари','февруари','март','април','май','юни','юли','август','септември','октомври','ноември','декември'],
+    foods: ['Месо','Яйца и млечни','Риба','Олио и вино','Храна'], old: 'стар стил', page: 'Черква: православен календар и услуги',
+    key: ['Блажи се','Без месо','Риба','Олио','Строг пост','Без храна'], down: 'Календарът не можа да се зареди. Опитайте отново след малко.' },
+  en: { months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    foods: ['Meat','Eggs and dairy','Fish','Oil and wine','Food'], old: 'old style', page: 'Cherkva: Orthodox calendar and services',
+    key: ['No fast','No meat','Fish','Oil','Strict fast','No food'], down: 'The calendar could not be loaded. Please try again shortly.' }
+};
+const LEVELS = ['none','dairy','fish','oil','strict','abstain'];
+// The language is shared with /calendar/, which keeps it under the same key.
+let saved = {}; try { saved = JSON.parse(sessionStorage.getItem('bgcal') || '{}'); } catch {}
+const asked = new URLSearchParams(location.search).get('lang');
+let lang = (asked || saved.lang) === 'en' ? 'en' : 'bg', shown = '';
+const L = n => n[lang] || n.bg;
+const name = o => esc(L(o.name)) + (o.folk ? ` (${esc(L(o.folk))})` : '');
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayMonth = s => `${+s.slice(8)} ${T[lang].months[+s.slice(5, 7) - 1]}`;
+
+// A church doorway: a ring of brick and plaster stones on two pillars, with the date in the opening.
+function drawArch(date, weekday, julian) {
+  const cx = 190, cy = 190, r = 134, R = 184, n = 15, at = (q, a) => `${(cx - q * Math.cos(a)).toFixed(1)} ${(cy - q * Math.sin(a)).toFixed(1)}`;
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI, b = (i + 1) / n * Math.PI;
+    s += `<path d="M${at(r, a)}L${at(R, a)}A${R} ${R} 0 0 1 ${at(R, b)}L${at(r, b)}A${r} ${r} 0 0 0 ${at(r, a)}Z" fill="var(--${i % 2 ? 'plaster' : 'band'})" stroke="var(--mortar)" stroke-width="1.5"/>`;
+  }
+  for (const x of [cx - R, cx + r]) for (let y = cy, k = 0; y < 494; k++) {
+    const h = k % 2 ? 24 : 52;
+    s += `<rect x="${x}" y="${y}" width="${R - r}" height="${h}" fill="var(--${k % 2 ? 'band' : 'plaster'})" stroke="var(--mortar)" stroke-width="1.5"/>`;
+    if (k % 2) s += `<path d="M${x} ${y + 8}h${R - r}M${x} ${y + 16}h${R - r}" stroke="var(--mortar)"/>`;
+    y += h;
+  }
+  s += `<text class="ink" x="190" y="152" font-size="42">${esc(weekday)}</text><text class="ink n" x="190" y="352" font-size="252">${+date.slice(8)}</text>`;
+  s += `<text class="ink" x="190" y="406" font-size="42">${T[lang].months[+date.slice(5, 7) - 1]} ${date.slice(0, 4)}</text>`;
+  if (julian) s += `<text class="soft" x="190" y="444" font-size="25" style="font-weight:600">${dayMonth(julian)}, ${T[lang].old}</text>`;
+  $('arch').innerHTML = s;
+  $('arch').setAttribute('aria-label', `${weekday}, ${dayMonth(date)} ${date.slice(0, 4)}`);
+}
+
+function draw() {
+  const now = new Date(), date = shown = iso(now);
+  $('open').href = '/calendar/#' + date;
+  if (!C) {
+    drawArch(date, now.toLocaleDateString(lang, { weekday: 'long' }));
+    $('note').textContent = T[lang].down;
+    return;
+  }
+  const d = C.day(date), level = d.fasting.level, k = LEVELS.indexOf(level), main = d.observances.find(o => o.name === d.title);
+  drawArch(date, d.weekday[lang], d.julianDate);
+  $('today').classList.toggle('redday', d.red); $('arch').setAttribute('class', d.red ? 'redday' : '');
+  $('title').innerHTML = name(main);
+  $('names').innerHTML = d.observances.filter(o => o !== main).map(o => `<li class="${o.rank === 'great' ? 'g' : o.rank === 'feast' ? 'f' : ''}">${name(o)}</li>`).join('');
+  $('note').textContent = d.notes.map(L).join(' ');
+  const foods = T[lang].foods.slice(0, level === 'strict' || level === 'abstain' ? 5 : 4);
+  $('fast').hidden = false; $('fast').className = level;
+  $('fast').innerHTML = `<h3>${esc(L(d.fasting.name))}</h3>${d.fasting.period ? `<p>${esc(L(d.fasting.period.name))}</p>` : ''}` +
+    (level === 'none' ? '' : `<ul>${foods.map((f, i) => `<li>${i < k ? `<s>${f}</s>` : f}</li>`).join('')}</ul>`);
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6);
+  $('week').innerHTML = C.range(date, iso(end)).map(w => `<li><a class="${w.fasting.level}${w.red ? ' redday' : ''}" href="/calendar/#${w.date}"><b>${+w.date.slice(8)}</b><span class="d">${esc(w.weekday[lang])}</span>` +
+    `<span class="t">${esc(L(w.title))}</span><small>${T[lang].key[LEVELS.indexOf(w.fasting.level)]}</small></a></li>`).join('');
+}
+
+function setLang() {
+  document.documentElement.lang = lang; document.title = T[lang].page;
+  document.querySelectorAll('[data-en]').forEach(e => { e.dataset.bg ??= e.textContent; e.textContent = e.dataset[lang]; });
+  $('lang').textContent = lang === 'bg' ? 'English' : 'Български'; $('lang').lang = lang === 'bg' ? 'en' : 'bg';
+  $('dev').search = '?lang=' + lang;
+  try { sessionStorage.setItem('bgcal', JSON.stringify({ ...saved, lang })); } catch {}
+  draw();
+}
+$('lang').onclick = () => { lang = lang === 'bg' ? 'en' : 'bg'; setLang(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && iso(new Date()) !== shown) draw(); }); // a tab left open overnight
+setLang();
+}
+</script>
+</body>
+</html>
