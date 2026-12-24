@@ -1,0 +1,23 @@
+README.md
+  s_bbb2d462a8b685::t_35e8dd0e58862d 1-17
+favicon.svg
+  s_bbb2d462a8b685::t_c96bbb57004885 1
+index.html
+  s_bbb2d462a8b685::t_3f6ff8eff7334c 1-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7066ae31e4eb4ead19dc0fd0495e4e21150777d1",
+  "prompts": {},
+  "sessions": {
+    "s_bbb2d462a8b685": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ed33ed97-0d47-4c27-be94-42c340cb6b62",
+        "model": "unknown"
+      },
+      "human_author": "Nikolay Kolev <nikolay@users.noreply.github.com>"
+    }
+  }
+}
