@@ -90,6 +90,7 @@ footer .in::before{content:"";display:block;height:1px;background:#6a5558;margin
   <h2 data-en="Services">Услуги</h2>
   <h3><a href="/calendar/" data-en="Calendar">Календар</a></h3>
   <p data-en="Feasts, saints and fasts for any day from 1583 to 2799. See a whole month or year, or download days to the calendar on your phone.">Празници, светци и пости за всеки ден от 1583 до 2799 г. Вижте цял месец или година, или изтеглете дните за календара в телефона си.</p>
+  <p><a href="/calendar/decisions/" data-en="Decisions, and differences from the Typikon and the Patriarchate's calendar">Решения и разлики с Типика и с календара на Патриаршията</a></p>
   <ul class="week" id="week"></ul>
   <h3><a href="/typikon/" data-en="Typikon">Типик</a></h3>
   <p data-en="The order of services for every feast and every case it can fall on, from the 1980 edition of the Holy Synod. Each rule has an address of its own. In Bulgarian.">Редът на богослужението за всеки празник и всеки случай, в който той може да се падне, по изданието на Св. Синод от 1980 г. Всяко правило има собствен адрес.</p>
@@ -117,10 +118,12 @@ const T = {
     key: ['No fast','No meat','Fish','Oil','Strict fast','No food'], down: 'The calendar could not be loaded. Please try again shortly.' }
 };
 const LEVELS = ['none','dairy','fish','oil','strict','abstain'];
-// The language is shared with /calendar/, which keeps it under the same key.
-let saved = {}; try { saved = JSON.parse(sessionStorage.getItem('bgcal') || '{}'); } catch {}
-const asked = new URLSearchParams(location.search).get('lang');
-let lang = (asked || saved.lang) === 'en' ? 'en' : 'bg', shown = '';
+// The language: ?lang= in the address, else the last choice on cherkva.org. /calendar/ keeps it under the same key.
+// On Back or a reload the last choice is the newer one.
+const isLang = l => l === 'bg' || l === 'en', keptLang = () => { try { return localStorage.getItem('lang'); } catch {} };
+const langs = [new URLSearchParams(location.search).get('lang'), keptLang()];
+if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') langs.reverse();
+let lang = langs.find(isLang) || 'bg', shown = '';
 const L = n => n[lang] || n.bg;
 const name = o => esc(L(o.name)) + (o.folk ? ` (${esc(L(o.folk))})` : '');
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -175,10 +178,13 @@ function setLang() {
   document.querySelectorAll('[data-en]').forEach(e => { e.dataset.bg ??= e.textContent; e.textContent = e.dataset[lang]; });
   $('lang').textContent = lang === 'bg' ? 'English' : 'Български'; $('lang').lang = lang === 'bg' ? 'en' : 'bg';
   $('dev').search = '?lang=' + lang;
-  try { sessionStorage.setItem('bgcal', JSON.stringify({ ...saved, lang })); } catch {}
+  const u = new URL(location);
+  if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); try { history.replaceState(null, '', u); } catch {} }
+  try { localStorage.setItem('lang', lang); } catch {}
   draw();
 }
 $('lang').onclick = () => { lang = lang === 'bg' ? 'en' : 'bg'; setLang(); };
+addEventListener('pageshow', e => { if (e.persisted && isLang(keptLang()) && keptLang() !== lang) { lang = keptLang(); setLang(); } }); // Back to a page kept in memory
 document.addEventListener('visibilitychange', () => { if (!document.hidden && iso(new Date()) !== shown) draw(); }); // a tab left open overnight
 setLang();
 }
