@@ -16,6 +16,12 @@ Bulgarian text is in the page itself. The English is in the `data-en` attribute 
 The chosen language is kept in `localStorage` under `lang`, which this page shares with `/calendar/` and `/calendar/decisions/`.
 `?lang=bg` or `?lang=en` in the address sets it. Links to and from cherkva.dev carry it, because another domain cannot read the stored choice.
 
+## Sharing
+
+The `og:` tags in `index.html` and the pictures in `social/` are what Facebook, Viber and the like show beside a link.
+`/en/` is the address to share in English: it has English tags and goes on to `/?lang=en`.
+The pictures are drawn by `social/make.js` in [cherkva/calendar](https://github.com/cherkva/calendar), and the "Share" button is its `share.js`. Give a changed picture a new name, because Facebook keeps the old one under the old address.
+
 ## When cherkva.org is connected
 
 Set `cherkva.org` as the custom domain in this repository's Pages settings.
