@@ -10,16 +10,17 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#240c0e);--ink:light-dark(#1d1113,#fdf0ea);--soft:light-dark(#6a5558,#d3b5ae);--line:light-dark(#e3d5d3,#54292c);
-  --red:light-dark(#a8161c,#ff8a80);--band:#a8161c;--stone:light-dark(#1d1113,#0d0405);--plaster:#fff;--mortar:#1d1113;
-  --none:#f6dd95;--dairy:#eda71f;--fish:#2877ad;--oil:#527c28;--strict:#5b2a83;--abstain:light-dark(#1d1113,#fdf0ea)}
+  --bg:#ffffff;--ink:#1d1113;--soft:#6a5558;--line:#e3d5d3;
+  --red:#a8161c;--band:#a8161c;--stone:#1d1113;--plaster:#fff;--mortar:#1d1113;
+  --none:#f6dd95;--dairy:#eda71f;--fish:#2877ad;--oil:#527c28;--strict:#5b2a83;--abstain:#1d1113;--focus:#0b57d0}
+@media(prefers-color-scheme:dark){:root{--bg:#240c0e;--ink:#fdf0ea;--soft:#d3b5ae;--line:#54292c;--red:#ff8a80;--stone:#0d0405;--abstain:#fdf0ea;--focus:#ffd27a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 h1,h2,h3,svg text,.week b{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:800}
 .in{max-width:1120px;margin:auto;padding-inline:16px}
 a{color:inherit;text-underline-offset:3px}
-:focus-visible{outline:3px solid light-dark(#0b57d0,#ffd27a);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 header :focus-visible,.dev :focus-visible,footer :focus-visible{outline-color:#fff}
 header{background:var(--band);color:#fff}
 header .in{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding-block:14px}
@@ -42,6 +43,7 @@ button{background:#fff;color:#1d1113}
 #fast h3{font-size:28px;line-height:1.1}
 #fast ul{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-weight:600}
 #fast s{font-weight:400}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .none{--c:var(--none)}.dairy{--c:var(--dairy)}.fish{--c:var(--fish)}.oil{--c:var(--oil)}.strict{--c:var(--strict)}.abstain{--c:var(--abstain)}
 .services{border-top:1px solid var(--line);padding-block:44px 52px}
 .services h2{font-size:clamp(34px,4vw,44px);line-height:1.05}
@@ -79,7 +81,7 @@ footer .in::before{content:"";display:block;height:1px;background:#6a5558;margin
 <div class="in today" id="today">
   <svg id="arch" viewBox="0 0 380 500" role="img"></svg>
   <div>
-    <h2 id="title"></h2>
+    <h2 id="title" hidden></h2>
     <ul id="names"></ul>
     <p id="note"><noscript>Включете JavaScript, за да видите днешния ден.</noscript></p>
     <div id="fast" hidden></div>
@@ -111,10 +113,10 @@ const C = window.BgOrthodoxCalendar, $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const T = {
   bg: { months: ['януари','февруари','март','април','май','юни','юли','август','септември','октомври','ноември','декември'],
-    foods: ['Месо','Яйца и млечни','Риба','Олио и вино','Храна'], old: 'стар стил', page: 'Черква: православен календар и услуги',
+    foods: ['Месо','Яйца и млечни','Риба','Олио и вино','Храна'], not: 'Не се разрешава: ', old: 'стар стил', page: 'Черква: православен календар и услуги',
     key: ['Блажи се','Без месо','Риба','Олио','Строг пост','Без храна'], down: 'Календарът не можа да се зареди. Опитайте отново след малко.' },
   en: { months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-    foods: ['Meat','Eggs and dairy','Fish','Oil and wine','Food'], old: 'old style', page: 'Cherkva: Orthodox calendar and services',
+    foods: ['Meat','Eggs and dairy','Fish','Oil and wine','Food'], not: 'Not allowed: ', old: 'old style', page: 'Cherkva: Orthodox calendar and services',
     key: ['No fast','No meat','Fish','Oil','Strict fast','No food'], down: 'The calendar could not be loaded. Please try again shortly.' }
 };
 const LEVELS = ['none','dairy','fish','oil','strict','abstain'];
@@ -146,9 +148,18 @@ function drawArch(date, weekday, julian) {
   s += `<text class="ink" x="190" y="152" font-size="42">${esc(weekday)}</text><text class="ink n" x="190" y="352" font-size="252">${+date.slice(8)}</text>`;
   s += `<text class="ink" x="190" y="406" font-size="42">${T[lang].months[+date.slice(5, 7) - 1]} ${date.slice(0, 4)}</text>`;
   if (julian) s += `<text class="soft" x="190" y="444" font-size="25" style="font-weight:600">${dayMonth(julian)}, ${T[lang].old}</text>`;
-  $('arch').innerHTML = s;
+  $('arch').innerHTML = s; fitArch();
   $('arch').setAttribute('aria-label', `${weekday}, ${dayMonth(date)} ${date.slice(0, 4)}`);
 }
+
+// With another font than ours a line can be wider than the opening, 268 units; then it is pressed together.
+function fitArch() {
+  document.querySelectorAll('#arch text').forEach(t => {
+    t.removeAttribute('textLength');
+    if (t.getComputedTextLength() > 256) { t.setAttribute('textLength', 256); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  });
+}
+document.fonts?.addEventListener?.('loadingdone', fitArch);
 
 function draw() {
   const now = new Date(), date = shown = iso(now);
@@ -161,16 +172,16 @@ function draw() {
   const d = C.day(date), level = d.fasting.level, k = LEVELS.indexOf(level), main = d.observances.find(o => o.name === d.title);
   drawArch(date, d.weekday[lang], d.julianDate);
   $('today').classList.toggle('redday', d.red); $('arch').setAttribute('class', d.red ? 'redday' : '');
-  $('title').innerHTML = name(main);
+  $('title').hidden = false; $('title').innerHTML = name(main);
   $('names').innerHTML = d.observances.filter(o => o !== main).map(o => `<li class="${o.rank === 'great' ? 'g' : o.rank === 'feast' ? 'f' : ''}">${name(o)}</li>`).join('');
   $('note').textContent = d.notes.map(L).join(' ');
   const foods = T[lang].foods.slice(0, level === 'strict' || level === 'abstain' ? 5 : 4);
   $('fast').hidden = false; $('fast').className = level;
   $('fast').innerHTML = `<h3>${esc(L(d.fasting.name))}</h3>${d.fasting.period ? `<p>${esc(L(d.fasting.period.name))}</p>` : ''}` +
-    (level === 'none' ? '' : `<ul>${foods.map((f, i) => `<li>${i < k ? `<s>${f}</s>` : f}</li>`).join('')}</ul>`);
+    (level === 'none' ? '' : `<ul>${foods.map((f, i) => `<li>${i < k ? `<span class="vh">${T[lang].not}</span><s>${f}</s>` : f}</li>`).join('')}</ul>`);
   const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6);
-  $('week').innerHTML = C.range(date, iso(end)).map(w => `<li><a class="${w.fasting.level}${w.red ? ' redday' : ''}" href="/calendar/#${w.date}"><b>${+w.date.slice(8)}</b><span class="d">${esc(w.weekday[lang])}</span>` +
-    `<span class="t">${esc(L(w.title))}</span><small>${T[lang].key[LEVELS.indexOf(w.fasting.level)]}</small></a></li>`).join('');
+  $('week').innerHTML = C.range(date, iso(end)).map(w => `<li><a class="${w.fasting.level}${w.red ? ' redday' : ''}" href="/calendar/#${w.date}"><b>${+w.date.slice(8)}</b> <span class="d">${esc(w.weekday[lang])}</span> ` +
+    `<span class="t">${esc(L(w.title))}</span> <small>${T[lang].key[LEVELS.indexOf(w.fasting.level)]}</small></a></li>`).join('');
 }
 
 function setLang() {
