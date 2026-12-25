@@ -7,6 +7,8 @@ The calendar is not copied here. The page loads `/calendar/bg-orthodox-calendar.
 [cherkva/calendar](https://github.com/cherkva/calendar), so a correction there shows up here too.
 Without it the page still shows the date, with a message that the calendar could not be loaded.
 
+The fonts in `fonts/` are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), unchanged, under the [SIL Open Font License](fonts/OFL.txt).
+
 ## Text and translations
 
 Bulgarian text is in the page itself. The English is in the `data-en` attribute of the same element.
