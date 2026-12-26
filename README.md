@@ -7,7 +7,9 @@ The calendar is not copied here. The page loads `/calendar/bg-orthodox-calendar.
 [cherkva/calendar](https://github.com/cherkva/calendar), so a correction there shows up here too.
 Without it the page still shows the date, with a message that the calendar could not be loaded.
 
-GitHub Pages shows `404.html` for a wrong address at any depth, so its links begin with `/`. The calendar and the Typikon have their own.
+GitHub Pages shows `404.html` for a wrong address at any depth, so its links begin with `/`. The calendar, the Typikon and the Apostle have their own.
+
+`/epistle/` only leads on to `/apostol/`, for those who look for the readings under their English name.
 
 The fonts in `fonts/` are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), unchanged, under the [SIL Open Font License](fonts/OFL.txt).
 
