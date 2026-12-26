@@ -62,10 +62,18 @@ input,button,select{font:600 1.0625rem/1.2 "Sofia Sans",system-ui,sans-serif;min
 .about{max-width:46rem;margin-bottom:24px;padding:14px 18px 16px;background:var(--mark);border-radius:4px;font-size:1rem;line-height:1.45}
 .about h2{font-size:1.5rem;margin-bottom:6px}.about p{text-wrap:pretty}
 .do{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:12px}.do a:not(.go){padding-block:10px}
-.go{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:4px;background:var(--band);color:#fff;font-weight:600;text-decoration:none}.go:hover{background:#8a1116;color:#fff}
+.go{border:0;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:4px;background:var(--band);color:#fff;font-weight:600;text-decoration:none}.go:hover{background:#8a1116;color:#fff}
 .tag{display:inline-block;padding:0 7px;border:1px solid currentColor;border-radius:4px;background:light-dark(#fdeecb,#4d2f12);color:light-dark(#6b3d00,#ffd9a0);font:600 .9375rem/1.4 "Sofia Sans",system-ui,sans-serif;white-space:nowrap}
 h3 .tag{vertical-align:.18em;margin-inline-start:4px}
-.fix{white-space:nowrap}.send p+p{margin-top:12px}.send .legend{margin-top:10px}
+.go:disabled{background:var(--line);color:var(--soft);cursor:default}
+.fix{white-space:nowrap;min-height:0;margin:-8px 0;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.fix:hover{color:var(--red)}
+.send p+p{margin-top:12px}
+.note{max-width:46rem;margin-top:14px;padding:16px 18px 18px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.45 "Sofia Sans",system-ui,sans-serif}
+.note h3{font-size:1.5rem;margin:0 0 4px}.note label{display:block;margin-top:16px;font-weight:600}
+.note .tip{font-size:1rem;line-height:1.4;color:var(--soft);margin:2px 0 8px}.note .do+.hint:empty{display:none}.note .hint+.tip{margin:14px 0 0}
+.note textarea,.note input{display:block;width:100%;padding:10px 12px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.45 "Sofia Sans",system-ui,sans-serif}
+.note textarea{min-height:8rem;resize:vertical}.note [aria-invalid=true]{border-color:var(--red);outline-color:var(--red)}
+.note .do{margin-top:16px}.trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 .head{max-width:46rem;margin-top:28px}
 h1{font-size:clamp(2.125rem,1.4rem + 2.6vw,3.25rem)}
@@ -137,7 +145,7 @@ header :focus-visible,footer :focus-visible{outline-color:#fff}
   .st{grid-template-columns:1fr}.st>b{line-height:1.4}.st>b:empty{display:none}
   .day{padding:14px 14px 16px;margin-inline:-6px}.alt>div{padding:8px 10px;margin-inline:-6px}.alt>b{padding-top:0}
 }
-@media print{header,.about,.send,.fix,#pick,.opts,.toc,.skip,footer p:first-child{display:none}body{font-size:11pt}.day{background:none;border:1px solid #999;break-inside:avoid-page}footer{background:none;color:inherit}}
+@media print{header,.about,.send,.fix,.note,#pick,.opts,.toc,.skip,footer p:first-child{display:none}body{font-size:11pt}.day{background:none;border:1px solid #999;break-inside:avoid-page}footer{background:none;color:inherit}}
 .i::before{content:"";display:inline-block;flex:none;width:1.125em;height:1.125em;margin-inline-end:.45em;vertical-align:-.19em;background:var(--ic,currentColor);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;forced-color-adjust:none}
 .i-book{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M7.3 3.7Q4.5 1.8 .8 2.3V12.9Q4.5 12.4 7.3 14.3zM8.7 3.7Q11.5 1.8 15.2 2.3V12.9Q11.5 12.4 8.7 14.3z'/%3E%3C/svg%3E")}
 .i-calendar{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3.5 1h2v1h5V1h2v1H15v3.5H1V2h2.5zM1 6.5h14V15H1zM3.5 8.5v1.7h2V8.5zm3.5 0v1.7h2V8.5zm3.5 0v1.7h2V8.5zm-7 3v1.7h2v-1.7zm3.5 0v1.7h2v-1.7z'/%3E%3C/svg%3E")}
@@ -156,7 +164,28 @@ header nav{display:flex;gap:20px;font-weight:600}
 <section class="about" aria-labelledby="about">
 <h2 id="about">Чернова за отзиви</h2>
 <p>Тук е целият текст на Божествената литургия за избрания ден. Редът е съставен от компютърна програма по Типика, а част от песните са преведени от изкуствен интелект и са означени с <span class="tag">чернова</span>. Страницата още не е преглеждана от свещеник или певец и засега не е за богослужебна употреба.</p>
-<p class="do"><a class="go" id="send" href="https://github.com/cherkva/cherkva.github.io/issues/new">Изпратете отзив</a> <a href="#iztochnici">Откъде са текстовете</a></p>
+<p class="do"><button type="button" class="go" id="send">Напишете отзив</button> <a href="#iztochnici">Откъде са текстовете</a></p>
+<form class="note" id="note" aria-labelledby="note-h" novalidate hidden>
+<div id="ask">
+<h3 id="note-h">Вашият отзив</h3>
+<p id="about-what"></p>
+<label for="message">Какво забелязахте?</label>
+<p class="tip" id="message-tip">Например грешна дума, по-добър превод, липсващ текст или друг ред във Вашия храм.</p>
+<textarea id="message" name="message" rows="5" maxlength="5000" required aria-describedby="message-tip message-no"></textarea>
+<p class="hint" id="message-no" hidden>Напишете какво забелязахте и тогава изпратете.</p>
+<label for="contact">Как да се свържем с Вас? (по желание)</label>
+<p class="tip" id="contact-tip">Име и имейл или телефон, ако може да Ви попитаме нещо. Кажете и дали сте свещеник или певец.</p>
+<input type="text" id="contact" name="contact" maxlength="300" aria-describedby="contact-tip">
+<p class="trap" aria-hidden="true"><label>Оставете това поле празно <input type="text" name="trap" tabindex="-1" autocomplete="off"></label></p>
+<p class="do"><button type="submit" class="go" id="submit">Изпратете</button> <button type="button" class="plain" id="close">Затворете</button></p>
+<p class="hint" id="failed" role="alert"></p>
+<p class="tip">Отзивът не се публикува. Четат го само хората, които работят по сайта, с помощта на изкуствен интелект. Пазим само написаното тук и деня, за който се отнася.</p>
+</div>
+<div id="thanks" hidden>
+<h3 id="thanks-h" tabindex="-1">Благодарим! Получихме отзива Ви.</h3>
+<p class="do"><button type="button" class="plain" id="another">Напишете още един</button> <button type="button" class="plain" id="done">Затворете</button></p>
+</div>
+</form>
 </section>
 <form id="pick" autocomplete="off">
 <label for="day">Дата</label>
@@ -745,17 +774,13 @@ function source(t, inside) {
   if (t.s === 'sl') return `Служебник, 2022${pg}`;
   return 'Псалтир, 2011';
 }
-// Where readers send what they noticed: a new issue with the day and the text already filled in
-const ISSUES = 'https://github.com/cherkva/cherkva.github.io/issues/new';
-const report = (d, what) => `${ISSUES}?${new URLSearchParams({ title: `Литургия, ${longDate(d)}${what ? `: ${what}` : ''}`,
-  body: `Ден: https://cherkva.org/liturgy/#${d}\n${what ? `Текст: ${what}\n` : ''}\nКакво не е наред:\n\nКак трябва да бъде, и откъде се вижда:\n` })}`;
-// Marks the title of every unreviewed translation, and puts a link for a correction after its source
-function markDrafts(text, day) {
+// Marks the title of every unreviewed translation, and puts a button for a correction after its source
+function markDrafts(text) {
   for (const s of text.querySelectorAll('.draft')) {
     const p = s.closest('p'); let h = p;
     while (h && h.tagName !== 'H3') h = h.previousElementSibling;
     const what = h ? h.firstChild.textContent + (h.childNodes[1]?.data ?? '') : p.textContent.split(':')[0];
-    const fix = link(report(day, what.trim()), 'Предложете поправка');
+    const fix = button('Предложете поправка', () => write(p, fix, what.trim()));
     fix.className = 'fix';
     p.append(/\.$/.test(p.textContent) ? ' ' : '. ', fix);
     if (!h) s.classList.add('tag'); else if (!h.querySelector('.tag')) h.append(' ', el('span.tag', 'чернова'));
@@ -1048,12 +1073,12 @@ function render(d, lit) {
     }
     text.append(sec);
   }
-  text.append(feedback(d), notes(d));
+  text.append(feedback(), notes(d));
   const toc = el('nav.toc', el('h2', 'Съдържание'), el('ul', lit.map(s => el('li', link('#' + s.id, s.title))), el('li', link('#otzivi', 'Отзиви')), el('li', link('#belezhki', 'Бележки и източници'))));
   toc.setAttribute('aria-label', 'Съдържание');
   const body = el('div.with-toc', toc, text); body.id = 'red';
   text.prepend(el('p.legend', 'С получер шрифт са отговорите на певците и кратките думи на четеца. На цветен фон е това, което се сменя според деня.'));
-  markDrafts(text, d.d);
+  markDrafts(text);
   for (const [id, sel] of [['chernova', '.tag'], ['lipsva', '.gap']]) { const e = text.querySelector(sel); if (e) e.closest('h3, p').id = id; }
   root.append(head(d), summary(d), options(), body);
   return root;
@@ -1107,18 +1132,18 @@ function options() {
   return el('div.opts', mk('priest', 'Покажи и тихите молитви и указанията за свещеника', async () => { const y = $('priest').getBoundingClientRect().top; await show(cur, true); scrollBy(0, $('priest').getBoundingClientRect().top - y); $('priest').focus({ preventScroll: true }); }),
     mk('cs', 'Покажи и църковнославянския текст на песните', () => document.querySelectorAll('.csd').forEach(x => { x.open = opt.cs; })));
 }
-function feedback(d) {
+function feedback() {
+  const open = button('Напишете отзив за този ден', () => write(open.parentNode, open)); open.className = 'go';
   const s = el('section', el('h2', 'Отзиви'),
     el('p', 'Търсим мнението на свещеници, певци и миряни: верен ли е редът за деня, добре ли звучат преводите и какво липсва.'),
-    el('p', Object.assign(link(report(d.d), 'Изпратете отзив за този ден'), { className: 'go' })),
-    el('p.legend', 'Бутонът отваря GitHub, където е нужен безплатен профил. Ако нямате, отговорете там, откъдето сте получили връзката към тази страница.'));
+    el('p', open));
   s.id = 'otzivi'; s.className = 'send'; return s;
 }
 function notes(d) {
   const s = el('section.notes', el('h2', 'Бележки и източници')); s.id = 'belezhki';
   if (d.n.length) s.append(el('h3', 'За този ден'), el('ul', d.n.map(x => el('li', x))));
   const from = el('h3', 'Откъде са текстовете'); from.id = 'iztochnici';
-  s.append(from, el('p', 'Източникът стои и под всяка песен и всяко четиво. Правата върху преводите са на техните автори и издатели. Ако сте един от тях и искате промяна, пишете ни.'), el('ul',
+  s.append(from, el('p', 'Източникът стои и под всяка песен и всяко четиво. Правата върху преводите са на техните автори и издатели. Ако сте един от тях и искате промяна, ', link('#otzivi', 'пишете ни'), '.'), el('ul',
     el('li', 'Постоянната част на Литургията е от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г.'),
     el('li', 'Псалмите са от Псалтира на съвременен български, 2011 г. В него не е посочен преводач. Когато един стих стои сам, началната буква и последният препинателен знак са нагодени.'),
     el('li', 'Повечето прокимени пред старозаветните четива на Великия пост са стихове от същия Псалтир. Кои са стиховете и на кой глас се пеят, е по славянския триод.'),
@@ -1165,6 +1190,44 @@ async function load(d) {
   return (await Promise.all([get(`liturgy/${d.lit}.json`), ...parts, ...books, ...songs]))[0];
 }
 
+/* ---- what readers send ---- */
+// There is one form. It opens under the button that was pressed, so the reader keeps their place, and waits in the notice at the top.
+const SEND = 'https://cherkva-feedback.puter.workers.dev/', note = $('note'), place = note.previousElementSibling;
+let pressed, item = '', tried = '', id;
+const about = () => { $('about-what').textContent = `За ${longDate(cur)}${item ? `: ${item}` : ''}`; };
+const written = on => { $('ask').hidden = on; $('thanks').hidden = !on; };
+const missing = on => { $('message').setAttribute('aria-invalid', on); $('message-no').hidden = !on; };
+function write(after, by, what = '') {
+  pressed = by; item = what;
+  written(false); missing(false); $('failed').textContent = ''; about();
+  after.after(note); note.hidden = false; $('message').focus();
+}
+function home() { // a new day replaces the text around the form: what was typed stays in it
+  if (out.contains(note)) { note.hidden = true; place.after(note); item = ''; }
+  about();
+}
+function shut() { note.hidden = true; pressed.focus(); }
+$('send').addEventListener('click', () => write(place, $('send')));
+$('close').addEventListener('click', shut); $('done').addEventListener('click', shut);
+$('another').addEventListener('click', () => { written(false); $('message').focus(); });
+$('message').addEventListener('input', () => missing(false));
+note.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(note), message = f.get('message').trim();
+  if (!message) { missing(true); $('message').focus(); return; }
+  const what = { page: 'liturgy', day: cur, item, message, contact: f.get('contact').trim(), trap: f.get('trap') };
+  // The same words keep the same id, so trying again after a lost answer does not send them twice
+  if (tried !== (tried = JSON.stringify(what))) id = crypto.randomUUID();
+  const b = $('submit'); b.disabled = true; b.textContent = 'Изпраща се…'; $('failed').textContent = '';
+  let status = 0;
+  if (SEND) try { status = (await fetch(SEND, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...what }), signal: AbortSignal.timeout(20000) })).status; } catch (e) { console.error(e); }
+  b.disabled = false; b.textContent = 'Изпратете';
+  if (status === 200) { $('message').value = ''; written(true); $('thanks-h').focus(); return; }
+  $('failed').textContent = !SEND ? 'Това е частно копие на страницата. Отзиви се изпращат от cherkva.org/liturgy.'
+    : status === 429 ? 'В момента идват твърде много отзиви. Почакайте една минута и опитайте пак. Написаното остава тук.'
+      : 'Отзивът не беше изпратен. Проверете връзката с интернет и опитайте пак. Написаното остава тук.';
+});
+
 /* ---- choosing the day ---- */
 const valid = s => /^\d{4}-\d\d-\d\d$/.test(s ?? '') && s >= FIRST && s <= LAST && !Number.isNaN(Date.parse(s)) && move(s, 0) === s;
 const today = () => { const t = isoOf(new Date()); return valid(t) ? t : FIRST; };
@@ -1175,7 +1238,6 @@ async function show(iso, keep) {
   complain(false);
   $('prev').disabled = iso === FIRST; $('next').disabled = iso === LAST; $('today').disabled = iso === today();
   store.set('date', iso);
-  $('send').href = report(iso);
   if (!keep) try { history.replaceState(null, '', '#' + iso); } catch {}
   out.setAttribute('aria-busy', 'true');
   let page, d;
@@ -1185,7 +1247,7 @@ async function show(iso, keep) {
     if (mine !== turn) return;
     page = el('div.fail', el('p', 'Текстовете за този ден не можаха да се заредят. Проверете връзката с интернет и опитайте пак.'), el('p', button('Опитай пак', () => typeof BgOrthodoxCalendar === 'undefined' ? location.reload() : show(cur, true))));
   }
-  out.replaceChildren(page); out.removeAttribute('aria-busy');
+  home(); out.replaceChildren(page); out.removeAttribute('aria-busy');
   if (d) { document.title = `${longDate(iso)}: Литургия за деня`; $('said').textContent = `${longDate(iso)}: ${d.t}`; }
 }
 const fromHash = () => { const h = location.hash.slice(1); return valid(h) ? h : null; };
