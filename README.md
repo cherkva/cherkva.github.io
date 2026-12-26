@@ -9,7 +9,7 @@ Without it the page still shows the date, with a message that the calendar could
 
 GitHub Pages shows `404.html` for a wrong address at any depth, so its links begin with `/`. The calendar, the Typikon and the Apostle have their own.
 
-`/epistle/` only leads on to `/apostol/`, for those who look for the readings under their English name.
+The Apostle is at `/epistle/`. It was at `/apostol/` on its first day, 26 December 2026. `apostol/index.html` and a script in `404.html` lead each link from there to the same page under `/epistle/`.
 
 The fonts in `fonts/` are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), unchanged, under the [SIL Open Font License](fonts/OFL.txt).
 
