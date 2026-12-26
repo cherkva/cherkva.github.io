@@ -11,6 +11,13 @@ GitHub Pages shows `404.html` for a wrong address at any depth, so its links beg
 
 The Epistle book is at `/epistle/`. It was at `/apostol/` on its first day, 26 December 2026. `apostol/index.html` and a script in `404.html` lead each link from there to the same page under `/epistle/`.
 
+## The Liturgy
+
+`liturgy/` is a draft open for feedback: the text of the Divine Liturgy for any date from 1970 to 2099. Readers send corrections as [issues](https://github.com/cherkva/cherkva.github.io/issues) here.
+Its files are written by a build script that is not in this repository, so a change made by hand is lost at the next build.
+It loads the calendar from `/calendar/` and the fonts from `/fonts/`. Until it has been reviewed, the page asks search engines not to list it (`noindex`).
+Each text names its source. The texts belong to their translators and publishers, and no licence is given for them here. Those marked „чернова“ were translated by AI from Church Slavonic, and no person has reviewed them.
+
 The fonts in `fonts/` are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), unchanged, under the [SIL Open Font License](fonts/OFL.txt).
 
 ## Text and translations
