@@ -18,17 +18,18 @@ Its files are written by a build script that is not in this repository, so a cha
 It loads the calendar from `/calendar/` and the fonts from `/fonts/`. Until it has been reviewed, the page asks search engines not to list it (`noindex`).
 Each text names its source. The texts belong to their translators and publishers, and no licence is given for them here. Those marked „чернова“ were translated by AI from Church Slavonic, and no person has reviewed them.
 
-## The Gospel, the Old Testament readings and the hymns
+## The Gospel, the Old Testament readings, the Psalter and the hymns
 
 These are the texts gathered for the Liturgy, as sections of their own, so that other services can be built from them.
 
 - `gospel/`: the four Gospels by chapter, and every reading of the year with the days it is read on. `/gospel/luke/10.38-42_11.27-28/` is Luke 10:38–42; 11:27–28.
 - `old-testament/`: the readings at Vespers in Great Lent and Holy Week.
+- `psalter/`: the 151 psalms, the 20 kathismata, and the services each is read at. The numbers are those of the Septuagint. The text is from a Psalter in modern Bulgarian of 2011 that names no translator. Some of its dashes are missing, and it has not yet been compared with the Synod's Bible.
 - `hymns/`: troparia, kontakia and stichera with their Church Slavonic. Search engines are asked not to list them (`noindex`), because no person has reviewed the translations.
-- `books/`: the style and the scripts that the three share. The dates come from `/calendar/` and `/liturgy/tables.json`.
+- `books/`: the style and the scripts that the four share. The dates come from `/calendar/` and `/liturgy/tables.json`.
 
 The same build script that is not in this repository writes them, so a change made by hand is lost. Published addresses do not change.
-The Bible text is from [Българска патриаршия (https://www.bg-patriarshia.bg)](https://www.bg-patriarshia.bg). The hymns say where each translation comes from. No licence is given for the texts here.
+The Gospel and the Old Testament readings are from [Българска патриаршия (https://www.bg-patriarshia.bg)](https://www.bg-patriarshia.bg). The hymns say where each translation comes from. No licence is given for the texts here.
 
 The fonts in `fonts/` are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), unchanged, under the [SIL Open Font License](fonts/OFL.txt).
 
