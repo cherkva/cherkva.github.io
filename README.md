@@ -24,6 +24,13 @@ Each text names its source. The texts belong to their translators and publishers
 A program puts the order together from the Typikon, whose paragraphs for that evening are printed at the end of the page. What no book at hand has in modern Bulgarian is marked „Липсва“: the hymns of most saints, the weekday hymns of the Octoechos, the Triodion and the Pentecostarion, the readings on the eves of feasts and the prayers of Pentecost.
 Where Vespers is joined with the Liturgy, the page leads to `/liturgy/`. It takes the dates from `/calendar/`, the Epistles from `/liturgy/epistle/` and the fonts from `/fonts/`. The form, the build script, `noindex` and the rule about licences are those of the Liturgy.
 
+## Matins
+
+`matins/` is a draft open for feedback as well: Matins for the Sundays, the great feasts and the saints whose hymns our books have, 14,821 days from 1970 to 2099, `/matins/#2027-01-10`. Bright Week has Paschal Matins. On other days the page leads to the nearest day that has a service: weekdays need a Menaion and the weekday Octoechos, and Holy Week has an order of its own.
+The fixed part is that of the Service Book by Hieromonk Ephrem (2022). The canons, stichera and most other hymns are Fr. Ivan Latkovski's translations. What they lack is a draft by Claude, marked „чернова“, or is marked „Липсва“, mostly the canon of the saint of an ordinary Sunday.
+A program puts the order together from the Typikon, whose paragraphs for that day are printed at the end of the page. The Typikon does not say which Gospel is read on feasts and saints' days. Those references come from Russian tables and have not been checked against a Bulgarian source.
+It takes the dates from `/calendar/`, the Gospels from `/liturgy/`, the theotokia after the troparia from `/vespers/tone/` and the fonts from `/fonts/`. The form, the build script, `noindex` and the rule about licences are those of the Liturgy.
+
 ## The Hours
 
 `hours/` is a draft open for feedback as well: the First, Third, Sixth and Ninth Hours for any date from 1970 to 2099, `/hours/#2026-12-28`. In Great Lent they are the Lenten Hours with the Typika, on the eves of the Nativity and Theophany and on Great Friday the Royal Hours, and in Bright Week the Paschal Hours.
