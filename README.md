@@ -18,13 +18,19 @@ Its files are written by a build script that is not in this repository, so a cha
 It loads the calendar from `/calendar/` and the fonts from `/fonts/`. Until it has been reviewed, the page asks search engines not to list it (`noindex`).
 Each text names its source. The texts belong to their translators and publishers, and no licence is given for them here. Those marked „чернова“ were translated by AI from Church Slavonic, and no person has reviewed them.
 
+## Vespers
+
+`vespers/` is a draft open for feedback too: the order and the text of Vespers for any evening from 1970 to 2099. The date in its address is the evening itself, `/vespers/#2026-12-27`, though the service belongs to the next day.
+A program puts the order together from the Typikon, whose paragraphs for that evening are printed at the end of the page. What no book at hand has in modern Bulgarian is marked „Липсва“: the hymns of most saints, the weekday hymns of the Octoechos, the Triodion and the Pentecostarion, the readings on the eves of feasts and the prayers of Pentecost.
+Where Vespers is joined with the Liturgy, the page leads to `/liturgy/`. It takes the dates from `/calendar/`, the Epistles from `/liturgy/epistle/` and the fonts from `/fonts/`. The form, the build script, `noindex` and the rule about licences are those of the Liturgy.
+
 ## The Gospel, the Old Testament readings, the Psalter and the hymns
 
 These are the texts gathered for the Liturgy, as sections of their own, so that other services can be built from them.
 
 - `gospel/`: the four Gospels by chapter, and every reading of the year with the days it is read on. `/gospel/luke/10.38-42_11.27-28/` is Luke 10:38–42; 11:27–28.
 - `old-testament/`: the readings at Vespers in Great Lent and Holy Week.
-- `psalter/`: the 151 psalms, the 20 kathismata, and the services each is read at. The numbers are those of the Septuagint. The text is from a Psalter in modern Bulgarian of 2011 that names no translator. Some of its dashes are missing, and it has not yet been compared with the Synod's Bible.
+- `psalter/`: the 151 psalms, the 20 kathismata, and the services each is read at. The numbers are those of the Septuagint. The text is from a Psalter in modern Bulgarian of 2011 that names no translator. On 27 December 2026 all 150 psalms were compared with the [Bible of the Bulgarian Patriarchate](https://bg-patriarshia.bg/bible-old-testament-22). It is the same translation, and the misprints and missing dashes were corrected after it.
 - `hymns/`: troparia, kontakia and stichera with their Church Slavonic. Search engines are asked not to list them (`noindex`), because no person has reviewed the translations.
 - `books/`: the style and the scripts that the four share. The dates come from `/calendar/` and `/liturgy/tables.json`.
 

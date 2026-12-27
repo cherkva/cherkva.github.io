@@ -1044,7 +1044,7 @@ function change(d, x) {
   return null;
 }
 
-/* ---- the page of one day ---- */
+/* ---- one step of a service ---- */
 let last;
 function step(who, nodes, cls = '') {
   const b = el('b', who === last ? '' : who);
@@ -1061,6 +1061,8 @@ function plain(x) {
   if (x.h) { st.firstChild.textContent = x.w; last = opt.priest ? x.w : was; }
   return st;
 }
+
+/* ---- the page of one day ---- */
 function render(d, lit) {
   drafts = new Set(); gaps = 0;
   const root = el('article' + (opt.priest ? '' : '.people'));
@@ -1101,7 +1103,7 @@ const LITN = { chr: 'на св. Йоан Златоуст', bas: 'на св. В�
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
 function summary(d) {
   const rows = [], add = (k, v, to) => rows.push(el('dt', k), el('dd', to ? link('#d-' + to, v) : v));
-  const nm = id => { const t = TX.get(id); return `„${t.n.replace(' (име)', '…')}“${t.t ? `, глас ${t.t}` : ''}`; }, reads = (a, f) => a.map(q => f(q) + forDay(q)).join('; ');
+  const nm = id => { const t = TX.get(id); return `${/^Тропар на /.test(t.n) ? t.n : `„${t.n.replace(' (име)', '…')}“`}${t.t ? `, глас ${t.t}` : ''}`; }, reads = (a, f) => a.map(q => f(q) + forDay(q)).join('; ');
   const pre = d.lit === 'pre', at = pre ? 'pre_readings' : null;
   add('Литургия', LITN[d.lit]);
   if (d.sun && d.tro?.some(q => /^res\d/.test(q.id))) add('Глас на седмицата', String(d.tone));
