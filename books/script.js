@@ -1,7 +1,7 @@
-// What the pages of the Gospel, the Old Testament readings and the hymns need a script for: today's reading, the next date of a reading, and the search.
+// What the pages of the Gospel, the Old Testament readings, the Psalter and the hymns need a script for: today's reading, the next date of a reading, and the search.
 // The days come from the calendar (/calendar/) and the order of the Liturgy (order.js with /liturgy/tables.json). Without them the pages only lack the dates.
 import { makeOrder } from './order.js';
-import { address, MATINS, matinsBy } from './places.js';
+import { address, kathismataBy, MATINS, matinsBy } from './places.js';
 const C = window.BgOrthodoxCalendar, $ = id => document.getElementById(id), root = document.querySelector('link[rel="stylesheet"]').getAttribute('href').replace('books/style.css', '');
 const matins = matinsBy(C), pad = n => String(n).padStart(2, '0'), now = new Date();
 // The date n days from today, by the reader's own clock
@@ -42,6 +42,10 @@ async function showToday(box) {
     if (m) p.append('На утренята: ', read(MATINS[m - 1]), `, ${m}. утринно евангелие. `);
     if (o.go?.length) p.append('На Литургията: ', ...o.go.flatMap((q, i) => [i ? '; ' : '', read(q.r), q.of ? ` (${q.of})` : '']), '. ', link(`/liturgy/#${today}`, 'Цялата Литургия за днес'), '.');
     else p.append(o.lit ? 'На Литургията днес не се чете евангелие.' : o.why ?? 'Днес няма Литургия.');
+  } else if (box.dataset.section === 'psalter') {
+    const k = kathismataBy(C)(today), to = n => link(`${root}psalter/kathisma/${n}/`, `${n}.`), many = a => a.flatMap((n, i) => [i === 0 ? '' : i === a.length - 1 ? ' и ' : ', ', to(n)]), HOUR = { 1: 'първия', 3: 'третия', 6: 'шестия', 9: 'деветия' };
+    if (!k) p.append('От Велики четвъртък до събота на Светлата седмица катизми не се четат.');
+    else p.append('По Типика днес се четат: на утренята ', ...many(k.matins), whole(' катизма'), ...k.hours.flatMap(([h, n]) => [`, на ${HOUR[h]} час `, to(n)]), ...k.vespers ? [', на вечернята ', to(k.vespers)] : ['; на вечернята няма катизма'], k.vespers ? '' : '.');
   } else {
     const all = [...document.querySelectorAll('.weeks [data-days]')], a = all.find(a => +a.dataset.days === x.daysFromPascha);
     if (a) p.append(`Четивата за днес: `, link(a.getAttribute('href'), a.nextElementSibling.textContent), '.');
@@ -56,12 +60,13 @@ if (box) (C ? showToday(box) : Promise.reject()).catch(() => { box.hidden = true
 const q = $('q'), MOST = 40;
 const words = s => s.toLowerCase().normalize('NFD').replace(/[\u0300\u0301]/g, '').normalize('NFC').match(/[\p{L}\d]+/gu) ?? [];
 const SMALL = new Set(['св', 'свети', 'света', 'на', 'в', 'във', 'и', 'от', 'за', 'г', 'ден', 'евангелие', 'евангелието', 'глава', 'гл', 'стих', 'ст', 'тропар', 'кондак']);
-const NAMES = { Мт: ['мт', 'мат', 'матей', 'матея'], Мк: ['мк', 'марк', 'марка', 'марко'], Лк: ['лк', 'лука'], Ин: ['ин', 'йоан', 'йоана', 'иоан', 'иоана'] };
+const NAMES = { Мт: ['мт', 'мат', 'матей', 'матея'], Мк: ['мк', 'марк', 'марка', 'марко'], Лк: ['лк', 'лука'], Ин: ['ин', 'йоан', 'йоана', 'иоан', 'иоана'], Пс: ['пс', 'псалом', 'псалма', 'псалми'] };
 let index;
 const load = () => index ??= fetch('search.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(all => all.map(([to, name, note, spans, chapter, more = '']) => ({ to, name, note, spans, chapter, words: words(`${name} ${note} ${more}`) })));
 // 'Лк 10', 'Лука 10:38': a Gospel, a chapter and a verse
 function placeIn(all) {
-  const [name, c, v, ...rest] = all.filter(w => !SMALL.has(w)), book = Object.keys(NAMES).find(b => NAMES[b].includes(name));
+  // In the Psalter a number by itself is a psalm
+  const some = all.filter(w => !SMALL.has(w)), [name, c, v, ...rest] = $('today')?.dataset.section === 'psalter' && /^\d/.test(some[0]) && !some.includes('катизма') ? ['пс', ...some] : some, book = Object.keys(NAMES).find(b => NAMES[b].includes(name));
   if (!book || !/^\d+$/.test(c ?? '') || v && !/^\d+$/.test(v) || rest.length > 1) return;
   const from = c * 1000 + (+v || 1), to = c * 1000 + (+v || 999);
   return ([b, x, y]) => b === book && x <= to && from <= y;
