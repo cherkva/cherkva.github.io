@@ -13,7 +13,7 @@ The Epistle book is at `/epistle/`. It was at `/apostol/` on its first day, 26 D
 
 ## The Liturgy
 
-`liturgy/` is a draft open for feedback: the text of the Divine Liturgy for any date from 1970 to 2099. Readers write in a form on the page, with no account. A small service outside this repository receives it and keeps only what they typed, the day and the text.
+`liturgy/` is a draft open for feedback: the text of the Divine Liturgy for any date from 1970 to 2099. Readers write in a form on the page, with no account. Cloudflare Turnstile checks that a person is sending it. A small service outside this repository receives it and keeps only what they typed, the day and the text.
 Its files are written by a build script that is not in this repository, so a change made by hand is lost at the next build.
 It loads the calendar from `/calendar/` and the fonts from `/fonts/`. Until it has been reviewed, the page asks search engines not to list it (`noindex`).
 Each text names its source. The texts belong to their translators and publishers, and no licence is given for them here. Those marked „чернова“ were translated by AI from Church Slavonic, and no person has reviewed them.
