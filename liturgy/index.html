@@ -73,7 +73,7 @@ h3 .tag{vertical-align:.18em;margin-inline-start:4px}
 .note .tip{font-size:1rem;line-height:1.4;color:var(--soft);margin:2px 0 8px}.note .do+.hint:empty{display:none}.note .hint+.tip{margin:14px 0 0}
 .note textarea,.note input{display:block;width:100%;padding:10px 12px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.45 "Sofia Sans",system-ui,sans-serif}
 .note textarea{min-height:8rem;resize:vertical}.note [aria-invalid=true]{border-color:var(--red);outline-color:var(--red)}
-@media(max-width:400px){.note{padding-inline:9px}}#check:not(:empty){margin-top:16px}.note .do{margin-top:16px}.trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:400px){.note{padding-inline:9px}}.note .named{margin-top:16px;font-weight:600}.note .tip.bad{color:var(--red)}#check{min-height:65px}#check.none{min-height:0}.note .again{margin-top:4px}.note .do{margin-top:16px}.trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 .head{max-width:46rem;margin-top:28px}
 h1{font-size:clamp(2.125rem,1.4rem + 2.6vw,3.25rem)}
@@ -178,7 +178,10 @@ header nav{display:flex;gap:20px;font-weight:600}
 <input type="email" id="email" name="email" maxlength="254" autocomplete="email" aria-describedby="email-tip email-no">
 <p class="hint" id="email-no" hidden>Този имейл не изглежда верен. Поправете го, например ivan@primer.bg, или оставете полето празно.</p>
 <p class="trap" aria-hidden="true"><label>Оставете това поле празно <input type="text" name="trap" tabindex="-1" autocomplete="off"></label></p>
+<p class="named">Проверка срещу спам</p>
+<p class="tip" id="check-say" role="status"></p>
 <div id="check"></div>
+<p class="again" id="again" hidden><button type="button" class="plain">Заредете проверката пак</button></p>
 <p class="do"><button type="submit" class="go" id="submit">Изпратете</button> <button type="button" class="plain" id="close">Затворете</button></p>
 <p class="hint" id="failed" role="alert"></p>
 <p class="tip">Отзивът не се публикува. Четат го само хората, които работят по сайта, с помощта на изкуствен интелект. Пазим само написаното тук и деня, за който се отнася. Проверката срещу спам е на Cloudflare.</p>
@@ -1201,32 +1204,49 @@ const written = on => { $('ask').hidden = on; $('thanks').hidden = !on; };
 const wrong = (field, on) => { $(field).setAttribute('aria-invalid', on); $(field + '-no').hidden = !on; };
 const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:.]{2,}$/; // the same as in feedback/worker.js
 
-// Cloudflare Turnstile tells people from robots, mostly without asking anything. It loads when the form opens, not with the page.
-let script, widget, token = '', asks = false, checks = 0;
+// Cloudflare Turnstile tells people from robots. It loads when the form opens, not with the page. Its box stays blank for some seconds,
+// and for good when the browser stops it, so a line above it always says what is going on.
+const CHECK = {
+  none: 'Това е частно копие на страницата. Тук няма проверка и нищо не се изпраща.',
+  runs: 'Cloudflare проверява дали сте човек. Това отнема няколко секунди.',
+  asks: 'Отбележете квадратчето.',
+  done: 'Готово. Може да изпратите отзива.',
+  slow: 'Проверката се бави. Ако под този ред не се появи нищо, браузърът Ви може би я спира.',
+  fails: 'Проверката не се зареди и без нея отзивът не може да се изпрати. Може би я спира програма срещу реклами. Изключете я за тази страница или отворете страницата в друг браузър.',
+};
+let script, widget, token = '', state = 'runs', late, checks = 0;
+function tell(s, code) {
+  state = s; $('check-say').textContent = CHECK[s] + (code ? ` (Код ${code}.)` : '');
+  $('check-say').classList.toggle('bad', s === 'fails'); $('again').hidden = s !== 'fails' && s !== 'slow'; $('check').classList.toggle('none', s === 'none' || s === 'fails');
+  clearTimeout(late); if (s === 'runs') late = setTimeout(() => tell('slow'), 15000);
+}
 const loaded = () => script ??= new Promise((yes, no) => {
   const s = Object.assign(el('script'), { src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', async: true, onload: yes });
   s.onerror = () => { script = null; s.remove(); no(new Error('turnstile')); };
   document.head.append(s);
 });
-function uncheck() { checks++; token = ''; asks = false; if (widget != null) turnstile.remove(widget); widget = null; }
+function uncheck() { checks++; token = ''; clearTimeout(late); if (widget != null) turnstile.remove(widget); widget = null; }
 async function check() { // a new one each time the form opens: the check does not survive a move to another place in the page
-  uncheck();
+  uncheck(); tell(SEND ? 'runs' : 'none');
   if (!SEND) return;
-  const mine = checks;
-  try { await loaded(); } catch (e) { console.error(e); return; }
-  if (mine === checks) widget = turnstile.render('#check', { sitekey: '0x4AAAAAAHDTk1jOhHA4jMbU', action: 'liturgy-feedback', language: 'bg', size: $('check').clientWidth < 300 ? 'compact' : 'flexible', theme: document.documentElement.dataset.theme ?? 'auto', 'response-field': false,
-    callback: t => { token = t; asks = false; }, 'before-interactive-callback': () => { asks = true; }, 'expired-callback': () => { token = ''; }, 'error-callback': code => { token = ''; console.error('turnstile', code); return true; } });
+  const mine = checks, fails = code => { token = ''; tell('fails', code); return true; };
+  try {
+    await loaded();
+    if (mine === checks) widget = turnstile.render('#check', { sitekey: '0x4AAAAAAHDTk1jOhHA4jMbU', action: 'liturgy-feedback', language: 'bg', size: $('check').clientWidth < 300 ? 'compact' : 'flexible', theme: document.documentElement.dataset.theme ?? 'auto', 'response-field': false,
+      callback: t => { token = t; tell('done'); }, 'before-interactive-callback': () => tell('asks'), 'after-interactive-callback': () => { if (!token) tell('runs'); },
+      'expired-callback': () => { token = ''; tell('runs'); }, 'error-callback': fails, 'unsupported-callback': () => fails() });
+  } catch (e) { console.error(e); if (mine === checks) fails(); }
 }
-async function checked() { // waits a little for a check that is still running, but not for one that has a question for the reader
-  if (!script) check();
-  for (let i = 0; i < 60 && script && !token && !asks; i++) await new Promise(r => setTimeout(r, 250));
+async function checked() { // waits for a check that is still running, but not for one that has a question for the reader
+  if (state === 'fails') check();
+  for (let i = 0; i < 60 && !token && state === 'runs'; i++) await new Promise(r => setTimeout(r, 250));
   return token;
 }
 
 function write(after, by, what = '') {
   pressed = by; item = what;
   written(false); wrong('message', false); wrong('email', false); $('failed').textContent = ''; about();
-  after.after(note); note.hidden = false; $('message').focus(); check();
+  after.after(note); note.hidden = false; check(); note.scrollIntoView({ block: 'nearest' }); $('message').focus({ preventScroll: true });
 }
 function home() { // a new day replaces the text around the form: what was typed stays in it
   if (out.contains(note)) { uncheck(); note.hidden = true; place.after(note); item = ''; }
@@ -1235,6 +1255,7 @@ function home() { // a new day replaces the text around the form: what was typed
 function shut() { uncheck(); note.hidden = true; pressed.focus(); }
 $('send').addEventListener('click', () => write(place, $('send')));
 $('close').addEventListener('click', shut); $('done').addEventListener('click', shut);
+$('again').addEventListener('click', () => { $('failed').textContent = ''; $('submit').focus(); check(); });
 $('another').addEventListener('click', () => { written(false); $('message').focus(); check(); });
 for (const f of ['message', 'email']) $(f).addEventListener('input', () => wrong(f, false));
 note.addEventListener('submit', async e => {
@@ -1249,11 +1270,10 @@ note.addEventListener('submit', async e => {
   const b = $('submit'), say = s => { $('failed').textContent = s; }; b.disabled = true; b.textContent = 'Изпраща се…'; say('');
   let status = 0;
   if (!SEND) say('Това е частно копие на страницата. Отзиви се изпращат от cherkva.org/liturgy.');
-  else if (!await checked()) say(script ? 'Проверката над бутона още не е минала. Изчакайте я или отбележете квадратчето в нея и опитайте пак.'
-    : 'Проверката срещу спам не се зареди. Ако браузърът Ви спира реклами, разрешете тази страница и опитайте пак. Написаното остава тук.');
+  else if (!await checked()) say(state === 'asks' ? 'Първо отбележете квадратчето в проверката над бутона.' : 'Отзивът не е изпратен, защото проверката над бутона не мина. Написаното остава тук.');
   else {
     try { status = (await fetch(SEND, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, token, ...what }), signal: AbortSignal.timeout(20000) })).status; } catch (e) { console.error(e); }
-    token = ''; asks = false; if (widget != null) turnstile.reset(widget); // each check is good for one message
+    token = ''; if (widget != null) { turnstile.reset(widget); tell('runs'); } // each check is good for one message
     if (status !== 200) say(status === 403 ? 'Проверката срещу спам не мина. Опитайте пак. Написаното остава тук.'
       : status === 429 ? 'В момента идват твърде много отзиви. Почакайте една минута и опитайте пак. Написаното остава тук.'
         : 'Отзивът не беше изпратен. Проверете връзката с интернет и опитайте пак. Написаното остава тук.');
