@@ -1369,10 +1369,12 @@ function lentEnd(r) {
     sun ? el('p.cue', `Веднага след молитвата е отпустът.${r.p === -48 ? ' След него всички си искат прошка един от друг.' : ''}`) : el('p.cue', 'Когато вечернята е сутрин заедно с часовете и няма Преждеосвещена литургия, след молитвата се чете „Свети Боже“ до „Отче наш“, „Господи, помилуй“ дванадесет пъти, „Да бъде благословено името Господне“ три пъти и псалом 33, и тогава е отпустът.'),
     sun ? gap('„Всем предстателствуеши, Благая…“, която се пее, докато всички целуват иконите. Нямаме я на съвременен български.') : null, el('p.src', 'Редът е по Часослова, 1996, с. 146–148.')];
 }
+// Palm Sunday, Pentecost and the feasts of the Lord that take the place of the Sunday: nothing of the Resurrection is sung, so these words are not said either
+const risen = (w, p, md) => w === 0 && ![-7, 49].includes(p) && !['12-25', '01-06', '08-06', '09-14'].includes(md);
 function dismissal(r) {
   let s = FIXED.dismissal[1].replace(/ \(имената на светиите на деня\), чиято памет честваме,/, r.st.length ? `, ${saintsOf(r).replace(/ \([^)]*\)/g, '')}, чиято памет честваме,` : '');
   if (paschal(r)) s = s.replace('Христос, истинският наш Бог,', 'Христос, истинският наш Бог, Който възкръсна от мъртвите, като със смърт смъртта потъпка и на ония, които са в гробовете, живот подари,');
-  else if (r.w === 0) s = 'Възкръсналият от мъртвите ' + s;
+  else if (risen(r.w, r.p, r.d.slice(5))) s = 'Възкръсналият от мъртвите ' + s;
   if (s.includes('(')) throw new Error('dismissal');
   return { st: [step('Свещеник', el('p', s)), LORDLY.some(k => fresh(r, k)) || r.kneel ? (last = null, el('div.day', el('h3', 'Отпустът на празника'), gap('Този ден има отпуст с начални думи само за него. Служебникът от 2022 г. не го дава при вечернята.'))) : null].filter(Boolean) };
 }
@@ -1474,6 +1476,7 @@ function head(r) {
 function joined(r) {
   let n = r; do n = vespersOf(move(n.e, 1)); while (n.joined && n.e < LAST);
   return el('div.sum', el('h2', 'Вечернята е заедно с Литургията'), el('p.why', `На ${longDate(r.e).replace(/ \d{4} г\.$/, '')} вечернята се съединява с ${r.joined === 'pre' ? 'Преждеосвещената литургия' : 'литургията на св. Василий Велики'} и вечерта няма отделна вечерня.`), el('p.more', link(`/liturgy/#${r.e}`, 'Целият текст е на страницата на Литургията'), '.'),
+    el('p.more', link(`/hours/#${r.e}`, `Часовете за ${longDate(r.e)}`)),
     n.joined ? null : el('p.more', 'Следващата отделна вечерня: ', link('#' + n.e, `${longDate(n.e)}, ${n.t}`), '.'));
 }
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
@@ -1496,7 +1499,7 @@ function summary(r, all) {
   if (gaps) state.push(link('#lipsva', many(gaps, 'липсващ текст', 'липсващи текста')));
   if (drafts.size) state.push(link('#chernova', many(drafts.size, 'чернова на превод', 'чернови на превод')));
   rows.push(el('dt', 'За проверка'), el('dd', state.length ? state.flatMap((x, i) => [i ? ' и ' : '', x]) : 'Няма чернови и липсващи текстове'));
-  return el('div.sum', el('h2', 'Ред за вечерта'), el('dl', rows), el('p.more', 'По Типика: ', [...r.typE, ...r.typ].flatMap((t, i) => [i ? '; ' : '', link(t.url, t.bg.replace(/^Типик, /, ''))]), '. ', link('#tipik', 'Какво казва той за вечернята'), '.'));
+  return el('div.sum', el('h2', 'Ред за вечерта'), el('dl', rows), el('p.more', 'По Типика: ', [...r.typE, ...r.typ].flatMap((t, i) => [i ? '; ' : '', link(t.url, t.bg.replace(/^Типик, /, ''))]), '. ', link('#tipik', 'Какво казва той за вечернята'), '.'), el('p.more', link(`/hours/#${r.e}`, `Часовете за ${longDate(r.e)}`)));
 }
 const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
 function options(r) {

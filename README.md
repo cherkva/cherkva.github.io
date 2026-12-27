@@ -24,6 +24,12 @@ Each text names its source. The texts belong to their translators and publishers
 A program puts the order together from the Typikon, whose paragraphs for that evening are printed at the end of the page. What no book at hand has in modern Bulgarian is marked „Липсва“: the hymns of most saints, the weekday hymns of the Octoechos, the Triodion and the Pentecostarion, the readings on the eves of feasts and the prayers of Pentecost.
 Where Vespers is joined with the Liturgy, the page leads to `/liturgy/`. It takes the dates from `/calendar/`, the Epistles from `/liturgy/epistle/` and the fonts from `/fonts/`. The form, the build script, `noindex` and the rule about licences are those of the Liturgy.
 
+## The Hours
+
+`hours/` is a draft open for feedback as well: the First, Third, Sixth and Ninth Hours for any date from 1970 to 2099, `/hours/#2026-12-28`. In Great Lent they are the Lenten Hours with the Typika, on the eves of the Nativity and Theophany and on Great Friday the Royal Hours, and in Bright Week the Paschal Hours.
+The prayers are those of the Book of Hours of the Holy Synod (1996) in modern Bulgarian, and the psalms are those of `psalter/`. A program chooses the troparion, the kontakion and the kathismata of the day after the Typikon, whose paragraphs are printed at the end of the page. What no book at hand has is marked „Липсва“: the kontakia of many saints, and the readings from the prophets at the Sixth Hour in Lent and at the Royal Hours.
+It takes the dates from `/calendar/`, the readings from `/liturgy/`, the kathismata from `/vespers/kathisma/` and the fonts from `/fonts/`. The form, the build script, `noindex` and the rule about licences are those of the Liturgy.
+
 ## The Gospel, the Old Testament readings, the Psalter and the hymns
 
 These are the texts gathered for the Liturgy, as sections of their own, so that other services can be built from them.

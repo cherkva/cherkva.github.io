@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Часове за деня | Черква</title>
+<meta name="description" content="Първи, трети, шести и девети час на съвременен български за всеки ден от 1970 до 2099 г.: псалми, молитви, тропар и кондак според Типика. Чернова за отзиви.">
+<!-- A draft that no priest has reviewed: open to everyone with the link, but not yet for search engines. -->
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Черква">
+<meta property="og:locale" content="bg_BG">
+<meta property="og:title" content="Часове за деня: чернова за отзиви">
+<meta property="og:description" content="Първи, трети, шести и девети час на съвременен български за всеки ден от 1970 до 2099 г.: псалми, молитви, тропар и кондак според Типика. Чернова за отзиви.">
+<meta property="og:url" content="https://cherkva.org/hours/">
+<meta property="og:image" content="https://cherkva.org/social/hours-bg-v2.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Часове за деня: първи, трети, шести и девети час, на съвременен български">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/sofia-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/sofia-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/sofia-sans-extra-condensed-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<style>
+@font-face{font-family:"Sofia Sans";font-weight:1 1000;font-display:swap;src:url(../fonts/sofia-sans-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Sofia Sans";font-weight:1 1000;font-display:swap;src:url(../fonts/sofia-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:1 1000;font-display:swap;src:url(../fonts/sofia-sans-extra-condensed-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:1 1000;font-display:swap;src:url(../fonts/sofia-sans-extra-condensed-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#240c0e);--ink:light-dark(#1d1113,#fdf0ea);--soft:light-dark(#6a5558,#d3b5ae);--line:light-dark(#e3d5d3,#54292c);
+  --red:light-dark(#a8161c,#ff8a80);--mark:light-dark(#fdeecb,#4d2f12);--day:light-dark(#faf3f2,#331418);--band:#a8161c;--stone:light-dark(#1d1113,#0d0405)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:1.5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.6 "Sofia Sans",system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3,.name{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.08;text-wrap:balance}
+a{color:inherit;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:var(--red)}
+:focus-visible{outline:3px solid light-dark(#0b57d0,#ffd27a);outline-offset:2px}
+.in{max-width:1120px;margin:auto;padding-inline:16px}
+.skip{position:absolute;inset:0 auto auto 0;padding:10px 16px;background:var(--bg);transform:translateY(-120%)}.skip:focus{transform:none}
+header{background:var(--band);color:#fff}
+header .in{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding-block:12px}
+.name{font-size:2.25rem}
+main{padding-block:22px 56px}
+input,button,select{font:600 1.0625rem/1.2 "Sofia Sans",system-ui,sans-serif;min-height:44px;border-radius:4px}
+#pick label{display:block;font-size:1rem;font-weight:600;margin-bottom:6px}
+.row{display:flex;gap:8px;max-width:46rem}
+#pick input{flex:0 1 13rem;padding:0 12px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);accent-color:var(--red);font-variant-numeric:tabular-nums}
+#pick button{flex:none;width:48px;border:0;background:var(--band);color:#fff;cursor:pointer}#pick button:hover{background:#8a1116}
+#pick button.plain,.plain{width:auto;padding:0 18px;border:1px solid var(--soft);background:none;color:var(--ink);cursor:pointer}#pick button.plain:hover,.plain:hover{background:var(--day);border-color:var(--red)}
+#pick button:disabled,#pick button:disabled:hover{background:var(--line);border-color:var(--line);color:var(--soft);cursor:default}
+.hint{margin-top:8px;font-size:1rem;color:var(--red)}#pick input[aria-invalid=true]{border-color:var(--red)}
+#out[aria-busy=true]:has(article){opacity:.55}
+.arrow{display:block;width:12px;height:12px;margin:auto;border:solid currentColor;border-width:3px 3px 0 0;transform:translateX(-2px) rotate(45deg)}.arrow.back{transform:translateX(2px) rotate(-135deg)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wait,.fail{margin-top:28px;max-width:58ch}.fail p+p{margin-top:12px}
+
+.about{max-width:46rem;margin-bottom:24px;padding:14px 18px 16px;background:var(--mark);border-radius:4px;font-size:1rem;line-height:1.45}
+.about h2{font-size:1.5rem;margin-bottom:6px}.about p{text-wrap:pretty}
+.do{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:12px}.do a:not(.go){padding-block:10px}
+.go{border:0;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:4px;background:var(--band);color:#fff;font-weight:600;text-decoration:none}.go:hover{background:#8a1116;color:#fff}
+.tag{display:inline-block;padding:0 7px;border:1px solid currentColor;border-radius:4px;background:light-dark(#fdeecb,#4d2f12);color:light-dark(#6b3d00,#ffd9a0);font:600 .9375rem/1.4 "Sofia Sans",system-ui,sans-serif;white-space:nowrap}
+h3 .tag{vertical-align:.18em;margin-inline-start:4px}
+.go:disabled{background:var(--line);color:var(--soft);cursor:default}
+.fix{white-space:nowrap;min-height:0;margin:-8px 0;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.fix:hover{color:var(--red)}
+.send p+p{margin-top:12px}
+.note{max-width:46rem;margin-top:14px;padding:16px 18px 18px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.45 "Sofia Sans",system-ui,sans-serif}
+.note h3{font-size:1.5rem;margin:0 0 4px}.note label{display:block;margin-top:16px;font-weight:600}
+.note .tip{font-size:1rem;line-height:1.4;color:var(--soft);margin:2px 0 8px}.note .do+.hint:empty{display:none}.note .hint+.tip{margin:14px 0 0}
+.note textarea,.note input{display:block;width:100%;padding:10px 12px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.45 "Sofia Sans",system-ui,sans-serif}
+.note textarea{min-height:8rem;resize:vertical}.note [aria-invalid=true]{border-color:var(--red);outline-color:var(--red)}
+@media(max-width:400px){.note{padding-inline:9px}}.note .named{margin-top:16px;font-weight:600}.note .tip.bad{color:var(--red)}#check{min-height:65px}#check.none{min-height:0}.note .again{margin-top:4px}.note .do{margin-top:16px}.trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.head{max-width:46rem;margin-top:28px}
+h1{font-size:clamp(2.125rem,1.4rem + 2.6vw,3.25rem)}
+.when{font-weight:600;margin-bottom:6px}
+.en{margin-top:8px;color:var(--soft)}
+.others{margin-top:10px;max-width:66ch;font-size:1rem;line-height:1.45}
+.sum{max-width:46rem;margin-top:24px;border-block:1px solid var(--line);padding-block:16px 18px}
+.sum h2{font-size:1.875rem;margin-bottom:8px}
+.sum dl{display:grid;grid-template-columns:12rem 1fr;gap:0 16px;font-size:1rem;line-height:1.4}
+.sum dt{color:var(--soft);font-weight:600;padding-block:5px}.sum dd{padding-block:5px}
+.sum a{text-decoration-color:var(--line)}.sum a:hover{text-decoration-color:currentcolor}
+.sum .more{margin-top:12px;font-size:1rem}.sum .why{max-width:62ch}.sum .more a{text-decoration-color:var(--red)}
+.opts{max-width:46rem;margin-top:18px;display:grid;gap:4px}
+.opts label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;font-weight:600;line-height:1.3}
+.opts input{flex:none;margin:0;min-height:0;accent-color:light-dark(#a8161c,#ff8a80);cursor:pointer}
+.opts input{width:24px;height:24px}
+
+.toc{border-block:1px solid var(--line);padding-block:16px 18px;margin-top:22px;font-size:1rem;line-height:1.4}
+.toc h2{font-size:1.375rem;margin-bottom:8px}.toc li a{display:block;padding-block:6px;text-decoration-color:var(--line)}
+.text{max-width:46rem}
+.text section{margin-top:44px}.legend{margin-top:28px;font-size:1rem;line-height:1.45;color:var(--soft);max-width:62ch}.legend+section{margin-top:30px}
+.text h2{font-size:1.875rem;margin-bottom:14px}
+.st{display:grid;grid-template-columns:6.25rem 1fr;column-gap:16px;margin-top:.7em}
+.st>b{color:var(--red);font-weight:600;font-size:1rem;line-height:1.8rem}
+.st p{max-width:62ch;text-wrap:pretty}
+.st .r,.st .n{color:var(--soft);font-weight:400}
+.st .r{font-size:1rem}
+.choir p,.a{font-weight:600}
+.a{margin-top:.15em}
+.h p{color:var(--ink);background:none}
+.people .h,.people .r{display:none}
+.h>div{border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+.alt>div{background:var(--day);border-radius:4px;padding:8px 14px;margin-left:-14px}.alt>b{padding-top:8px}
+.day{background:var(--day);border-radius:4px;padding:18px 20px 20px;margin-block:1.3em}
+.day h3{font-size:1.5rem}.day h3+*{margin-top:8px}
+.day>*+h3{margin-top:28px}
+.day p{max-width:62ch;text-wrap:pretty}
+.day p+p{margin-top:.55em}
+.day .cue{font-weight:400;color:var(--soft);font-size:1rem;line-height:1.45}
+.day .resp{font-weight:600}
+.day .read{max-width:62ch}
+.day .src strong{font-weight:600;color:var(--ink)}
+.day .src{font-size:.9375rem;line-height:1.45;color:var(--soft);margin-top:8px}
+.day .glory{margin-top:28px}
+.lack{border:1px dashed var(--soft);border-radius:4px;padding:10px 14px;font-size:1rem;line-height:1.45}
+.lack strong{white-space:nowrap}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;font-size:1rem;padding-block:9px;width:fit-content}
+summary::marker{color:var(--red)}
+details>div{padding-block:2px 6px}
+.cs{font-size:1.0625rem}
+.notes{border-top:1px solid var(--line);font-size:1rem;padding-top:4px}.notes h2{margin-top:20px}.notes h3{font-size:1.3125rem;margin:22px 0 6px}
+.notes li{text-wrap:pretty;margin-block:.6em;max-width:66ch;padding-inline-start:1.1em;position:relative}.notes li::before{content:"";position:absolute;inset:.65em auto auto 0;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.notes p{max-width:66ch}
+:target{scroll-margin-top:1.5rem}
+footer{background:var(--stone);color:#fff;font-size:.9375rem}footer .in{padding-block:24px 32px}footer p{max-width:80ch}footer p+p{margin-top:8px}footer a:hover{color:#fff}
+header :focus-visible,footer :focus-visible{outline-color:#fff}
+@media(min-width:1000px){
+  .with-toc{display:grid;grid-template-columns:minmax(0,46rem) minmax(0,1fr);column-gap:56px}
+  .toc{grid-area:1/2;align-self:start;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;margin-top:44px;border-width:0 0 0 1px;border-left:1px solid var(--line);padding:2px 4px 2px 22px}
+  .text{grid-area:1/1}
+}
+@media(max-width:480px){
+  #pick{position:relative}#pick label{display:flex;align-items:center;min-height:44px;margin-bottom:8px;width:fit-content}
+  #pick input{flex:1}#pick #today{position:absolute;inset:0 0 auto auto}
+}
+@media(max-width:600px){
+  .sum dl{grid-template-columns:1fr}.sum dt{padding-bottom:0}.sum dd{padding-top:0;padding-bottom:8px}
+  .st{grid-template-columns:1fr}.st>b{line-height:1.4}.st>b:empty{display:none}
+  .day{padding:14px 14px 16px;margin-inline:-6px}.alt>div{padding:8px 10px;margin-inline:-6px}.alt>b{padding-top:0}
+}
+@media print{header,.about,.send,.fix,.note,#pick,.opts,.toc,.skip,footer p:first-child{display:none}body{font-size:11pt}.day{background:none;border:1px solid #999;break-inside:avoid-page}footer{background:none;color:inherit}}
+.i::before{content:"";display:inline-block;flex:none;width:1.125em;height:1.125em;margin-inline-end:.45em;vertical-align:-.19em;background:var(--ic,currentColor);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;forced-color-adjust:none}
+.i-book{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M7.3 3.7Q4.5 1.8 .8 2.3V12.9Q4.5 12.4 7.3 14.3zM8.7 3.7Q11.5 1.8 15.2 2.3V12.9Q11.5 12.4 8.7 14.3z'/%3E%3C/svg%3E")}
+.i-calendar{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3.5 1h2v1h5V1h2v1H15v3.5H1V2h2.5zM1 6.5h14V15H1zM3.5 8.5v1.7h2V8.5zm3.5 0v1.7h2V8.5zm3.5 0v1.7h2V8.5zm-7 3v1.7h2v-1.7zm3.5 0v1.7h2v-1.7z'/%3E%3C/svg%3E")}
+.i-church{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1 9V8a7 7 0 0 1 14 0v1h-4V8a3 3 0 0 0-6 0v1zM1 10h4v2.3H1zM11 10h4v2.3h-4zM1 13.3h4V16H1zM11 13.3h4V16h-4z'/%3E%3C/svg%3E")}
+header a{color:#fff;text-decoration:none;padding-block:6px}header a:hover{color:#fff;text-decoration:underline;text-decoration-color:currentcolor}
+header nav{display:flex;gap:20px;font-weight:600}
+.lead{max-width:62ch;margin-bottom:.6em;font-size:1rem;line-height:1.45;color:var(--soft)}
+.day h4{font-size:1rem;margin:1em 0 .2em}
+.day .hymn{margin-top:.35em}.day .hymn+p{margin-top:.9em}
+.refs li+li{margin-top:.4em}.day .refs{margin-top:.8em}
+#tipik h3{font-size:1.3125rem;margin:18px 0 6px}#tipik p{max-width:66ch;font-size:1rem;line-height:1.5}#tipik p+p{margin-top:.6em}
+.sum dd ul{display:grid;gap:2px}
+.day>details:first-child{margin-top:-6px}
+.text h3+.st{margin-top:.3em}
+.text>section>h3{margin-top:1.6em}
+.next{margin-top:1.6em;font-weight:600}
+.again{margin-block:1em}
+@media(max-width:999px){.sum.last{border-bottom:0}.sum.last+* .toc,.sum.last+.toc{margin-top:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#red">Към текста</a>
+<header><div class="in">
+  <a class="name i i-book" href="./">Часове</a>
+  <nav aria-label="Сайт"><a class="i i-book" href="/vespers/">Вечерня</a> <a class="i i-book" href="/liturgy/">Литургия</a> <a class="i i-church" href="/">Черква</a></nav>
+</div></header>
+<main class="in">
+<section class="about" aria-labelledby="about">
+<h2 id="about">Чернова за отзиви</h2>
+<p>Тук са часовете за избрания ден: кратките служби, които се четат сутрин, преди Литургията и преди вечернята. Редът е съставен от компютърна програма по Типика. На мястото на текстовете, които още ги няма на съвременен български, пише „Липсва“. Няколко песни са преведени от изкуствен интелект и са означени с <span class="tag">чернова</span>. Страницата още не е преглеждана от свещеник или певец и засега не е за богослужебна употреба.</p>
+<p class="do"><button type="button" class="go" id="send">Напишете отзив</button> <a href="#iztochnici">Откъде са текстовете</a></p>
+<form class="note" id="note" aria-labelledby="note-h" novalidate hidden>
+<div id="ask">
+<h3 id="note-h">Вашият отзив</h3>
+<p id="about-what"></p>
+<label for="message">Какво забелязахте?</label>
+<p class="tip" id="message-tip">Например грешна дума, по-добър превод, липсващ текст или друг ред във Вашия храм.</p>
+<textarea id="message" name="message" rows="5" maxlength="5000" required aria-describedby="message-tip message-no"></textarea>
+<p class="hint" id="message-no" hidden>Напишете какво забелязахте и тогава изпратете.</p>
+<label for="email">Имейл (по желание)</label>
+<p class="tip" id="email-tip">Само ако искате да Ви отговорим.</p>
+<input type="email" id="email" name="email" maxlength="254" autocomplete="email" aria-describedby="email-tip email-no">
+<p class="hint" id="email-no" hidden>Този имейл не изглежда верен. Поправете го, например ivan@primer.bg, или оставете полето празно.</p>
+<p class="trap" aria-hidden="true"><label>Оставете това поле празно <input type="text" name="trap" tabindex="-1" autocomplete="off"></label></p>
+<p class="named">Проверка срещу спам</p>
+<p class="tip" id="check-say" role="status"></p>
+<div id="check"></div>
+<p class="again" id="again" hidden><button type="button" class="plain">Заредете проверката пак</button></p>
+<p class="do"><button type="submit" class="go" id="submit">Изпратете</button> <button type="button" class="plain" id="close">Затворете</button></p>
+<p class="hint" id="failed" role="alert"></p>
+<p class="tip">Отзивът не се публикува. Четат го само хората, които работят по сайта, с помощта на изкуствен интелект. Пазим само написаното тук и деня, за който се отнася. Проверката срещу спам е на Cloudflare.</p>
+</div>
+<div id="thanks" hidden>
+<h3 id="thanks-h" tabindex="-1">Благодарим! Получихме отзива Ви.</h3>
+<p class="do"><button type="button" class="plain" id="another">Напишете още един</button> <button type="button" class="plain" id="done">Затворете</button></p>
+</div>
+</form>
+</section>
+<form id="pick" autocomplete="off">
+<label for="day">Дата</label>
+<div class="row"><button type="button" id="prev" aria-label="Предишен ден"><span class="arrow back" aria-hidden="true"></span></button><input type="date" id="day" min="1970-01-01" max="2099-12-31" required aria-describedby="hint"><button type="button" id="next" aria-label="Следващ ден"><span class="arrow" aria-hidden="true"></span></button><button type="button" id="today" class="plain">Днес</button></div>
+<p class="hint" id="hint" hidden>Изберете дата от 1970 до 2099 г.</p>
+</form>
+<p id="said" class="vh" role="status"></p>
+<div id="out" aria-busy="true"><p class="wait">Зарежда се…</p><noscript><p class="wait">Включете JavaScript, за да видите текста за деня.</p></noscript></div>
+</main>
+<footer><div class="in"><p>Чернова за отзиви. Обхваща дните от 1970 до 2099 г.</p><p>Празниците са от <a href="https://cherkva.org/calendar/">календара</a>, а редът е от <a href="https://cherkva.org/typikon/">Типика</a> на cherkva.org.</p><p>Независим проект, а не официален сайт на Българската православна църква.</p></div></footer>
+<script src="/calendar/bg-orthodox-calendar.js"></script>
+<script>
+const makeOrder = (() => {
+// The order of the Liturgy for any new style date: which antiphons, troparia, readings and verses the day has.
+// Names only, no texts. The rules follow the Typikon (cherkva.org/typikon); where it is silent, the note says so.
+// makeOrder(C, D): C is the calendar (bg-orthodox-calendar.js); D = { saints, gospels, ep } from build.mjs.
+
+const by = (md, table) => table.find(([from, to]) => md >= from && md <= to);
+const range = (n, a, b) => n >= a && n <= b;
+const DOW = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/* ---- the fixed great feasts: forefeast, day, days within, leavetaking ---- */
+const FEASTS = [
+  // id, forefeast from, day, leavetaking, its Apostle
+  ['bth', '09-07', '09-08', '09-12', 'september/8'], ['ex', '09-13', '09-14', '09-21', 'september/14'],
+  ['en', '11-20', '11-21', '11-25', 'november/21'], ['nat', '12-20', '12-25', '12-31', 'december/25'],
+  ['circ', '01-01', '01-01', '01-01', 'january/1'], ['theo', '01-02', '01-06', '01-14', 'january/6'],
+  ['meet', '02-01', '02-02', '02-09', 'february/2'], ['tf', '08-05', '08-06', '08-13', 'august/6'],
+  ['do', '08-14', '08-15', '08-23', 'august/15'], ['an', '03-24', '03-25', '03-25', 'march/25'],
+];
+const NAME = { bth: 'Рождество Богородично', ex: 'Въздвижение', en: 'Въведение Богородично', nat: 'Рождество Христово', circ: 'Обрезание Господне', theo: 'Богоявление', meet: 'Сретение', tf: 'Преображение', do: 'Успение Богородично', an: 'Благовещение' };
+const FEAST = {
+  nat: { al: [1, '18:2', '18:3'], com: 'deliver', after: 'nat', ps: [['110:1', '110:2', '110:3', '110:4'], ['111:1', '111:2', '111:3', '111:4'], ['109:1', '109:2', '109:3']] },
+  theo: { al: [4, '28:1', '28:3'], com: 'grace', after: 'theo', ps: [['113:1', '113:2', '113:3', '113:5'], ['114:1', '114:2', '114:3', '114:5'], ['117:1', '117:2', '117:3', '117:4']] },
+  meet: { al: [8, 'Лк 2:29', 'Лк 2:32'], com: 'cup', ps: [['44:2', '44:3'], ['44:4', '44:5', '44:6', '44:7'], ['44:11', '44:13', '44:18']] },
+  bth: { al: [8, '44:11', '44:13'], com: 'cup', second: 'r_saints' }, en: { al: [8, '44:11', '44:13'], com: 'cup', second: 'r_saints' },
+  do: { al: [2, '131:8', '131:11'], com: 'cup', second: 'r_saints' }, ex: { al: [1, '73:2', '73:12'], com: 'sign', after: 'ex' },
+  tf: { al: [8, '88:12', '88:16'], com: 'light', after: 'tf' }, circ: { al: [8, '79:2', '36:30'], com: 'praise', after: 'circ' }, an: { al: [1, '71:6', '71:17'], com: 'sion' },
+};
+
+/* ---- kinds of saints: general troparion, alleluia, communion verse, general Apostle ---- */
+const KIND = {
+  theotokos: ['', 'св. Богородица', [8, '44:11', '44:13'], 'cup'],
+  angels: ['g_angels', 'ангелите', [5, '148:2', '148:5'], 'angels'],
+  prophet: ['g_prophet', 'пророк', [5, '98:6', '96:11'], 'memory', 'prophets'], prophets: ['g_prophet', 'пророци', [5, '98:6', '96:11'], 'rejoice', 'prophets'],
+  apostle: ['g_apostle', 'апостол', [1, '88:6', '88:8'], 'earth', 'apostles'], apostles: ['g_apostles', 'апостоли', [1, '88:6', '88:8'], 'earth', 'apostles'],
+  hierarch: ['g_hierarch', 'светител', [2, '36:30', '36:31'], 'memory', 'hierarch'], hierarchs: ['g_fathers', 'светители', [2, '131:9'], 'rejoice', 'hierarchs'],
+  hieromartyr: ['g_hieromartyr', 'свещеномъченик', [2, '131:9'], 'memory', 'hieromartyr'], hieromartyrs: ['g_fathers', 'свещеномъченици', [2, '131:9'], 'rejoice', 'hieromartyrs'],
+  martyr: ['g_martyr', 'мъченик', [4, '91:13'], 'memory', 'martyr'], martyrs: ['g_martyrs', 'мъченици', [4, '33:18', '33:20'], 'rejoice', 'martyrs'],
+  womanmartyr: ['g_womanmartyr', 'мъченица', [1, '39:2', '32:1'], 'memory', 'women-martyrs'], womenmartyrs: ['g_womenmartyrs', 'мъченици', [1, '39:2', '32:1'], 'rejoice', 'women-martyrs'],
+  monk: ['g_monk', 'преподобен', [1, '111:1', '111:2'], 'memory', 'venerable'], monks: ['g_fathers', 'преподобни', [1, '111:1', '111:2'], 'rejoice', 'venerables'],
+  monkmartyr: ['g_monk', 'преподобномъченик', [1, '111:1', '111:2'], 'memory', 'monk-martyr'], monkmartyrs: ['g_fathers', 'преподобномъченици', [1, '111:1', '111:2'], 'rejoice', 'monk-martyrs'],
+  nun: ['g_nun', 'преподобна', [1, '39:2', '32:1'], 'memory', 'venerable-women'], confessor: ['g_confessor', 'изповедник', [1, '111:1', '111:2'], 'memory', 'confessors'],
+  unmerc: ['unmerc', 'безсребреници', [2, '132:1'], 'rejoice', 'unmercenaries'], desert: ['g_desert', 'пустинник', [1, '111:1', '111:2'], 'memory', 'venerable'],
+  slez: ['slez', 'преподобен', [1, '111:1', '111:2'], 'memory', 'venerable'], forerunner: ['', '', [4, '91:13', '91:14'], 'memory'], righteous: ['', '', [1, '36:39'], 'rejoice'],
+  boris: ['', '', [1, '88:20', '88:21'], 'memory', 'hierarch'], equal: ['', '', [2, '36:30', '36:31'], 'memory', 'hierarch'], nun_equal: ['', '', [1, '39:2', '32:1'], 'memory', 'venerable-women'],
+};
+const GENERAL = { 'mother-of-god': 'theotokos', 'bodiless-powers': 'angels', prophets: 'prophets', apostles: 'apostle', hierarch: 'hierarch', hierarchs: 'hierarchs', hieromartyr: 'hieromartyr', hieromartyrs: 'hieromartyrs',
+  'monk-martyr': 'monkmartyr', 'monk-martyrs': 'monkmartyrs', martyr: 'martyr', martyrs: 'martyrs', venerable: 'monk', venerables: 'monks', unmercenaries: 'unmerc', 'women-martyrs': 'womanmartyr', 'women-monk-martyrs': 'womanmartyr', 'venerable-women': 'nun', confessors: 'confessor' };
+
+// Readings under a date that belong to someone else than the saint of our table
+const OTHER = { '01-16': ['Веригите на св. апостол Петър', 'apostle'], '12-26': ['Събора на св. Богородица', 'theotokos'], '07-27': ['св. Седмочисленици', 'hierarchs'], '02-24': ['св. Йоан Кръстител', 'forerunner'] };
+
+/* ---- alleluias ---- */
+const AL_TONE = { 1: ['17:48', '17:51'], 2: ['19:2', '19:10'], 3: ['30:2', '30:3'], 4: ['44:5', '44:8'], 5: ['88:2', '88:3'], 6: ['90:1', '90:2'], 7: ['91:2', '91:3'], 8: ['94:1', '94:2'] };
+const AL_WEEKDAY = [, [5, '148:2'], [4, '91:13', '91:14'], [8, '44:11', '44:13'], [1, '88:6', '88:8'], [1, '73:2', '73:12'], [4, '33:18', '33:20']];
+// By fixed date, from Fr. Ivan Latkovski's Menaia
+const AL_DATE = {
+  '09-01': [4, '64:2', '64:12'], '09-23': [4, '91:13', '91:14'], '09-26': [1, '88:6', '88:8'], '10-01': [8, '44:11', '44:13'], '10-10': [4, '33:18', '33:20'], '10-14': [1, '39:2', '32:1'], '10-19': [8, '111:1', '111:2'],
+  '10-26': [4, '91:13'], '11-01': [2, '132:1'], '11-08': [2, '148:2'], '12-06': [4, '131:9', '131:13'], '12-12': [4, '131:9', '131:13'], '12-26': [8, '131:8', '131:11'], '01-07': [5, '96:11', '96:12'], '01-30': [4, '88:6', '88:8'],
+  '02-10': [4, '91:13'], '02-11': [4, '15:3'], '02-24': [4, '91:13', '84:12'], '03-09': [4, '65:1', '65:2'], '05-02': [1, '88:20', '88:21', '20:2'], '05-06': [4, '91:13', '91:14'], '05-11': [4, '131:9', '48:2'], '05-25': [5, '96:11', '84:12'],
+  '06-24': [1, 'Лк 1:68', 'Лк 1:76'], '06-29': [4, '88:6', '88:8'], '07-01': [8, '111:1', '111:2'], '07-20': [4, '98:6'], '07-27': [2, '36:30', '131:9'], '08-01': [4, '73:2', '73:12', '33:18'], '08-18': [8, '111:1', '111:2'], '08-29': [4, '91:13', '91:14'],
+};
+const AL_SLUG = {
+  'october/sunday-of-the-fathers': [1, '49:1', '49:5'], 'july/sunday-of-the-fathers': [1, '49:1', '49:5'], 'december/sunday-of-the-forefathers': [4, '98:6'], 'december/sunday-before-nativity': [4, '43:2', '43:8'], 'december/sunday-after-nativity': [4, '131:1'],
+  'january/sunday-before-theophany': [8, '66:2'], 'january/sunday-after-theophany': [5, '88:2', '88:3'], 'september/sunday-before-exaltation': [1, '88:20', '88:22'], 'september/sunday-after-exaltation': [1, '73:2', '73:12'],
+  'triodion/meatfare-saturday': [8, '64:5'], 'triodion/meatfare-sunday': [8, '94:1', '94:2'], 'triodion/cheesefare-saturday': [1, '91:14'], 'triodion/cheesefare-sunday': [6, '91:2'], 'triodion/theodore-saturday': [4, '91:13'], 'triodion/sunday-of-orthodoxy': [4, '98:6'],
+  'triodion/veneration-of-the-cross': [1, '73:2', '73:12'], 'triodion/week-5-saturday': [8, '44:11', '44:13'], 'triodion/lazarus-saturday': [5, '92:1'], 'triodion/palm-sunday': [1, '97:1', '97:3'], 'triodion/great-thursday': [6, '40:2', '40:6', '40:10'],
+  'pentecostarion/pascha': [4, '101:14', '101:20'], 'pentecostarion/bright-monday': [1, '88:6', '88:8'], 'pentecostarion/bright-tuesday': [8, '131:8', '131:11'], 'pentecostarion/bright-wednesday': [8, '44:11'], 'pentecostarion/bright-thursday': [4, '44:5', '44:8'],
+  'pentecostarion/bright-friday': [8, '88:6', '88:8', '44:11'], 'pentecostarion/bright-saturday': [5, '92:1'], 'pentecostarion/thomas-sunday': [8, '94:1', '94:3'], 'pentecostarion/myrrh-bearing-women': [8, '84:2', '84:11'], 'pentecostarion/paralytic': [5, '88:2', '88:3'],
+  'pentecostarion/mid-pentecost': [1, '73:2', '73:12'], 'pentecostarion/samaritan-woman': [4, '44:5', '44:8'], 'pentecostarion/blind-man': [8, '118:132', '118:133'], 'pentecostarion/ascension': [2, '46:6', '46:2'], 'pentecostarion/holy-fathers': [1, '49:1', '49:5'],
+  'pentecostarion/pentecost': [1, '32:6', '32:13'], 'weeks/1/sunday': [4, '33:18', '33:20'], 'occasions/memorial-service': [8, '64:5'], 'triodion/john-of-the-ladder': [8, '91:2', '91:3'],
+};
+const SLAV_AL = /bright-(monday|tuesday|wednesday|thursday|saturday)|cheesefare-saturday|sunday-of-orthodoxy|sunday-before-exaltation|sunday-(before|after)-(nativity|theophany)$/;
+
+/* ---- the Old Testament at Vespers in Lent, Monday to Friday: Genesis and Proverbs; in Holy Week Exodus and Job ---- */
+const LENT_OT = [
+  'Битие 1:1–13 + Притчи 1:1–20 / Битие 1:14–23 + Притчи 1:20–33 / Битие 1:24–2:3 + Притчи 2:1–22 / Битие 2:4–19 + Притчи 3:1–18 / Битие 2:20–3:20 + Притчи 3:19–34',
+  'Битие 3:21–4:7 + Притчи 3:34–4:22 / Битие 4:8–15 + Притчи 5:1–15 / Битие 4:16–26 + Притчи 5:15–6:3 / Битие 5:1–24 + Притчи 6:3–20 / Битие 5:32–6:8 + Притчи 6:20–7:1',
+  'Битие 6:9–22 + Притчи 8:1–21 / Битие 7:1–5 + Притчи 8:32–9:11 / Битие 7:6–9 + Притчи 9:12–18 / Битие 7:11–8:3 + Притчи 10:1–22 / Битие 8:4–21 + Притчи 10:31–11:12',
+  'Битие 8:21–9:7 + Притчи 11:19–12:6 / Битие 9:8–17 + Притчи 12:8–22 / Битие 9:18–10:1 + Притчи 12:23–13:9 / Битие 10:32–11:9 + Притчи 13:19–14:6 / Битие 12:1–7 + Притчи 14:15–26',
+  'Битие 13:12–18 + Притчи 14:27–15:4 / Битие 15:1–15 + Притчи 15:7–19 / Битие 17:1–9 + Притчи 15:20–16:9 / Битие 18:20–33 + Притчи 16:17–17:17 / Битие 22:1–18 + Притчи 17:17–18:5',
+  'Битие 27:1–41 + Притчи 19:16–25 / Битие 31:3–16 + Притчи 21:3–21 / Битие 43:26–31; 45:1–16 + Притчи 21:23–22:4 / Битие 46:1–7 + Притчи 23:15–24:5 / Битие 49:33–50:26 + Притчи 31:8–31',
+];
+const HOLY_OT = { '-6': ['Изход 1:1–20', 'Иов 1:1–12'], '-5': ['Изход 2:5–10', 'Иов 1:13–22'], '-4': ['Изход 2:11–22', 'Иов 2:1–10'], '-3': ['Изход 19:10–19', 'Иов 38:1–23; 42:1–5', 'Исаия 50:4–11'] };
+
+/* ---- the resurrection prokeimena by tone stand in the Apostle at the 9th to the 16th Sunday ---- */
+const TONE_SUNDAY = t => `weeks/${t === 8 ? 9 : t + 9}/sunday`;
+
+const WEEKDAY = [{ v: 'fixed_ant1', r: 'r_virgin' }, { v: 'fixed_ant2', r: 'r_saints' }, { beat: 1 }];
+const SUNDAY = [{ whole: ['102', '145'] }, { v: [], r: 'r_res', times: 3 }, { beat: 1 }];
+
+// On Sundays only the first saint of the date has a troparion, but here others, or none
+const SUNDAY_SAINTS = { '07-13': [], '07-15': [1], '07-27': [0, 1], '08-01': [], '08-23': [], '09-13': [], '10-01': [0, 1], '10-18': [0, 1] };
+
+const NOTE = {
+  gen: 'За светия без собствен тропар в книгите, които имаме, стои общият тропар за такъв светия.',
+  late: 'Книгата от 1926 г. няма апостол за този ден. Когато Пасха е късна, седмиците ѝ не стигат. Затова стоят общите четива за светията.',
+  week: 'Апостолът от 1926 г. печата към това четиво и прокимена за деня от седмицата. Тук стои прокименът на празника.',
+  slav: 'Мястото на евангелието е по славянския ред и не е сверено с българско богослужебно евангелие.',
+  com: 'Типикът не назовава причастния за делничните дни на празника. Взет е причастният на самия празник.',
+  dis: 'Празничният отпуст не е в Служебника, който ползваме. Тук стои обикновеният.',
+  both: 'Показани са и неделните четива, и тези на светията. Официалните календари от 2022 г. насам дават първо неделните, а другите в скоби. По-старите дават най-често само едните.',
+  bothw: 'Показани са и четивата на светията, и редовните за деня от седмицата.',
+  sat: 'Общото правило в Типика за съботите е кондакът „Яко начатки естества“. Таблицата в края му не прави разлика за събота и дава „Предстателство християн“.',
+  alweek: 'Алилуарият за този ден го няма в книгите, които имаме. Взет е този на неделята.',
+  alslav: 'Алилуарият е по славянския ред. Книгите, които имаме, не го дават.',
+};
+
+function makeOrder(C, D) {
+  const { saints, gospels: G, ep: E } = D;
+  const num = n => `${n}-${n % 10 === 1 && n % 100 !== 11 ? 'ва' : n % 10 === 2 && n % 100 !== 12 ? 'ра' : [7, 8].includes(n % 10) && ![17, 18].includes(n % 100) ? 'ма' : 'та'}`;
+
+  // One address of the Apostle from the calendar: its reading, and what to call it when the day has several
+  function reading(e, row, md) {
+    const [path, hash] = e.url.split('/epistle/')[1].split('#'), slug = path.replace(/\/$/, '');
+    const m = slug.match(/^([a-z]+)\/(\d+)$/), date = m && MONTHS.includes(m[1]) ? `${String(MONTHS.indexOf(m[1]) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}` : null;
+    let i = 0;
+    if (slug === 'december/24' || slug === 'january/5') i = E[slug].findIndex(a => /вечернята/i.test(a.of ?? ''));
+    else if (slug === 'triodion/great-saturday') i = 1;
+    else if (/^general\//.test(slug) && /^\d$/.test(hash ?? '')) i = hash - 1;
+    let s = e.bg.replace(/^Апостол, /, '').replace(/: [^:]*$/, '').replace(/ \((?:общ апостол|преместена)[^)]*\)/, '');
+    const day = s.match(/^(понеделник|вторник|сряда|четвъртък|петък|събота), (\d+)\. седмица/), sun = s.match(/^(\d+)\. неделя(.*)$/);
+    if (day) s = `${day[1]} от ${num(+day[2])} седмица${/Пасха/.test(s) ? ' след Пасха' : ''}`;
+    else if (sun) s = `${num(+sun[1])} неделя${sun[2]}`;
+    else if (/^\d+ [а-я]+/.test(s)) {
+      s = s.replace(/^\d+ [а-я]+(?:, )?/, '').replace('(Гергьовден)', 'св. Георги').replace('отдание', 'отданието').trim();
+      if (!s) { const r = row?.s ?? []; s = OTHER[date]?.[0] ?? (date === md && FEASTS.find(q => q[2] === md) ? NAME[FEASTS.find(q => q[2] === md)[0]] : ''); }
+      if (!s) { const r = row?.s ?? []; s = r.length === 1 ? r[0].label : r.length && r[0].id && !r[1].id ? r[0].label : 'светиите на деня'; }
+    }
+    s = s.replace(/^Неделя/, 'Неделята').replace(/^Събота/, 'Съботата').replace(/^Доростолски/, 'Доростолските').replace(/преподобн[иа] /, 'преп. ');
+    // Some saints borrow the Apostle of a weekday or a Sunday
+    const lent = slug === 'weeks/1/monday' && !day ? md === '11-09' ? 'hierarch' : 'monk' : slug === 'weeks/15/sunday' && !sun ? 'martyrs' : null;
+    return { slug, i, of: `за ${s}`, lent, date, own: !!date && date === md, week: !lent && /^weeks\/|^pentecostarion\/week-|^triodion\/(?:meat|cheese)fare-(?!s)/.test(slug), general: lent ?? (/^general\//.test(slug) && GENERAL[slug.slice(8)]) };
+  }
+
+  const hymn = s => {
+    if (s.id) return { id: s.id };
+    const k = KIND[s.kind];
+    if (s.kind === 'slez') return { id: 'slez', name: s.name, cn: s.cn, of: `Тропар на ${s.label}` };
+    return { id: k[0], name: s.name, cn: s.cn, of: `Общ тропар за ${k[1]}, за ${s.label}`, g: 1 };
+  };
+
+  return function order(iso) {
+    const [y, m, dd] = iso.split('-').map(Number), md = iso.slice(5), x = C.day(iso);
+    const p = x.daysFromPascha, w = x.weekday.index, sun = w === 0;
+    const days = p >= 0 ? p : Math.round((Date.UTC(y, m - 1, dd) - Date.parse(isoOf(C.pascha(y - 1)))) / 864e5);
+    const tone = (Math.floor(days / 7) + 7) % 8 + 1;
+    const ids = new Set(x.observances.map(o => o.id).filter(Boolean)), sid = x.observances.find(o => o.type === 'sunday')?.id;
+    const typ = x.typikon.map(t => t.url.split('/typikon/')[1]);
+    const dateOf = a => { const q = a.match(/^([a-z]+)\/(\d+)\//); return q && MONTHS.includes(q[1]) ? `${String(MONTHS.indexOf(q[1]) + 1).padStart(2, '0')}-${q[2].padStart(2, '0')}` : null; };
+    const n = new Set();
+
+    const r = {
+      d: iso, wd: x.weekday.bg, t: x.title.bg, en: x.title.en, o: x.observances.filter(o => o.name.bg !== x.title.bg && o.type !== 'civil').map(o => o.name.bg),
+      typ: x.typikon.map(t => ({ bg: t.bg, url: t.url })), lit: 'chr', tone, sun, n: [],
+    };
+
+    /* the great feast whose days these are */
+    let feast, stage;
+    for (const [id, fore, day, leave, slug] of FEASTS) if (md >= fore && md <= leave) { feast = { id, slug, ...FEAST[id] }; stage = md < day ? 'fore' : md === day ? 'day' : md === leave ? 'leave' : 'in'; }
+    if (md === '03-26' && w === 6 && [-36, -29, -22].includes(p)) { feast = { id: 'an', slug: 'march/25', ...FEAST.an }; stage = 'leave'; }
+    if (feast?.id === 'an' && stage === 'fore' && w !== 0 && w !== 6) feast = stage = undefined;
+    // The Meeting ends early when the memorial Saturday falls within its days (Typikon, 10 February, case 4)
+    const meetEarly = p === -58 && (md === '02-09' || md === '02-10');
+    if (meetEarly) { feast = { id: 'meet', slug: 'february/2', ...FEAST.meet }; stage = 'leave'; }
+    const f = feast?.id, on = stage === 'day', within = stage === 'day' || stage === 'in' || stage === 'leave';
+
+    /* is there a Liturgy, and which */
+    const royal = w === 5 && x.epistle.some(e => /december\/24|january\/5/.test(e.url)) && md !== '12-24' && md !== '01-05';
+    const ownEp = x.epistle.some(e => dateOf(e.url.split('/epistle/')[1] ?? '') === md);
+    const none = why => ({ ...r, lit: null, why });
+    if (p === -2) return none('На Велики петък не се служи Литургия. Четат се царските часове, а следобед е вечернята с изнасянето на Плащаницата.');
+    if (royal) return none(`Днес се четат царските часове. ${/^12/.test(md) ? 'Рождество Христово' : 'Богоявление'} е в ${md === '12-22' || md === '01-03' ? 'понеделник' : 'неделя'}, затова те са преместени в петък и Литургия няма.`);
+    if ((p === -53 || p === -51) && !ownEp) return none('В сряда и петък на Сирната седмица не се служи Литургия.');
+    const lent = range(p, -48, -9) && w > 0 && w < 6;
+    if (lent && md !== '03-25') {
+      if ((w === 3 || w === 5 || p === -17) && md === '03-24') return none('Утре е Благовещение. Типикът не предвижда Преждеосвещена литургия в навечерието.');
+      if (w === 3 || w === 5 || p === -17 || ownEp) r.lit = 'pre';
+      else return none('В понеделник, вторник и четвъртък на Великия пост не се служи Литургия, освен ако се падне по-голям празник.');
+    }
+    if (range(p, -6, -4)) r.lit = 'pre';
+    if (md === '01-01' || [-42, -35, -28, -21, -14].includes(p) && md !== '03-25') r.lit = 'bas';
+    if (p === -3 || p === -1) { r.lit = 'ves'; r.ves = p === -3 ? 'thu' : 'sat'; }
+    if (md === '12-24' || md === '01-05') { if (w > 0 && w < 6) { r.lit = 'ves'; r.ves = md === '12-24' ? 'nat' : 'theo'; } }
+    if ((md === '12-25' || md === '01-06') && w < 2) r.lit = 'bas';
+
+    /* the saints: today's, and a service that the Typikon moves here */
+    const moved = [...new Set(typ.map(dateOf).filter(q => q && q !== md && q !== '02-02' && !(meetEarly && q === '02-10' && md === '02-10')))].map(q => q === '04-23' ? '05-06' : q).filter(q => saints[q]);
+    const today = saints[md], movedRows = moved.map(q => ({ ...saints[q], md: q }));
+    const saintsCase = typ.some(a => a.startsWith('general/saints/'));
+    let eps = r.lit === 'ves' || !/^(12-24|01-05)$/.test(md) ? x.epistle : x.epistle.filter(e => !/december\/24|january\/5/.test(e.url));
+    eps = eps.map(e => reading(e, saints[(q => q === '04-23' ? '05-06' : q)(dateOf(e.url.split('/epistle/')[1]) ?? md)] ?? today, md));
+    if (md === '05-06' || moved.includes('05-06')) for (const e of eps) if (e.slug === 'april/23') e.own = true;
+    // Triodion Sundays bring a general Apostle for their own saint, and the 3rd Sunday after Pentecost the one of the martyrs of Dorostol
+    const dorostol = p === 70 && eps.some(e => e.slug === 'april/23');
+    const own = eps.some(e => e.own || (e.general || e.date) && ![-35, -21, -14, 70].includes(p));
+    const keeps = !!today && (own || saintsCase || !within && stage !== 'fore' && typ.some(a => dateOf(a) === md)) && !(on && f !== 'circ');
+    const celebrated = keeps || movedRows.length > 0;
+    const row = movedRows.length && !(today && (own || typ.some(a => dateOf(a) === md))) ? movedRows[0] : today;
+    r.keeps = celebrated;
+
+    /* readings */
+    if (r.lit === 'pre') eps = eps.filter(e => !e.week);
+    if (!eps.length && r.lit !== 'pre' && row) {
+      const k = row.s[0].kind, slug = 'general/' + (KIND[k][4] ?? 'venerable');
+      eps = [{ slug, i: 0, of: '', general: k }]; n.add(NOTE.late);
+    }
+    const queue = movedRows.flatMap(q => q.go ?? []).concat(today?.go ?? []);
+    const go = [];
+    const gospelOf = e => {
+      if (e.lent === 'martyrs') return { r: 'Мт 10:32–38' };
+      const g = G.slug[e.slug]; if (g) return g;
+      const wk = !e.lent && e.slug.match(/^weeks\/(\d+)\/([a-z]+)$/);
+      if (wk) return wk[2] === 'sunday' ? G.sunday[+wk[1] === 1 ? 'allsaints' : sid] ?? G.sunday['pentecost' + wk[1]] ?? G.sunday[{ 2: 'bulgariansaints', 16: 'talents', 17: 'canaanite' }[wk[1]]] : week(`weeks/${wk[1]}`, wk[2]);
+      const q = e.slug.match(/^(pentecostarion)\/(bright|week-\d)-([a-z]+)$/) ?? e.slug.match(/^(triodion)\/(meatfare|cheesefare)-([a-z]+)$/);
+      if (q) return week(`${q[1]}/${q[2]}`, q[3]);
+      const fixed = e.date && G.fixed[e.date];
+      if (fixed && (e.own || e.date === md)) return fixed;
+      if (md === '08-23') return G.fixed['08-23'];
+      const dated = eps.some(o => o.date);
+      if ((e.date || e.general && !dated) && queue.length) return queue.shift();
+      const k = e.general ? (e.general === 'apostle' && row?.s[0].kind === 'apostles' ? 'apostles' : e.general) : row?.s[Math.min(eps.filter(o => o.date || o.general).indexOf(e), row.s.length - 1)]?.kind;
+      return G.kind[k] ?? (k && G.kind[GENERAL[KIND[k]?.[4]]]);
+    };
+    const week = (key, day) => { const g = G.weeks[key]?.[DOW.indexOf(day) - 1]; return g && { r: g, slav: 1 }; };
+    const several = eps.length > 1;
+    r.ap = eps.map(e => ({ slug: e.slug, i: e.i, ...(several && { of: e.of }) }));
+    for (const e of eps) {
+      const g = p === 70 && e.slug === 'april/23' ? G.kind.martyr : gospelOf(e);
+      if (!g) { (r.miss ??= []).push('gospel ' + e.slug); continue; }
+      if (go.some(q => q.r === g.r)) { delete go.find(q => q.r === g.r).of; continue; }
+      go.push({ r: g.r, ...(several && { of: e.of }), ...(g.slav && { slav: 1 }) });
+    }
+    if (go.length === 1) delete go[0].of;
+    // A Sunday that keeps its own Apostle but the feast's Gospel, or the reverse
+    if (md === '03-25' && p === -42) go.splice(0, 9, { r: G.fixed['03-25'].r });
+    r.go = go;
+    if (r.lit === 'pre' && range(p, -6, -4)) r.go = [{ r: ['Мт 24:3–35', 'Мт 24:36–26:2', 'Мт 26:6–16'][p + 6] }];
+    if (r.go.some(g => g.slav)) n.add(NOTE.slav);
+    if (several && r.lit !== 'pre') n.add(sun ? NOTE.both : NOTE.bothw);
+
+    /* prokeimena: of the feast in its days, by tone on ordinary Sundays, else as the Apostle prints them */
+    const seen = new Set(), prs = [], al = [];
+    const pk = (slug, i, of, all) => (E[slug]?.[i]?.pk ?? []).slice(0, all ? 9 : 1).forEach((q, k) => { if (!seen.has(q)) { seen.add(q); prs.push({ slug, i, k, ...(of && { of }) }); } });
+    const addAl = (a, of) => { if (a && !al.some(q => q.v[0] === a[1])) al.push({ t: a[0], v: a.slice(1), ...(of && { of }) }); };
+    const days2 = within && !sun && f !== 'circ' && md !== '12-26' && md !== '01-07';   // the weekdays of a feast; the two synaxes have their own
+    if (days2 && !eps.some(e => /saturday-/.test(e.slug)) && !(on && E[feast.slug])) { pk(feast.slug, 0, celebrated && own && !on ? 'на празника' : ''); if (eps.some(e => e.week)) n.add(NOTE.week); }
+    if (days2) addAl(feast.al, own && !on ? 'на празника' : '');
+    const weekSunday = range(p, 7, 55) ? { 1: 'thomas-sunday', 2: 'myrrh-bearing-women', 3: 'paralytic', 4: 'samaritan-woman', 5: 'blind-man', 6: 'holy-fathers', 7: 'pentecost' }[Math.floor(p / 7)] : null;
+    for (const e of eps) {
+      const of = several ? e.of : '', tonal = sun && !e.lent && /^weeks\/\d+\/sunday$/.test(e.slug) && p !== 56 || /^triodion\/(publican|prodigal)/.test(e.slug);
+      if (tonal) { pk(TONE_SUNDAY(tone), 0, of); addAl([tone, ...AL_TONE[tone]], of); continue; }
+      if (!(days2 && e.week)) pk(e.slug, e.i, of, e.slug === 'pentecostarion/bright-friday');
+      const k = e.general || e.date && OTHER[e.date]?.[1] || e.date && (e.date === md ? today : movedRows.find(q => q.md === e.date) ?? row)?.s[0].kind;
+      const a = AL_SLUG[e.slug] ?? (on && e.slug === feast.slug ? feast.al : null) ?? (e.date && !e.general ? e.own ? AL_DATE[md] ?? AL_DATE[row?.md] : AL_DATE[e.date === '04-23' ? '05-06' : e.date] : null) ?? (k ? KIND[k]?.[2] : null);
+      if (a) { if (SLAV_AL.test(e.slug)) n.add(NOTE.alslav); if (!(days2 && /saturday-/.test(e.slug))) addAl(a, of); }
+      else if (days2) continue;
+      else if (sun) addAl([tone, ...AL_TONE[tone]], of);
+      else if (weekSunday && !e.date) { addAl(AL_SLUG[`pentecostarion/${weekSunday}`], of); n.add(NOTE.alweek); }
+      else addAl(range(p, -36, -22) ? AL_WEEKDAY[6] : AL_WEEKDAY[w], of);
+    }
+    if (al.length === 1) delete al[0].of;
+    if (prs.length === 1) delete prs[0].of;
+    Object.assign(r, { prs, al });
+    if (r.ves) r.al = { nat: [{ t: 5, v: ['109:1', '109:2'] }], theo: [{ t: 6, v: ['44:2', '44:3'] }], sat: [] }[r.ves] ?? r.al;
+
+    /* hymns after the entrance */
+    const tro = [], add = (...a) => { for (const q of a) { const h = typeof q === 'string' ? { id: q } : q; if (!tro.some(o => o.patron ? h.patron : o.id === h.id && o.name === h.name)) tro.push(h); } };
+    const patron = { patron: 1 }, mine = (today?.s ?? []).filter((q, i) => !sun || (SUNDAY_SAINTS[md] ?? [0]).includes(i)).map(hymn), theirs = movedRows.flatMap(q => q.s.map(hymn)), res = `res${tone}`;
+    const kept = [...theirs, ...(keeps ? mine : [])];
+    const SPECIAL = { beforeCross: null, forefathers: 'forefathers', beforeNativity: 'bef_nat', afterNativity: 'joseph', lent1: 'orthodoxy', lent2: 'palamas', lent3: 'ex', bulgariansaints: 'bulgaria', allsaints: 'allsaints' };
+    const fathers = eps.some(e => /sunday-of-the-fathers/.test(e.slug));
+    if (p >= 0 && p <= 6) add('pascha', 'ypakoe', ...theirs, ...(own ? mine : []));
+    else if (range(p, 7, 13)) add('thomas', ...kept, ...(kept.length ? [patron] : []));
+    else if (range(p, 14, 20)) add('res2', 'myrrh', 'joseph_noble', ...kept, patron);
+    else if (range(p, 21, 23)) add('res3', ...kept, patron);
+    else if (p === 24) add('midpent', ...kept, ...(kept.length ? [patron] : []));
+    else if (p === 28) add('res4', 'midpent', ...kept, patron);
+    else if (range(p, 25, 31)) add('midpent', ...kept, ...(p === 31 ? [] : [patron]));
+    else if (range(p, 32, 34)) add('res4', ...kept, patron);
+    else if (range(p, 35, 37)) add('res5', ...kept, patron);
+    else if (p === 38) add('pascha', 'ypakoe', ...kept);
+    else if (p === 39) add('asc', ...kept);
+    else if (p === 42) add('res6', ...(md === '05-21' ? kept : ['asc']), 'fathers', ...kept, patron);
+    else if (range(p, 40, 47)) add('asc', ...kept, ...(p === 47 ? [] : [patron]));
+    else if (p === 48 || p === -57) add('departed', patron);
+    else if (range(p, 49, 55)) add('pent', ...theirs, ...(p === 49 || p === 50 && !own ? [] : keeps ? mine : []), ...(p > 50 && kept.length ? [patron] : []));
+    else if (p === 56) add('res8', 'allsaints', ...kept, patron);
+    else if (p === -43) add('theodore', ...kept, patron);
+    else if (md === '03-25' && !sun) add('an');
+    else if (p === -15) add('commanded', ...(md === '03-24' ? ['fore_an'] : []), patron);
+    else if (md === '03-24' && w === 6 && p !== -43) add('fore_an', patron);
+    else if (p === -8) add('lazarus');
+    else if (p === -7) add('lazarus', 'palm2');
+    else if (on || stage === 'leave' && !sun || md === '12-26' && !sun) {
+      const lord = ['nat', 'theo', 'ex', 'tf'].includes(f);
+      if (sun && !lord) add(res, ...(SPECIAL[sid] && !(f === 'an' && p !== -42) ? [SPECIAL[sid]] : []));
+      if (on && ['bth', 'en', 'do', 'meet'].includes(f) && !sun) add(f);
+      else add(f);
+      if (md === '01-01') add('basil');
+      if (md === '11-25') add('clement_o');
+      if (md === '03-26') add('g_angels');
+      if (meetEarly) add(...(md === '02-09' ? theirs : mine));
+      if (sun && !lord || md === '01-01' || md === '11-25' || meetEarly) add(patron);
+    } else {
+      if (sun) {
+        add(res);
+        if (md === '01-05') add('eve_theo'); else if (within || stage === 'fore') add(stage === 'fore' ? md === '12-24' ? 'eve_nat' : 'fore_' + f : f);
+        if (fathers) add('fathers');
+        if (p === -21) add({ id: 'slez', name: 'Йоане', cn: 'Иоанне', of: 'Тропар на преп. Йоан Лествичник' });
+        if (p === -14) add({ id: 'g_nun', name: 'Марийо', cn: 'Марие', of: 'Общ тропар за преподобна, за преп. Мария Египетска', g: 1 });
+        if (SPECIAL[sid]) add(SPECIAL[sid]);
+        if (md === '09-01') add('indict', 'rejoice');
+        if (md === '08-01') add('ex');
+        if (md === '01-04') add('onuph');
+        else add(...kept);
+        if (dorostol) add({ id: 'g_martyrs', of: 'Общ тропар за мъченици, за Доростолските мъченици', g: 1 });
+      } else {
+        const fore = stage === 'fore' && (md === '12-24' ? 'eve_nat' : md === '01-05' ? 'eve_theo' : 'fore_' + f);
+        if (md === '01-04') add('onuph', fore, patron);
+        else {
+          if (fore) add(fore); else if (within) add(f);
+          if (ids.has('memorial-archangels')) add('allsaints_sat', 'remember');
+          else if ([-36, -29, -22].includes(p)) add('allsaints_sat', ...kept);
+          else {
+            if (md === '09-01') add('indict', 'rejoice');
+            if (md === '08-01') add('ex');
+            if (md === '08-16') add('image');
+            if (moved.includes('12-20')) add('allsaints_sat');
+            add(...theirs, ...mine);
+            if (p === -50) add({ id: 'g_fathers', of: 'Тропар на всички преподобни отци' });
+          }
+        }
+      }
+      if (md === '09-13') add('renew');
+      if (md === '09-09') add('ancestors');
+      add(patron);
+    }
+    r.tro = tro.filter(q => q.id || q.patron);
+    if (r.lit === 'pre' || r.lit === 'ves') delete r.tro; // no troparia after the entrance of Vespers
+    else if (r.tro.some(q => q.g)) n.add(NOTE.gen);
+
+    /* kontakion: Typikon, appendix 4 */
+    const kon = () => {
+      if (p === 5) return ['spring_k', 'pascha_k'];
+      if (range(p, 8, 13)) return 'thomas_k';
+      if (range(p, 24, 31) && p !== 28) return 'midpent_k';
+      if (p === 37) return 'blind_k';
+      if (range(p, 0, 38)) return 'pascha_k';
+      if (range(p, 39, 47)) return 'asc_k';
+      if (p === 48 || p === -57 || ids.has('memorial-archangels')) return 'departed_k';
+      if (range(p, 49, 55)) return 'pent_k';
+      if (p === 56 && md !== '07-01' || md === '06-24' && range(p, 57, 62) || moved.includes('12-20')) return 'firstfruits_k';
+      if (p === -8) return 'lazarus_k';
+      if (p === -7) return 'palm_k';
+      if (md === '03-24' && (w === 0 || w === 6)) return 'fore_an_k';
+      if (md === '03-25' || md === '03-26' || p === -15) return 'an_k';
+      if (range(p, -48, -9)) return sun ? p >= -21 && md > '03-25' ? 'ph_k' : 'an_k' : range(p, -36, -22) ? 'firstfruits_k' : 'ph_k';
+      const own4 = { [-70]: 'publican_k', [-63]: 'prodigal_k', [-56]: 'meatfare_k', [-49]: 'cheesefare_k' }[p];
+      if (own4 && md > '02-09') return own4;
+      if (p === -50 && !celebrated) return 'firstfruits_k';
+      const day = { '09-01': 'indict_k', '09-07': 'fore_bth_k', '09-13': 'fore_ex_k', '10-01': 'pokrov_k', '11-20': 'fore_en_k', '12-09': 'anna_conc_k', '01-01': 'circ_k', '02-01': 'fore_meet_k', '07-02': 'robe_k', '07-25': 'anna_k', '08-05': 'fore_tf_k', '08-14': 'fore_do_k', '08-31': 'belt_k' }[md];
+      if (day) return day;
+      if (md === '08-01' && !sun) return 'ex_k';
+      const [, , k] = by(md, [['09-02', '09-12', 'bth_k'], ['09-14', '09-21', 'ex_k'], ['09-22', '11-07', 'ph_k'], ['11-08', '11-25', 'en_k'], ['11-26', '12-24', 'fn_k'], ['12-25', '12-31', 'nat_k'], ['01-02', '01-05', 'fore_theo_k'],
+        ['01-06', '01-14', 'theo_k'], ['01-15', '02-09', 'meet_k'], ['02-10', '07-26', 'ph_k'], ['07-27', '08-13', 'tf_k'], ['08-15', '08-23', 'do_k'], ['08-24', '08-30', 'bth_k']]);
+      if (meetEarly) return 'meet_k';
+      if (k === 'ph_k' && w === 6 && !celebrated) { n.add(NOTE.sat); return 'firstfruits_k'; }
+      return k;
+    };
+
+    /* antiphons and entrance */
+    const feastAnt = (id, second) => { const v = i => FEAST[id]?.ps?.[i - 1] ?? `ant_${id}${i}`; return [{ v: v(1), r: 'r_virgin' }, { v: v(2), r: second }, { v: v(3), r: id === 'palm' ? 'lazarus' : id }]; };
+    const second = sun && !on ? 'r_res' : sun && !['ex', 'nat', 'theo', 'tf'].includes(f) ? 'r_res' : FEAST[f]?.second ?? `r_${f}`;
+    let ant = sun ? SUNDAY : WEEKDAY, ent = sun ? 'e_res' : 'e_saints';
+    if (range(p, 0, 38)) { ent = 'e_pascha'; if (p <= 7 || sun || [13, 20, 23, 24, 31, 34, 37, 38].includes(p) || celebrated) ant = feastAnt('pascha', 'r_pascha'); }
+    else if (range(p, 39, 47)) { ent = p === 42 ? 'e_res' : 'e_asc'; if ([39, 47].includes(p) || p === 42 && md !== '05-21') ant = feastAnt('asc', p === 42 ? 'r_res' : 'r_asc'); }
+    else if (range(p, 49, 55)) { ent = 'e_pent'; if ([49, 50, 55].includes(p)) ant = feastAnt('pent', 'r_pent'); }
+    else if (p === -7) { ent = 'e_palm'; ant = feastAnt('palm', 'r_palm'); }
+    else if (p === -8) { ent = 'e_res'; ant = SUNDAY; }
+    else if (within) {
+      if (f === 'circ') { ant = feastAnt('circ', sun ? 'r_res' : 'r_circ'); ent = sun ? 'e_res' : 'e_circ'; }
+      else {
+        if (on || stage === 'leave' || md === '12-26' || md === '12-27' || md === '01-07' || sun && (f === 'nat' || f === 'theo') && md !== '01-11') ant = feastAnt(f, second);
+        else if (f === 'tf' && w === 6 && md !== '08-09') ant = feastAnt(f, 'r_tf');
+        const lord = on && ['ex', 'nat', 'theo', 'tf'].includes(f);
+        if (!sun || lord) ent = { ex: 'e_ex', nat: 'e_nat', theo: 'e_theo', meet: 'e_meet', an: stage === 'leave' ? 'e_come_an' : 'e_an', tf: 'e_tf' }[f] ?? 'e_saints';
+        else if (f === 'meet' && (on || stage === 'leave')) ent = 'e_meet_res';
+        else if (f === 'an') ent = 'e_an_res';
+        else if (f === 'tf') ent = 'e_tf_res';
+      }
+    } else if (p === -42 || p === -28) ant = p === -42 // the Typikon names the refrains only; the verses follow Greek practice, see README
+      ? [{ v: ['92:1a', '92:1b', '105:2', '106:2a'], r: 'r_virgin', greek: 1 }, { v: ['106:8', '106:32', '32:18', '101:21'], r: 'r_res', greek: 1 }, { v: ['68:35', '117:24', '29:13b'], r: 'orthodoxy', greek: 1 }]
+      : [{ v: ['4:7b', '59:6', '67:19a', '60:6'], r: 'r_virgin', greek: 1 }, { v: ['97:3b', '131:7', '73:12', '45:11'], r: 'r_res', greek: 1 }, { v: ['98:5', '27:9a', '27:9b'], r: 'ex', greek: 1 }];
+    if (r.lit !== 'pre' && r.lit !== 'ves') Object.assign(r, { ant, ent, kon: [].concat(kon()) });
+
+    /* instead of „Свети Боже“ */
+    r.tris = range(p, 0, 6) || [38, 49, 50, 55, -8, -1].includes(p) || range(p, 51, 54) && celebrated || ['12-25', '12-26', '01-06', '01-07', '01-14'].includes(md) || md === '12-31' && !sun ? 'elitsi' : md === '09-14' || p === -28 ? 'cross' : 'holy';
+
+    /* instead of „Достойно есть“ */
+    r.za = p === 7 || p === 13 ? 'z_thomas' : p === 24 || p === 31 ? 'z_midpent' : range(p, 0, 38) ? 'z_pascha' : p === 39 || p === 47 || range(p, 40, 46) && !sun && celebrated ? 'z_asc' : [49, 50, 55].includes(p) || range(p, 51, 54) && celebrated ? 'z_pent'
+      : { [-15]: 'z_big', [-8]: 'z_lazarus', [-7]: 'z_palm', [-1]: 'z_saturday' }[md === '03-25' ? 99 : p] ?? { '09-08': 'z_bth', '09-12': 'z_bth', '09-14': 'z_ex', '09-21': 'z_ex2', '11-25': 'z_en', '12-25': 'z_nat', '12-26': 'z_nat2', '12-31': 'z_nat2', '01-06': 'z_theo', '01-07': 'z_theo2', '01-14': 'z_theo', '02-02': 'z_meet', '02-09': 'z_meet', '03-25': 'z_an', '08-06': 'z_tf', '08-13': 'z_tf', '08-15': 'z_do', '08-23': 'z_do' }[md]
+      ?? (md === '11-21' && !sun ? 'z_en' : meetEarly ? 'z_meet' : r.lit === 'bas' || r.lit === 'ves' ? 'o_tebe' : 'dostoino');
+    if (md === '01-14' && sun) r.za = 'z_theo2';
+
+    /* communion verse */
+    const saintCom = q => ({ '05-02': p > 6 && 'earth', '05-11': p < 7 && 'memory', '03-09': r.lit === 'pre' && 'memory' })[md] || q?.com || q && KIND[q.s[0].kind][3];
+    const com = () => {
+      const P = { 0: 'body', 7: 'jerusalem', 13: 'jerusalem', 24: 'eat', 28: 'body', 31: 'eat', 37: 'memory', 38: 'body', 39: 'up', 47: 'up', 48: 'chosen', 49: 'spirit', 50: 'spirit', 55: 'spirit', 56: 'rejoice', [-7]: 'palm', [-8]: 'lazarus', [-43]: 'memory', [-15]: 'cup', [-28]: 'sign', [-57]: 'chosen', [-3]: 'supper', [-1]: 'com_sat' }[p];
+      if (md === '03-25') return 'sion';
+      if (P) return P;
+      if (r.lit === 'ves') return 'praise';
+      if (md === '03-26' && stage === 'leave') return 'angels';
+      if (on || stage === 'leave' && !(sun && md === '09-12') || md === '12-26' || md === '12-27' && !sun) return feast.com;
+      if (sun) {
+        if (md === '09-01') return 'crown';
+        if (md === '10-01') return 'cup';
+        if (md === '11-08') return 'angels';
+        if (range(p, 7, 38) && ['05-11', '05-25'].includes(md)) return 'body';
+        if (md === '05-08' || md === '01-30' && p === -70) return 'earth';
+        return 'praise';
+      }
+      if (md === '09-01') return 'crown';
+      if (md === '08-01') return 'sign';
+      if (range(p, 1, 38)) return celebrated ? saintCom(row) : 'body';
+      if (range(p, 40, 46)) { if (celebrated) return saintCom(row); n.add(NOTE.com); return 'up'; }
+      if (range(p, 51, 54)) { if (celebrated) return saintCom(row); n.add(NOTE.com); return 'spirit'; }
+      if (within) { if (own && celebrated) return saintCom(row); n.add(NOTE.com); return feast.com; }
+      if (w === 6 && !celebrated && stage !== 'fore') return 'chosen';
+      return saintCom(row);
+    };
+    if (r.lit !== 'pre') r.com = com(); else if (keeps) r.com = saintCom(today);
+
+    /* instead of „Видяхме истинската светлина“ */
+    r.after = range(p, 0, 38) ? 'pascha' : range(p, 39, 47) ? 'asc' : p === 48 ? 'departed' : p === 49 ? 'pent' : { [-8]: 'lazarus', [-7]: 'lazarus', [-3]: 'supper', [-1]: 'thief', [-28]: 'ex' }[p]
+      ?? { '09-14': 'ex', '09-21': 'ex', '12-25': 'nat', '12-26': 'nat', '12-31': 'nat', '01-06': 'theo', '01-14': 'theo', '01-01': 'circ', '08-06': 'tf', '08-13': 'tf' }[md]
+      ?? (md === '01-07' && !sun ? 'theo' : r.ves === 'nat' ? 'nat' : r.ves === 'theo' ? 'theo' : 'vidyahme');
+    r.bright = range(p, 0, 6) || p === 38;
+
+    if (moved.length) n.add(`Службата на ${movedRows.map(q => q.s[0].label).join(' и ')} е преместена на този ден по Типика.`);
+    if (!range(p, 0, 6) && p !== 38 && (on || ['12-26', '12-31', '01-14'].includes(md) || [-8, -7, -3, -1, 24, 39, 47, 49, 50].includes(p))) n.add(NOTE.dis);
+    r.st = names(x.observances, md, r.lit, movedRows);
+    r.p = p;
+    if (r.lit === 'pre' || (r.lit === 'ves' && r.ves === 'thu')) r.ot = p < -7 ? LENT_OT[Math.floor((p + 48) / 7)].split(' / ')[w - 1].split(' + ') : HOLY_OT[p];
+    r.n = [...n];
+    return r;
+  };
+}
+
+const isoOf = d => typeof d === 'string' ? d : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// The names for the dismissal; the author of the Liturgy and St John the Baptist are in it already
+function names(obs, md, lit, movedRows) {
+  const skip = ['Йоан Кръстител', lit === 'chr' ? 'Йоан Златоуст' : 'Василий Велики'];
+  return movedRows.map(q => q.s[0].label).concat(obs.filter(o => o.type === 'fixed').map(o => o.name.bg)
+    .map(s => (s.match(/^(?:Събор|Пренасяне мощите|Честни вериги) на (св\..*)/) || [0, s])[1]).map(s => s.replace(/^Св\. Трисветители.*/, 'св. Трисветители'))
+    .filter(s => /^(св\.|Св\.|Преп|Свещеном|Блажена)/.test(s) && !/Богоявление/.test(s) && !skip.some(q => s.includes(q))).map(s => s.replace(/^./, c => c.toLowerCase())))
+    .filter((s, i, a) => a.indexOf(s) === i);
+}
+
+return makeOrder;
+})();
+
+const kathismataBy = (() => {
+// Shared by the build and the pages: the address of a Gospel reading, which Gospel is read at Sunday Matins, and which kathismata of the Psalter are read on a day.
+const BOOKS = { Мт: 'matthew', Мк: 'mark', Лк: 'luke', Ин: 'john' };
+// 'Лк 10:38–42; 11:27–28' is gospel/luke/10.38-42_11.27-28/. These addresses are permanent.
+function address(ref) {
+  if (/; [А-Я]/.test(ref)) return 'gospel/great-thursday/'; // the only reading put together from more than one Gospel
+  let chapter;
+  return `gospel/${BOOKS[ref.slice(0, 2)]}/${ref.slice(3).split(/[,;] /).map(part => {
+    const [a, b] = part.split('–').map(x => { const [c, v] = x.split(':'); if (v) chapter = c; return v ? `${c}.${v}` : x; });
+    return `${a.includes('.') ? a : `${chapter}.${a}`}${b ? `-${b}` : ''}`;
+  }).join('_')}/`;
+}
+
+const MATINS = ['Мт 28:16–20', 'Мк 16:1–8', 'Мк 16:9–20', 'Лк 24:1–12', 'Лк 24:12–35', 'Лк 24:36–53', 'Ин 20:1–10', 'Ин 20:11–18', 'Ин 20:19–31', 'Ин 21:1–14', 'Ин 21:15–25'];
+const GREAT = ['09-08', '09-14', '11-21', '12-25', '01-06', '02-02', '03-25', '08-06', '08-15'], EARLY = { 7: 1, 14: 4, 21: 5, 28: 7, 35: 8, 42: 10 };
+// matinsBy(C)('2026-12-27') is 8. The eleven follow each other from the Sunday of All Saints to the Sunday before Palm Sunday; the Sundays after Pascha have their own.
+// 0 on weekdays and on the great feasts, which have a Gospel of their own. The official calendars of 2009 to 2026 agree (test/books.mjs).
+const matinsBy = C => d => {
+  const x = C.day(d), p = x.daysFromPascha;
+  if (x.weekday.index || GREAT.includes(d.slice(5)) || [-7, 0, 49].includes(p)) return 0;
+  const q = C.pascha(d.slice(0, 4) - 1), last = typeof q === 'string' ? Date.parse(q) : Date.UTC(q.getFullYear(), q.getMonth(), q.getDate());
+  const n = p > 0 ? p : Math.round((Date.parse(d) - last) / 864e5);
+  return EARLY[n] ?? (n - 56) / 7 % 11 + 1;
+};
+
+/* ---- the kathismata, from table 5 at the end of the Typikon. Each row, from Sunday to Saturday: Matins, Vespers, and in Lent the first, third, sixth and ninth hour ---- */
+const row = s => s.split(' | ').map(d => d.split(' / ').map((x, i) => i ? +x : x === '0' ? [] : x.split(' ').map(Number)));
+const KATHISMATA = {
+  summer: row('2 3 / 0 | 4 5 / 6 | 7 8 / 9 | 10 11 / 12 | 13 14 / 15 | 19 20 / 18 | 16 17 / 1'),
+  winter: row('2 3 / 0 | 4 5 6 / 18 | 7 8 9 / 18 | 10 11 12 / 18 | 13 14 15 / 18 | 19 20 / 18 | 16 17 / 1'),
+  lent: row('2 3 17 / 0 | 4 5 6 / 18 / 0 / 7 / 8 / 9 | 10 11 12 / 18 / 13 / 14 / 15 / 16 | 19 20 1 / 18 / 2 / 3 / 4 / 5 | 6 7 8 / 18 / 9 / 10 / 11 / 12 | 13 14 15 / 18 / 0 / 19 / 20 / 0 | 16 17 / 1'),
+  fifth: row('2 3 17 / 0 | 4 5 6 / 10 / 0 / 7 / 8 / 9 | 11 12 13 / 19 / 14 / 15 / 16 / 18 | 20 1 2 / 7 / 3 / 4 / 5 / 6 | 8 / 12 / 0 / 9 / 10 / 11 | 13 14 15 / 18 / 0 / 19 / 20 / 0 | 16 17 / 1'),
+  holy: row('2 3 / 0 | 4 5 6 / 18 / 0 / 7 / 8 / 0 | 9 10 11 / 18 / 0 / 12 / 13 / 0 | 14 15 16 / 18 / 0 / 19 / 20 / 0'),
+};
+// kathismataBy(C)('2027-01-18') is { matins: [4, 5, 6], vespers: 18, hours: [] }; undefined from Great Thursday to Bright Saturday, when the Psalter is not read.
+// The Typikon names the week after the Sunday of the Prodigal Son in both of its first two rows; this follows the first.
+const kathismataBy = C => d => {
+  const x = C.day(d), p = x.daysFromPascha, md = d.slice(5), w = x.weekday.index;
+  if (p >= -3 && p < 7) return;
+  const table = p >= -7 && p < 0 ? 'holy' : p >= -48 && p < 0 ? (p >= -20 && p <= -15 ? 'fifth' : 'lent') : p >= -62 && p < 0 || md >= '12-20' || md <= '01-14' || p >= 7 && md <= '09-21' ? 'summer' : 'winter';
+  const [matins, vespers, ...hours] = KATHISMATA[table][w];
+  return { matins, vespers, hours: hours.map((k, i) => [[1, 3, 6, 9][i], k]).filter(h => h[1]) };
+};
+
+return kathismataBy;
+})();
+
+const makeHours = (() => {
+// What is read at the First, Third, Sixth and Ninth Hour of a day: the kind of service, the troparion, the kontakion, what comes before and after, and the places in the Typikon that say so.
+// makeHours(order, kathismata, X): order is the Liturgy's order of a day, X = { kon: the ids of the kontakia we have: 'nat_k' (texts.json), 'nicholas' (kontakia.json) }.
+//
+// The Typikon's rule (general/sundays/#ninth-hour): the troparion of the saint of the day, in a forefeast the forefeast's, in an afterfeast the feast's, on Sunday the resurrectional one of the tone;
+// after the Trisagion the kontakion of the day, on Sunday the hypakoe of the tone. The rest is written here where it is used; what is our own choice is marked "our choice" and is said on the page.
+const FEAST = /^(nat|theo|meet|an|palm2?|lazarus|commanded|pascha|thomas|midpent|asc|pent|tf|do|bth|ex|en|circ|pokrov|robe|indict|fore_\w+|eve_\w+|res\d)$/;
+// Saints whose service is a celebrated one: near a feast their troparion is read too, after the feast's (our choice; the Typikon speaks only of the feast's)
+const POLY = new Set(['onuph', 'basil', 'forerunner', 'tryphon', 'haralampi', 'george_sf', 'head', 'martyrs40', 'mark_ap', 'boris', 'george', 'theologian', 'nicholas_may', 'cyrmeth', 'constantine', 'vladimir_b', 'george_sn', 'head3', 'nicholas_s', 'naum_jun', 'baptist', 'peterpaul', 'rila', 'clement_o', 'stephen', 'methodius']);
+// The weeks after Pascha: from which day to which, the kontakion
+const WEEKS = [[8, 13, 'thomas_k'], [14, 20, 'myrrh_k'], [21, 23, 'paralytic_k'], [24, 31, 'midpent_k'], [32, 34, 'samaritan_k'], [35, 37, 'blind_k'], [39, 47, 'asc_k'], [50, 55, 'pent_k']];
+// The kontakion of a troparion: where its id is not that of the troparion with _k. The day is named where one troparion serves several days.
+const KON = { eve_nat: 'fn_k', fore_nat: 'fn_k', eve_theo: 'fore_theo_k', 'ex 08-01': 'cross_aug', 'robe 08-31': 'belt_k', commanded: 'an_k', 'forerunner 01-07': 'forerunner_jan', 'forerunner 08-29': 'beheading', 'g_angels 11-08': 'angels', 'g_hierarch 12-06': 'nicholas', 'rila 08-18': 'rila_aug', palm2: 'palm_k',
+  'unmerc 11-01': 'unmerc', unmerc: null, forerunner: null, g_angels: null, g_hierarch: null };
+// Days whose saint has a service in our books although the calendar puts another saint, or a troparion without a name, first
+const OWN = { '06-26': 'david', '07-24': 'christina' };
+const LORD = { '12-25': 'nat', '01-06': 'theo', '09-14': 'ex', '08-06': 'tf' }, MOTHER = { '09-08': 'bth', '11-21': 'en', '02-02': 'meet', '03-25': 'an', '08-15': 'do', '01-01': 'circ' };
+const HOLY = { '-6': 'greatMonday', '-5': 'greatTuesday', '-4': 'greatWednesday', '-3': 'greatThursday', '-1': 'greatSaturday' };
+
+function makeHours(order, kathismata, { kon }) {
+  const DAY = 864e5, ms = iso => Date.parse(iso + 'T00:00Z'), shift = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 10), EASTER = {}, have = new Set(kon);
+  const pascha = y => EASTER[y] ??= (() => { const d = (19 * (y % 19) + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7, f = d + e + 114; return Date.UTC(y, Math.floor(f / 31) - 1, f % 31 + 1 + 13); })();
+  const since = iso => Math.round((ms(iso) - pascha(+iso.slice(0, 4))) / DAY), place = t => t.url.split('/typikon/')[1];
+  const konOf = (id, md) => { const k = `${id} ${md}` in KON ? KON[`${id} ${md}`] : id in KON ? KON[id] : have.has(id + '_k') ? id + '_k' : id; return k && have.has(k) ? k : null; };
+
+  return function hours(d) {
+    const o = order(d), p = since(d), w = new Date(ms(d)).getUTCDay(), md = d.slice(5), next = shift(d, 1);
+    const r = { d, p, w, md, t: o.t, en: o.en, others: o.o ?? [], st: o.st ?? [], tone: o.tone, lit: o.lit, own: [] }, note = s => r.own.push(s);
+    const own = (o.tro ?? []).filter(q => q.id), at = o.typ.map(place);
+    r.typ = o.typ.map(t => ({ ...t, a: place(t) }));
+
+    /* ---- the kind of service ---- */
+    const royal = p === -2 ? 'friday' : md === '12-24' && o.lit === 'ves' || /^12-2[23]$/.test(md) && !o.lit ? 'nat' : md === '01-05' && o.lit === 'ves' || /^01-0[34]$/.test(md) && !o.lit ? 'theo' : null;
+    // A celebrated saint on a weekday of Lent: the simple Hours with the saint's troparion and kontakion, then the Lenten Typika (triodion/week-1-wednesday/#p11)
+    const weekday = p >= -48 && p <= -9 && w % 6 !== 0;
+    const saint = weekday && { 'february/24/': 'head', 'march/9/': 'martyrs40', 'april/6/': 'methodius' }[at.map(a => a.match(/^(?:february\/24|march\/9)\/(?=#[69]$)|^april\/6\/$/)?.[0]).find(Boolean)];
+    const eve = md === '03-24' && weekday;
+    r.kind = p >= 0 && p <= 6 || p === 38 ? 'paschal' : royal ? 'royal' : weekday && !saint && !eve && md !== '03-25' || (p === -53 || p === -51) && !o.lit ? 'lent' : 'simple';
+    r.royal = royal; r.saint = saint || null; r.eve = !!eve;
+    // Between Pascha and its leave-taking every service begins with „Христос възкръсна“; „Царю небесни“ is not said until Pentecost
+    r.christ = p >= 7 && p <= 37; r.noKing = p >= 0 && p <= 48;
+    r.kathismata = Object.fromEntries((kathismata(d)?.hours ?? []).map(([h, k]) => [h, k]));
+
+    /* ---- troparion and kontakion: r.tro is a list, before the last one „Слава“ is said ---- */
+    const one = id => own.find(q => q.id === id) ?? { id };
+    const feast = own.find(q => FEAST.test(q.id)), saints = own.filter(q => !FEAST.test(q.id) && !['myrrh', 'joseph_noble', 'ypakoe'].includes(q.id)), poly = saints.find(q => POLY.has(q.id));
+    const set = (tro, k, lack) => { r.tro = tro; r.kon = k ? { id: k } : { lack }; };
+    if (r.kind === 'paschal' || r.kind === 'lent') r.tro = [];
+    else if (royal === 'friday') r.tro = []; // each hour has its own
+    else if (royal) set([one(royal === 'nat' ? md === '12-24' ? 'eve_nat' : 'fore_nat' : md === '01-05' ? 'eve_theo' : 'fore_theo')], royal === 'nat' ? 'fn_k' : 'fore_theo_k');
+    else if (HOLY[p]) set(p < -3 ? [one('bridegroom')] : p === -3 ? [one('thursday')] : [{ ...one('joseph_noble'), of: 'Тропар на Велика събота, за праведния Йосиф' }, one('res2')], HOLY[p]);
+    else if (saint) set([one(saint)], konOf(saint, md), 'saint');
+    else if (eve) set([one('fore_an')], 'fore_an_k');
+    else if (p === -7) set([one('lazarus'), one('palm2')], 'palm_k');
+    else if (p === 7) set([one('thomas')], 'thomas_k');
+    else if (p === 49) set([one('pent')], 'pent_k');
+    else if (LORD[md]) set([one(LORD[md])], LORD[md] + '_k');
+    else if (w === 0) {
+      const f = MOTHER[md];
+      r.tro = f ? [one('res' + r.tone), one(f)] : [one('res' + r.tone)]; r.kon = f ? { id: f + '_k' } : { yp: r.tone };
+      if (f) note('Когато голям празник се падне в неделя, след възкресния тропар е добавен тропарът на празника, а вместо ипакои – кондакът му. Общите указания на Типика дават само възкресния тропар и ипакоите; изборът е наш.');
+      else if (feast && !/^res/.test(own[0].id) || own.some(q => FEAST.test(q.id) && !/^res/.test(q.id)) || poly) note('Празникът или светията, който се пада в тази неделя, не се чете на часовете: Типикът дава за неделя само възкресния тропар и ипакоите.');
+    } else {
+      const wk = WEEKS.find(x => p >= x[0] && p <= x[1]);
+      if (own.some(q => q.id === 'allsaints_sat')) { const dead = own.find(q => q.id === 'remember'); set(dead ? [one('allsaints_sat'), dead] : [one('allsaints_sat')], dead ? 'departed_k' : 'firstfruits_k'); }
+      else if (feast) {
+        set(poly ? [feast, poly] : [feast], wk ? wk[2] : konOf(feast.id, md), 'feast');
+        if (poly) {
+          const k = p >= 8 && p <= 37 ? konOf(poly.id, md) : null;
+          if (k) r.kon = { id: k };
+          note(`След тропара на празника е добавен и тропарът на светията, защото паметта му е от по-празничните. ${k ? 'Кондакът е неговият. ' : ''}Типикът говори само за тропара и кондака на празника; изборът е наш.`);
+        }
+      } else { const s = saints[0]; set([s], s.id !== 'departed' && OWN[md] || konOf(s.id, md), 'saint'); }
+    }
+    if (p === -3 || p === -1) note('Типикът не казва кои тропар и кондак се четат на часовете в този ден. Взети са тези от Триода за деня; изборът е наш и чака потвърждение.');
+    if (eve && w < 3) note('Типикът говори за обикновени часове в навечерието на Благовещение, когато то е сряда, четвъртък или петък. В понеделник и вторник страницата прави същото; изборът е наш.');
+    if (p === 38) note('В отданието на Пасха се служи както през Светлата седмица, затова и часовете са по пасхалния ред.');
+    if (p === 0) note('На самата Пасха Типикът не говори отделно за часовете. Те са по реда за Светлата седмица.');
+
+    /* ---- before and after ---- */
+    // The Lenten Typika: on the weekdays of Lent, of Cheesefare Week without a Liturgy, and in Holy Week until Wednesday. On the Tuesday when the next day but one is the Annunciation, Vespers follows the Ninth Hour at once.
+    r.typika = r.kind === 'lent' ? !(p === -19 && md === '03-23') : !!saint || p >= -6 && p <= -4;
+    r.joined = r.kind === 'lent' || !!saint || !!royal || !!HOLY[p]; // the four Hours are read one after the other in the morning
+    r.beat = eve && p === -18; // the Beatitudes after the Sixth Hour (march/25/#11-wednesday-matins)
+    // After the last of them: Vespers at once, the Presanctified Liturgy, St Basil's Liturgy with Vespers, or the end
+    r.then = !r.joined ? null : p < -48 && !royal ? 'end' : r.lit === 'pre' ? 'pre' : r.kind === 'lent' ? 'vespers' : royal === 'friday' ? 'friday' : o.lit === 'ves' ? 'basil' : 'end';
+    if (r.kind !== 'lent' && !(p >= -6 && p <= -4)) r.kathismata = {}; // the simple Hours have none; those of Holy Week are in table 5 of the Typikon
+    r.places = [...new Set([...at, ...rulesFor(r, order(next).typ.map(place))])];
+    return r;
+  };
+
+  // The paragraphs of the Typikon that rule the Hours of this day, besides those of the day itself
+  function rulesFor(r, tomorrow) {
+    const { p, w, md, kind } = r, G = 'general/sundays/#', L = 'general/weekdays-in-triodion/#', out = [];
+    if (kind === 'paschal') return ['pentecostarion/bright-week/#p1', 'pentecostarion/bright-week/#p2', ...(p === 6 ? ['pentecostarion/thomas-sunday/#ninth-hour'] : p === 38 ? ['pentecostarion/ascension/#ninth-hour'] : [])];
+    if (kind === 'royal') return p === -2 ? ['triodion/great-friday/#royal-hours'] : [r.royal === 'nat' ? 'december/royal-hours/#hours' : 'january/royal-hours/#hours'];
+    if (kind === 'lent') { if (p < -48) out.push('triodion/cheesefare-week/#p7', 'triodion/cheesefare-week/#p8'); if (p >= -48 && r.lit !== 'pre') out.push(L + 'p6'); out.push(...['p34', 'p35', 'p36', 'p37', 'p38', 'p39', 'p40'].map(x => L + x)); if (r.lit === 'pre') out.push(L + 'p43'); if (p === -25 || p === -23) out.push('triodion/week-4-wednesday/#p1'); if (!r.typika) out.push('march/25/#p85'); return out; }
+    if (r.saint) out.push('triodion/week-1-wednesday/#p11', ...(r.saint === 'head' ? ['february/24/#p23'] : r.saint === 'martyrs40' ? ['march/9/#p20'] : []));
+    else if (p >= -6 && p <= -4) out.push('triodion/great-monday/#p1');
+    else if (r.eve) out.push('march/25/#p4', ...tomorrow.filter(a => a.startsWith('march/25/')));
+    else if (w === 0 && !LORD[md] && ![-7, 7, 49].includes(p)) out.push('general/vigil/#p15', G + 'p5', G + 'p7');
+    else if (/^(res|fore|eve)/.test(r.tro[0]?.id) === false && FEAST.test(r.tro[0]?.id)) out.push(LORD[md] || MOTHER[md] || [-7, 7, 39, 49].includes(p) ? 'general/vigil/#p23' : G + 'p3', ...(LORD[md] || MOTHER[md] || [-7, 7, 39, 49].includes(p) ? [] : [G + 'p8']));
+    else out.push(G + 'p3', ...(w === 6 ? [G + 'p4'] : []), G + 'p6');
+    if (p === 37) out.push('pentecostarion/pascha-leavetaking/#ninth-hour');
+    if (!r.lit || r.joined) return out;
+    return [...out, 'general/vigil/#p16', 'general/vigil/#p26'];
+  }
+}
+
+return makeHours;
+})();
+
+'use strict';
+const $ = id => document.getElementById(id);
+const out = $('out'), pick = $('day');
+const FIRST = pick.min, LAST = pick.max;
+let order, cur, turn = 0;
+const TX = new Map(), EP = {}, BOOKS = {}, EV = {}; // EV: stichera of the evenings of Lent
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const opt = { priest: store.get('priest') === '1', cs: store.get('cs') === '1' };
+
+// el('p.src', 'text', child, …): makes an element; strings become text, never markup
+function el(tag, ...kids) {
+  const [name, ...cls] = tag.split('.'), e = document.createElement(name);
+  if (cls.length) e.className = cls.join(' ');
+  for (const k of kids.flat(9)) if (k != null && k !== '') e.append(k);
+  return e;
+}
+const link = (href, text) => Object.assign(el('a', text), { href });
+const button = (text, on) => { const b = el('button.plain', text); b.type = 'button'; b.addEventListener('click', on); return b; };
+const MON = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
+const longDate = iso => `${+iso.slice(8)} ${MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)} г.`;
+const isoOf = n => `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+const move = (iso, days) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10); };
+const list = x => Array.isArray(x) ? x : [x];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+
+/* ---- where a text comes from, and what is missing ---- */
+let drafts, gaps; // counted for the day on the page
+const LATKOVSKI = 'https://vseh-svjatih.blogspot.com/p/blog-page.html', PATRIARCHATE = 'https://www.bg-patriarshia.bg';
+const LATB = { octo: '„Възкресен осмогласник“ (2026)', feasts: '„Празничен миней“ (2012)', 'dec-apr': '„Празничен миней, избрани служби от декември до април“ (2022)', 'may-aug': '„Празничен миней, май–август“ (2022)',
+  'sep-nov': '„Празничен миней, септември–ноември“ (2022)', cveten: '„Цветен триод“ (2017)', posten: '„Постен триод“ (2015)' };
+const APOSTLE = p => `Апостол, 1926, с. ${p}, в днешен правопис`;
+// The source of a text, to put after a label: strings and links
+function source(t, inside) {
+  const pg = t.p ? `, с. ${t.p}` : '';
+  if (t.s === 'lat') return [inside ? 'превод' : 'Превод', ' на свещ. Иван Латковски, ', link(LATKOVSKI, LATB[t.f]), pg, t.x ? `. ${t.x}` : ''];
+  if (t.s === 'hb' || t.s === 'mn') { drafts.add(t.id); return [el('strong.draft', inside ? 'чернова на превод' : 'Чернова на превод'), t.s === 'hb' ? ` от Часослова${pg}` : ' от църковнославянския миней или триод']; }
+  if (t.s === 'cs') { drafts.add(t.id); return [el('strong.draft', inside ? 'чернова на превод' : 'Чернова на превод'), ` от църковнославянския ${t.book}`]; }
+  if (t.s === 'syn') return `Часослов, 1996${pg}, превод на Синода`;
+  if (t.s === 'ap') return APOSTLE(t.p);
+  if (t.s === 'go') return ['Библия, Българска патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg')];
+  if (t.s === 'sl') return `Служебник, 2022${pg}`;
+  return 'Псалтир, 2011';
+}
+// Marks the title of every unreviewed translation, and puts a button for a correction after its source
+function markDrafts(text) {
+  for (const s of text.querySelectorAll('.draft')) {
+    const p = s.closest('p'); let h = p;
+    while (h && h.tagName !== 'H3') h = h.previousElementSibling;
+    const what = h ? h.firstChild.textContent + (h.childNodes[1]?.data ?? '') : p.textContent.split(':')[0];
+    const fix = button('Предложете поправка', () => write(p, fix, what.trim()));
+    fix.className = 'fix';
+    p.append(/\.$/.test(p.textContent) ? ' ' : '. ', fix);
+    if (!h) s.classList.add('tag'); else if (!h.querySelector('.tag')) h.append(' ', el('span.tag', 'чернова'));
+  }
+}
+const gap = (...kids) => { gaps++; return el('p.lack.gap', el('strong', 'Липсва. '), kids); };
+const fill = (s, name) => name ? s.replace('(име)', name) : s.replace(/,? ?\(име\)/, '');
+function slavonic(t, cn) {
+  if (!t.cs) return null;
+  const from = t.o ?? t.s, d = el('details.csd', el('summary', 'Църковнославянски'), el('div.cs', list(t.cs).map(x => el('p', fill(x, cn)))),
+    t.o ? Object.assign(el('p.src', from === 'mn' ? 'Църковнославянски миней или триод' : `Часослов, 1996, с. ${t.op}`), { lang: 'bg' }) : null);
+  d.lang = 'cu'; d.firstChild.lang = 'bg'; d.open = opt.cs;
+  return d;
+}
+
+
+/* ---- readings by reference: 'Лк 2:20–21, 40–52', 'Мк 9:42–10:1', 'Мт 26:1–20; Ин 13:3–17', 'Битие 43:26–31; 45:1–16' ---- */
+const GOSPEL = { Мт: ['mt', 1, 'Матей'], Мк: ['mk', 2, 'Марк'], Лк: ['lk', 3, 'Лука'], Ин: ['jn', 4, 'Йоан'] };
+const OLD = { Битие: 'gen', Изход: 'ex', Иов: 'job', Притчи: 'prov', Исаия: 'is' };
+const booksIn = r => [...new Set(r.match(/[А-Я][а-я]+/g))];
+function bibleText(r) {
+  let book, ch = 0;
+  return r.split(/[,;] /).flatMap(part => {
+    const m = part.match(/^([А-Я][а-я]+) (.+)$/);
+    if (m) { book = m[1]; part = m[2]; }
+    const [a, b = a] = part.split('–').map(x => { if (x.includes(':')) { ch = +x.split(':')[0]; return [ch, +x.split(':')[1]]; } return [ch, +x]; }), vs = [];
+    for (let c = a[0], v = a[1]; c < b[0] || (c === b[0] && v <= b[1]); v++) {
+      const s = BOOKS[book][`${c}:${v}`];
+      if (s) vs.push(s); else if (c < b[0] && v > 1) { c++; v = 0; } else throw new Error(`${book} ${c}:${v}`);
+    }
+    return paragraphs(cap(vs.join(' ')).replace(/[,;:–]$/, '').replace(/[^.!?…“)]$/, '$&.'));
+  });
+}
+// Long readings are split at the end of a sentence, for the eye only
+function paragraphs(text, size = 550) {
+  const res = [''];
+  for (const x of text.split(/(?<=[.!?]“?) (?=[„(]?[А-Я])/)) {
+    if (res.at(-1).length > size) res.push('');
+    res[res.length - 1] += (res.at(-1) ? ' ' : '') + x;
+  }
+  if (res.length > 1 && res.at(-1).length < 160) { const x = res.pop(); res[res.length - 1] += ' ' + x; }
+  return res;
+}
+
+
+function hymn(title, id, { name, cn, note, tone = true } = {}) {
+  const t = TX.get(id);
+  return [el('h3', title, tone && t.t ? `, глас ${t.t}` : ''), list(t.bg).map(x => el('p', fill(x, name))), note ? el('p.cue', note) : null, el('p.src', source(t)), slavonic(t, cn ?? name)];
+}
+
+const verseLine = x => el('p', el('span.cue', 'Стих: '), x);
+
+/* ---- one step of a service ---- */
+let last;
+function step(who, nodes, cls = '') {
+  const b = el('b', who === last ? '' : who);
+  if (who === last) b.append(el('span.vh', who));
+  last = who;
+  return el('div.st' + (who === 'Певец' || who === 'Четец' ? '.choir' : '') + cls, b, el('div', nodes));
+}
+function plain(x) {
+  const p = el('p', x.t.map(([k, t], i) => {
+    const next = x.t[i + 1]?.[1] ?? '', sep = next && !/\s$/.test(t) && !/^[\s,.;:!?)]/.test(next) ? ' ' : '';
+    return k === 't' ? t + sep : [el('span.' + k, t), sep];
+  }));
+  const was = last, st = step(x.w, [p, x.a ? el('p.a', x.a) : null], x.h ? '.h' : '');
+  if (x.h) { st.firstChild.textContent = x.w; last = opt.priest ? x.w : was; }
+  return st;
+}
+
+
+/* ---- the Hours: data of the day ---- */
+// Which troparion, which kontakion and what comes before and after is decided in order.js (hoursOf); here it is put into words.
+let hoursOf, H;
+const RULE = {}, KATH = {}, PS = {}, ROYAL = {};
+opt.full = store.get('hours-full') === '1';
+const HOURS = [1, 3, 6, 9], NAME = { 1: 'Първи час', 3: 'Трети час', 6: 'Шести час', 9: 'Девети час' }, FEM = { 1: 'първия', 3: 'третия', 6: 'шестия', 9: 'деветия' };
+const GLORY = 'Слава на Отец и Син и Свети Дух', NOW = 'сега, и винаги, и във вечни векове. Амин.', GN = `${GLORY}, и ${NOW}`;
+const glory = s => el('p.resp.glory', { gl: `${GLORY}.`, now: `И ${NOW}`, both: GN }[s]);
+const WEEK = ['неделя', 'понеделник', 'вторник', 'сряда', 'четвъртък', 'петък', 'събота'];
+const PASCHAL = () => TX.get('pascha').bg, cross = r => r.w === 3 || r.w === 5; // Wednesday and Friday are days of the Cross
+const box = (...kids) => { last = null; return el('div.day', kids.flat(9).filter(Boolean)); };
+// A step of the service. The reader's long prayers are not bold: only the short words that are answered or repeated
+const say = (who, x, times, cls) => { const t = list(x), s = step(who, t.map((s, i) => el('p', s, times && i === t.length - 1 ? el('span.n', ` (${times})`) : null)), cls); if (t.join('').length > 160) s.classList.remove('choir'); return s; };
+const syn = p => source({ s: 'syn', p });
+const fixed = i => { const n = plain(H.start[i]); if (n.textContent.length > 160) n.classList.remove('choir'); return n; };
+const mercy = n => say('Четец', 'Господи, помилуй!', n);
+const firstWords = s => `${s.split(/\s+/).slice(0, 5).join(' ').replace(/[,.:;–-]+$/, '')}…`;
+
+/* ---- what is read again at every Hour: whole the first time, then folded ---- */
+let told;
+function again(id, title, make) {
+  last = null;
+  const first = !told.has(id); told.add(id);
+  if (first) return make();
+  const d = el('details.again', el('summary', title), el('div', make())); d.open = opt.full; last = null;
+  return [d];
+}
+const trisagion = () => again('tri', 'От „Свети Боже“ до „Отче наш“', () => [4, 5, 6, 7, 8, 9, 10, 11].map(fixed));
+const common = priest => [...again('every', '„Господи, помилуй“ четиридесет пъти и „Христе Боже, Комуто всяко време“', () => [mercy('четиридесет пъти'), say('Четец', H.every.bg), ...bless()]), ...exclaim(priest)];
+const bless = () => [mercy('три пъти'), say('Четец', GN), say('Четец', H.honour), say('Четец', 'В името Господне благослови, отче!')];
+const exclaim = priest => [priest === 1 ? say('Свещеник', H.exclaim.bg) : say('Свещеник', H.fathers), say('Четец', 'Амин.')];
+
+/* ---- beginning and end ---- */
+function beginning(r, h) {
+  const full = h === 1 ? r.joined && r.kind !== 'lent' && !r.saint : !r.joined && (h === 9 || h === 3 && r.lit), come = [14, 15, 16].map(fixed);
+  last = null;
+  if (!full) return come;
+  if (r.christ) return [fixed(1), fixed(2), say('Свещеник', PASCHAL(), null, '.alt'), say('Певец', PASCHAL(), 'два пъти', '.alt'), ...again('tri', 'От „Свети Боже“ до „Отче наш“', () => [4, 5, 6, 7, 8, 9, 10, 11].map(fixed)), fixed(12), fixed(13), ...come];
+  return [fixed(1), fixed(2), r.noKing ? null : fixed(3), ...trisagion(), fixed(12), fixed(13), ...come];
+}
+// Palm Sunday, Pentecost and the feasts of the Lord that take the place of the Sunday: nothing of the Resurrection is sung, so these words are not said either
+const risen = (w, p, md) => w === 0 && ![-7, 49].includes(p) && !['12-25', '01-06', '08-06', '09-14'].includes(md);
+// The short dismissal: the words of the long one in the Service Book, without the names (general/weekdays-in-triodion/#p43 has the same length)
+function dismissal(r, { glory: slava } = {}) {
+  let s = H.short;
+  if (r.kind === 'paschal') s = s.replace('Христос, истинският наш Бог,', 'Христос, истинският наш Бог, Който възкръсна от мъртвите, като със смърт смъртта потъпка и на ония, които са в гробовете, живот подари,');
+  else if (risen(r.w, r.p, r.md)) s = 'Възкръсналият от мъртвите ' + s;
+  last = null;
+  return [slava ? say('Свещеник', 'Слава на Тебе, Христе Боже, надежда наша, слава на Тебе!') : null, say('Четец', GN), mercy('три пъти'), say('Четец', 'Благослови!'), say('Свещеник', s, null, risen(r.w, r.p, r.md) || r.kind === 'paschal' ? '.alt' : ''), say('Четец', 'Амин.'),
+    ...(r.christ || r.kind === 'paschal' ? [say('Свещеник', PASCHAL(), null, '.alt')] : [say('Свещеник', H.fathers), say('Четец', 'Амин.')])];
+}
+function ephrem() {
+  return again('ephrem', 'Молитва на св. Ефрем Сирин, с поклони', () => { const E = TX.get('ephrem'); return [box(el('h3', 'Молитва на св. Ефрем Сирин'), el('p.cue', 'Казва я свещеникът.'), E.bg.flatMap(x => [el('p.resp', x), el('p.cue', 'Земен поклон.')]), el('p.src', source(E)))]; });
+}
+
+/* ---- psalms ---- */
+const psalmBox = (n, i) => { last = null; const s = say('Четец', paragraphs(PS[n].map(v => v[1]).join(' '), 700)); s.classList.remove('choir'); return [el('h3', `Псалом ${n}`), s]; };
+const doxology = () => { last = null; return [say('Четец', GN), say('Четец', 'Алилуя, алилуя, алилуя, слава на Тебе, Боже!', 'три пъти'), mercy('три пъти')]; };
+function kathisma(k) {
+  return box(el('h3', `Катизма ${k}`), el('p.cue', `Чете се след трите псалма.`), el('details', el('summary', 'Псалмите'), el('div', KATH[k].flatMap((ps, i) => [i ? el('p.resp', 'Слава… И сега… Алилуя, алилуя, алилуя, слава на Тебе, Боже!') : null, ps.flatMap(([n, vs]) => [el('h4', `Псалом ${n}`), el('p', vs.map(v => v[1]).join(' '))])]), el('p.src', 'Псалтир, 2011'))), el('p', link(`/psalter/kathisma/${k}/`, `Катизма ${k} в Псалтира`)));
+}
+
+/* ---- troparion and kontakion ---- */
+const trop = q => hymn(q.of ?? TX.get(q.id).of, q.id, q);
+const own = (title, t, ref) => [el('h3', title, t.g ? `, глас ${t.g}` : ''), el('p', t.bg), el('p.src', source({ s: 'lat', ...t }))];
+const theotokion = h => [el('h3', 'Богородичен на часа'), el('p', H.hours[h].now.bg), el('p.src', syn(H.hours[h].now.p))];
+function troparia(r, h, i) {
+  const x = H.hours[h];
+  if (r.kind === 'lent') {
+    const t = TX.get(x.lent.id), vs = x.lent.verses.map(v => H.verses[v]);
+    return [...hymn(t.of, t.id), vs.flatMap(v => [verseLine(v), el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))]), el('p.src', `Припеви: Псалом ${x.lent.verses.join(' и ')}, `, source({ s: 'ps' }, true), '.'), glory('both'), ...theotokion(h)];
+  }
+  if (r.royal === 'friday') return [glory('gl'), ...own(`Тропар на ${FEM[h]} час`, { ...ROYAL.friday.h[i].tro, f: 'cveten' }), glory('now'), ...theotokion(h)];
+  return [r.tro.flatMap((q, n) => [n === r.tro.length - 1 ? glory('gl') : null, ...trop(q)]), glory('now'), ...theotokion(h)];
+}
+// The kontakion as words, title and source: { title, g, bg, … } from our texts, or from the books for the Hours
+function kontakion(k) {
+  if (k.yp) return own('Ипакои', { ...H.yp[k.yp], g: k.yp });
+  const t = H.kon[k.id]; // first here: there the same name is the troparion's
+  return t ? own(t.n, t) : hymn(TX.get(k.id).of, k.id);
+}
+const three = (h, r) => { // the troparia of the Book of Hours after the Trisagion
+  if (h === 1) { const t = H.kon1[cross(r) ? 'cross' : 'theotokos']; return [el('p', t.bg), el('p.src', syn(t.p))]; }
+  const x = H.hours[h], a = x.kon, c = a[2] ?? x.konNow[cross(r) ? 'cross' : 'theotokos'];
+  return [el('p', a[0].bg), glory('gl'), el('p', a[1].bg), glory('now'), el('p', c.bg), el('p.src', syn(`${a[0].p}–${c.p}`.replace(/^(\d+)–\1$/, '$1')))];
+};
+// The same missing kontakion is counted once
+function lacking(r) {
+  if (told.has('kon')) return el('p.lack', el('strong', 'Липсва. '), 'Кондакът на светията, както на първия час.');
+  told.add('kon');
+  return gap(`Кондакът на светията е в минея${r.st.length ? `: ${r.st.join('; ')}` : ''}. Нямаме го на съвременен български.`);
+}
+function kontakia(r, h) {
+  if (r.kind === 'lent') return [el('h3', h === 1 ? cross(r) ? 'Вместо кондак: на светия Кръст' : 'Вместо кондак: на Пресвета Богородица' : `Тропари на ${FEM[h]} час`), ...three(h, r)];
+  if (r.royal === 'friday') return own('Кондак', { ...ROYAL.friday.h[HOURS.indexOf(h)].kon, f: 'cveten' });
+  if (r.kon.lack) return [el('h3', 'Кондак'), lacking(r),
+    el('details', el('summary', 'Какво дава Часословът за дните без кондак'), el('div', three(h, r)))];
+  return kontakion(r.kon);
+}
+
+/* ---- the Royal Hours ---- */
+const refs3 = 'Местата на четивата са по славянския миней и триод.';
+function royal(r, h, i) {
+  const R = ROYAL[r.royal], x = R.h[i], v = R.verse[i], f = R.f, st = x.st, tone = (n, prev) => n === prev ? null : el('p.cue', `Глас ${n}.`), ninth = h === 9;
+  const out = [el('h3', 'Стихири', st.every(s => s.g === st[0].g) ? `, глас ${st[0].g}` : ''), el('p.cue', 'Пеят се по веднъж, а свещеникът кади храма.')], same = st.every(s => s.g === st[0].g);
+  out.push(same ? null : tone(st[0].g), el('p.hymn', st[0].bg), verseLine(v.bg), same ? null : tone(st[1].g), el('p.hymn', st[1].bg), glory('both'), same ? null : tone(st[2].g));
+  if (ninth) out.push(el('p.cue', 'Певецът застава насред храма и я чете велегласно, както се чете Апостол, а началото ѝ повтаря три пъти. След това я изпяват.'));
+  out.push(el('p.hymn', st[2].bg), el('p.src', source({ s: 'lat', f, p: pagesOf(st) }), '. Стих: ', v.r, ', ', source(v, true), '.'));
+  const pk = x.prok, o = R.ot[i], a = EP[R.ap][i], go = R.go[i];
+  return [box(out), box(el('h3', `Прокимен, глас ${pk.g}`), el('p.resp', pk.bg), verseLine(pk.v), el('p.src', source({ s: 'lat', f, p: pk.p })),
+    el('h3', 'Четиво от Стария завет'), o.text ? [o.id ? list(TX.get(o.id).bg).map(t => el('p.read', t)) : bibleText(o.ref).map(t => el('p.read', t)), el('p.src', `${o.ref}. `, source(o.id ? TX.get(o.id) : { s: 'go' }))] : gap(o.ref, '. ', link(o.url, 'Четивото в Библията на Българската патриаршия')),
+    el('h3', 'Апостол'), el('p.cue', `${a.h}.`), a.bg.map(t => el('p.read', t)), el('p.src', `${a.ref}. ${APOSTLE(a.p)}`),
+    el('h3', 'Евангелие'), bibleText(go).map(t => el('p.read', t)), el('p.src', `${go}. `, source({ s: 'go' }), `. ${refs3}`))];
+}
+const pagesOf = hs => { const p = [...new Set(hs.map(h => h.p))].sort((a, b) => a - b); return p.length > 1 ? `${p[0]}–${p.at(-1)}` : String(p[0]); };
+
+/* ---- the reading from the prophets at the Sixth Hour in Lent ---- */
+function prophecy(r) {
+  const x = H.prophets[r.p];
+  return box(el('h3', 'Четиво от пророците'), gap(`Тропарът на пророчеството и двата прокимена, преди и след четивото, са в триода. Нямаме ги на съвременен български.`), gap(x[0], '. ', link(x[1], 'Четивото в Библията на Българската патриаршия')), el('p.src', 'Мястото е по славянския триод.'));
+}
+
+/* ---- one Hour ---- */
+function hour(r, h) {
+  const i = HOURS.indexOf(h), x = H.hours[h], R = r.royal ? ROYAL[r.royal] : null, first = h === 1 || h === 9, out = [...beginning(r, h)];
+  last = null;
+  for (const n of R ? R.h[i].ps : x.ps) out.push(...psalmBox(n));
+  out.at(-1).append(el('p.src', 'Псалтир, 2011')); out.push(...doxology());
+  if (r.kathismata[h]) out.push(kathisma(r.kathismata[h]));
+  const t = box(troparia(r, h, i)); t.id = `t-${h}`; out.push(t);
+  if (R) out.push(...royal(r, h, i));
+  if (h === 6 && r.kind === 'lent') out.push(prophecy(r));
+  last = null;
+  if (h === 1 && r.kind === 'lent' && (r.p === -25 || r.p === -23)) { const k = TX.get('krestu'); out.push(box(el('h3', 'Поклонение на светия Кръст'), el('p.resp', k.bg), el('p.cue', 'Пее се три пъти вместо „Насочвай стъпките ми“.'), el('p.src', source(k)))); }
+  else if (h === 1) out.push(el('h3', 'Стихове'), r.kind === 'lent' ? el('p.cue', 'Пеят се на глас 2, всеки по два пъти.') : null, say(r.kind === 'lent' ? 'Певец' : 'Четец', x.after.verses.map(v => H.verses[v])), el('p.src', 'Псалом 118:133–135 и 70:8, Псалтир, 2011'));
+  else out.push(say('Четец', x.after.bg));
+  out.push(...trisagion());
+  const k = box(kontakia(r, h)); k.id = `k-${h}`; out.push(k, ...common(first ? 1 : 0));
+  if (r.kind === 'lent') out.push(...ephrem());
+  last = null;
+  out.push(el('h3', `Молитва на ${FEM[h]} час`), say('Четец', x.end.bg));
+  const nxt = HOURS[i + 1];
+  if (h === 1 && !r.joined) out.push(...dismissal(r));
+  else if (h === 9 && !r.typika && r.then !== 'vespers') out.push(...dismissal(r));
+  else if (h === 6 && r.eve) out.push(...(r.beat ? [...beatitudes(), ...dismissal(r, { glory: 1 })] : dismissal(r)));
+  const go = after(r, h, nxt);
+  if (go) out.push(el('p.next', go));
+  return out;
+}
+// What comes at once after an Hour
+function after(r, h, nxt) {
+  const lit = t => link(`/liturgy/#${r.d}`, t), ves = t => link(`/vespers/#${r.d}`, t);
+  if (h === 6 && !r.joined && r.lit) return ['Веднага след шестия час започва ', lit('Литургията за деня'), '.'];
+  if (h === 9 && !r.typika) return r.then === 'basil' ? ['Веднага започва вечернята с ', lit('литургията на св. Василий Велики'), '.'] : r.then === 'end' ? ['Вечерта следва ', ves('вечернята за следващия ден'), '.'] : r.then ? ['Веднага започва ', ves('вечернята'), ', която принадлежи на следващия ден.'] : ['Деветият час се чете вечерта и веднага след него започва ', ves('вечернята'), '.'];
+  if (nxt && (r.joined && h !== 9)) return h === 1 ? ['След молитвата веднага започва третият час.'] : null;
+  return null;
+}
+const beatitudes = () => { const t = TX.get('beat'); last = null; return [box(el('h3', 'Блажените'), el('p.cue', 'Четат се след молитвата на шестия час.'), list(t.bg).map(x => el('p', x)), el('p.src', source(t)), slavonic(t)), box(kontakion({ id: 'fore_an_k' })), say('Четец', H.typika.trinity.bg)]; };
+
+/* ---- the Lenten Typika ---- */
+function typika(r) {
+  const T = H.typika, b = TX.get('beat'), holy = r.p >= -6; last = null;
+  const out = [box(el('h3', 'Блажените'), el('p.cue', 'Пеят се.'), list(b.bg).map(x => el('p', x)), el('p.src', source(b)), slavonic(b))];
+  out.push(say('Певец', T.choir.bg), say('Четец', T.verse.bg), say('Певец', T.choir.bg), say('Четец', `${GLORY}.`), say('Певец', T.angels.bg), say('Четец', `И ${NOW}`), el('h3', 'Символ на вярата'), say('Четец', T.creed.bg));
+  last = null; out.push(say('Четец', T.remit.bg), fixed(9), fixed(10), fixed(11));
+  const day = (T.week[r.w] ?? []).map(([w, g, t]) => [el('h3', `Кондак ${w}`, `, глас ${g}`), el('p', t.bg), el('p.src', syn(t.p))]);
+  const k = holy ? box(el('p.cue', 'На Велики понеделник, вторник и сряда се чете само кондакът на деня.'), kontakion(r.kon))
+    : box(kontakion({ id: 'tf_k' }), day.length ? day : kontakion({ id: 'ex_k' }), el('p.cue', 'После се чете кондакът на храма.'), r.saint ? r.kon.lack ? [el('h3', 'Кондак'), lacking(r)] : kontakion(r.kon) : el('p.cue', 'Ако светията на деня има кондак в минея, чете се и той.'), glory('gl'), ...kontakion({ id: 'departed_k' }), glory('now'), ...kontakion({ id: 'ph_k' }));
+  k.id = 'k-izo'; out.push(k); last = null;
+  out.push(mercy('четиридесет пъти'), say('Четец', GN), say('Четец', H.honour), say('Четец', 'В името Господне благослови, отче!'), ...exclaim(1), ...ephrem());
+  if (r.then !== 'vespers') { last = null; out.push(mercy('дванадесет пъти'), say('Четец', T.trinity.bg), ...dismissal(r, { glory: 1 })); }
+  const ves = t => link(`/vespers/#${r.d}`, t);
+  out.push(el('p.next', r.then === 'pre' ? ['Веднага започва вечернята с ', link(`/liturgy/#${r.d}`, 'Преждеосвещената литургия'), '.'] : r.then === 'vespers' ? ['Веднага, без отпуст, започва ', ves('вечернята'), ', която принадлежи на следващия ден.'] : ['Вечерта следва ', ves('вечернята за следващия ден'), '.']));
+  return out;
+}
+
+/* ---- the Paschal Hours ---- */
+function paschalHours(r) {
+  const P = H.pascha, hy = (title, t, g) => own(title, { ...t, f: 'cveten', g }), cueT = n => el('p.cue', n); last = null;
+  return [fixed(1), fixed(2), box(el('h3', 'Христос възкръсна, глас 5'), el('p.resp', PASCHAL()), cueT('Три пъти.'), el('p.src', source(TX.get('pascha'))), hy('Възкресна песен', P.seen), cueT('Три пъти.'), hy('Ипакои', P.ypakoe, 4), hy('Кондак', P.kon, 8), hy('Тропари', P.grave), glory('gl'), el('p', P.glory.bg), glory('now'), el('p', P.now.bg), el('p.src', source({ s: 'lat', f: 'cveten', p: pagesOf([P.grave, P.glory, P.now].map(x => ({ p: +x.p }))) }))),
+    mercy('четиридесет пъти'), say('Четец', GN), say('Четец', H.honour), say('Четец', 'В името Господне благослови, отче!'), say('Свещеник', H.fathers), say('Четец', ['Амин.']), say('Четец', PASCHAL(), 'три пъти', '.alt'), ...dismissal(r)];
+}
+
+/* ---- the page of one day ---- */
+function sections(r) {
+  if (r.kind === 'paschal') return [['chasove', 'Пасхални часове', paschalHours, 'Тази служба се чете вместо първия, третия, шестия и деветия час. На всеки от тях тя е една и съща.']];
+  const lead = { 1: r.joined ? null : 'Чете се след утренята.', 3: r.joined || !r.lit ? null : 'Чете се преди Литургията, заедно с шестия час.', 6: null, 9: r.joined ? null : 'Чете се преди вечернята.' };
+  const all = HOURS.map(h => ['chas-' + h, NAME[h], x => hour(x, h), lead[h]]);
+  if (r.typika) all.push(['izobrazitelni', 'Изобразителни', typika, 'Четат се веднага след деветия час.']);
+  return all;
+}
+function render(r) {
+  drafts = new Set(); gaps = 0; told = new Set();
+  const root = el('article.people'), text = el('div.text'), all = sections(r);
+  for (const [id, title, make, lead] of all) { last = null; const sec = el('section', el('h2', title), lead ? el('p.lead', lead) : null, make(r)); sec.id = id; text.append(sec); }
+  text.append(rules(r), feedback(), notes(r));
+  const toc = el('nav.toc', el('h2', 'Съдържание'), el('ul', [...all, ['tipik', 'Какво казва Типикът'], ['otzivi', 'Отзиви'], ['belezhki', 'Бележки и източници']].map(([a, b]) => el('li', link('#' + a, b)))));
+  toc.setAttribute('aria-label', 'Съдържание');
+  const body = el('div.with-toc', toc, text); body.id = 'red';
+  text.prepend(el('p.legend', 'С получер шрифт са кратките думи на четеца и певците. На цветен фон е това, което се сменя според деня.'));
+  markDrafts(text);
+  for (const [id, sel] of [['chernova', '.tag'], ['lipsva', '.gap']]) { const e = text.querySelector(sel); if (e) (e.closest('h3') ?? e).id = id; }
+  const opts = options(r), sum = summary(r); if (!opts) sum.classList.add('last');
+  root.append(...[head(r), sum, opts, body].filter(Boolean));
+  return root;
+}
+function head(r) {
+  const en = r.en ? el('p.en', r.en) : null; if (en) en.lang = 'en';
+  return el('div.head', el('p.when', `${cap(WEEK[r.w])}, ${longDate(r.d)}`), el('h1', r.t), en, r.others?.length ? el('p.others', `Още на този ден: ${r.others.join('; ')}.`) : null);
+}
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+const KIND = { paschal: 'Пасхални', royal: 'Царски', lent: 'Великопостни, с поклони', simple: 'Обикновени' };
+const nameOf = (id, of) => { const t = TX.get(id); return `${of ? of : /^(Тропар|Кондак|Ипакои|Възкресен)/.test(t.n) || !t.of ? t.n : t.of}${t.t ? `, глас ${t.t}` : ''}`; };
+function summary(r) {
+  const rows = [], add = (k, v, to) => rows.push(el('dt', k), el('dd', to ? link('#' + to, v) : v));
+  add('Часове', KIND[r.kind]);
+  if (r.kind === 'lent') add('Тропари', 'На всеки час неговият, с припеви', 't-1');
+  else if (r.royal === 'friday') add('Тропари', 'На всеки час отделен', 't-1');
+  else if (r.tro.length) add(r.tro.length > 1 ? 'Тропари' : 'Тропар', el('ul', r.tro.map(q => el('li', link('#t-1', nameOf(q.id, q.of) + (q.name && !q.of ? ` (${q.name})` : ''))))));
+  if (r.kon) add(r.kon.yp ? 'Ипакои' : 'Кондак', r.kon.lack ? 'Липсва' : r.kon.yp ? `Глас ${r.kon.yp}` : H.kon[r.kon.id] ? `${H.kon[r.kon.id].n}, глас ${H.kon[r.kon.id].g}` : nameOf(r.kon.id), 'k-1');
+  const ks = Object.entries(r.kathismata);
+  if (ks.length) add('Катизми', ks.map(([h, k]) => `${k} на ${FEM[h]} час`).join(', '));
+  if (r.kind === 'lent') add('Четиво на шестия час', H.prophets[r.p][0]);
+  if (r.royal) add('Четива', 'На всеки час паримия, апостол и евангелие');
+  if (r.typika) add('Изобразителни', 'След деветия час', 'izobrazitelni');
+  const state = [];
+  if (gaps) state.push(link('#lipsva', many(gaps, 'липсващ текст', 'липсващи текста')));
+  if (drafts.size) state.push(link('#chernova', many(drafts.size, 'чернова на превод', 'чернови на превод')));
+  rows.push(el('dt', 'За проверка'), el('dd', state.length ? state.flatMap((s, i) => [i ? ' и ' : '', s]) : 'Няма чернови и липсващи текстове'));
+  return el('div.sum', el('h2', 'Ред за деня'), el('dl', rows), el('p.more', 'По Типика: ', r.typ.flatMap((t, i) => [i ? '; ' : '', link(t.url, t.bg.replace(/^Типик, /, ''))]), '. ', link('#tipik', 'Какво казва той за часовете'), '.'));
+}
+function options(r) {
+  if (r.kind === 'paschal') return null;
+  const i = el('input'); i.type = 'checkbox'; i.id = 'full'; i.checked = opt.full;
+  i.addEventListener('change', () => { opt.full = i.checked; store.set('hours-full', i.checked ? '1' : '0'); for (const d of document.querySelectorAll('details.again')) d.open = i.checked; });
+  const l = el('label', i, el('span', 'Покажи изцяло и молитвите, които се повтарят на всеки час')); l.htmlFor = 'full';
+  return el('div.opts', l);
+}
+// The Typikon's own words, so that everyone can check the order. *Words between stars* are first words of hymns.
+const stars = s => s.split('*').map((x, i) => i % 2 ? el('em', x) : x);
+function rules(r) {
+  const s = el('section', el('h2', 'Какво казва Типикът')), seen = new Set(); let title; s.id = 'tipik';
+  for (const a of r.places) {
+    const x = RULE[a], ps = (x?.p ?? []).filter(p => !seen.has(p[0]));
+    if (!ps.length) continue;
+    ps.forEach(p => seen.add(p[0]));
+    if (x.t !== title) s.append(el('h3', link('https://cherkva.org/typikon/' + ps[0][0], title = x.t)));
+    s.append(...ps.map(p => el('p', stars(p[1]))));
+  }
+  return s;
+}
+function feedback() {
+  const open = button('Напишете отзив за тези часове', () => write(open.parentNode, open)); open.className = 'go';
+  const s = el('section', el('h2', 'Отзиви'), el('p', 'Търсим мнението на свещеници, певци и миряни: верен ли е редът, добре ли звучат преводите и какво липсва.'), el('p', open));
+  s.id = 'otzivi'; s.className = 'send'; return s;
+}
+function notes(r) {
+  const s = el('section.notes', el('h2', 'Бележки и източници')), mine = [...r.own]; s.id = 'belezhki';
+  if (r.kind === 'lent') mine.push('След молитвата на св. Ефрем Часословът дава на първия час още веднъж „Свети Боже“ до „Отче наш“ и дванадесет пъти „Господи, помилуй“. Типикът минава направо към молитвата на часа и страницата следва него.');
+  if (r.kind === 'lent' && r.then === 'end') mine.push('Типикът не казва как завършват изобразителните в сряда и петък на Сирната седмица, когато вечернята е вечерта. Краят е този от общите указания за малкия отпуст. Изборът е наш.');
+  if (r.royal) mine.push('Стихирите се пеят по веднъж, както казва Типикът, затова между тях има само един стих.');
+  if (r.christ) mine.push('До отданието на Пасха „Христос възкръсна“ се чете в началото на всяка служба, веднъж от свещеника и два пъти от певците. Типикът не казва какво отпада заради него. Тук то е на мястото на „Царю небесни“. Изборът е наш.');
+  if (r.p >= -6 && r.p <= -4) mine.push('В славянския триод на шестия час има и четиво от пророк Иезекиил. Типикът не го споменава.');
+  if (r.noKing && !r.christ && r.kind !== 'paschal') mine.push('От Пасха до Петдесетница не се чете „Царю небесни“.');
+  if (r.kon?.lack) mine.push('Когато светията няма кондак, Часословът дава на всеки час други песни. Те са под бележката „Липсва“.');
+  if (mine.length) s.append(el('h3', 'За този ден'), el('ul', mine.map(x => el('li', x))));
+  const from = el('h3', 'Откъде са текстовете'); from.id = 'iztochnici';
+  s.append(from, el('p', 'Източникът стои и под всяка песен и всяко четиво. Правата върху преводите са на техните автори и издатели. Ако сте един от тях и искате промяна, ', link('#otzivi', 'пишете ни'), '.'), el('ul',
+    el('li', 'Молитвите на часовете и изобразителните са от „Часослов“, Синодално издателство, 1996 г., с. 79–134, в превода на съвременен български, който Синодът е отпечатал до църковнославянския текст.'),
+    el('li', 'Началото, „Свети Боже“ до „Отче наш“, „По-почитана от херувимите“ и отпустът са от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г., както и на страниците на Литургията и вечернята. Краткият отпуст е съставен от думите на дългия.'),
+    el('li', 'Псалмите са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия.'),
+    el('li', 'Повечето тропари и кондаци, ипакоите, пасхалните часове и стихирите на Царските часове са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
+    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението.'),
+    el('li', 'Евангелията и четивата от Стария завет са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Апостолът е от „Апостол“, 1926 г., в днешен правопис.')),
+    el('h3', 'Какво липсва'), el('ul',
+    el('li', 'Кондаците на много светии, защото още нямаме минея на съвременен български.'),
+    el('li', 'Пророчествата, които се четат на шестия час през Великия пост, с тропарите и прокимените им, и повечето паримии на Царските часове. Местата им са дадени с връзка към Библията на Българската патриаршия.'),
+    el('li', 'На мястото на всеки липсващ текст има бележка „Липсва“.')),
+    el('h3', 'Какво още да знаете'), el('ul',
+    el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
+    el('li', 'Молитвите, които се повтарят на всеки час, са изцяло само първия път. После са затворени и се отварят с докосване.')));
+  return s;
+}
+
+/* ---- loading only what the day needs ---- */
+
+const files = new Map();
+function get(f) {
+  if (!files.has(f)) files.set(f, fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); }).catch(e => { files.delete(f); throw e; }));
+  return files.get(f);
+}
+
+async function begin() {
+  if (hoursOf) return;
+  if (typeof BgOrthodoxCalendar === 'undefined') throw new Error('calendar.js');
+  const [texts, tables, h, ps] = await Promise.all([get('texts.json'), get('../liturgy/tables.json'), get('hours.json'), get('psalms.json')]);
+  for (const t of texts) TX.set(t.id, t);
+  H = h; Object.assign(PS, ps);
+  order = makeOrder(BgOrthodoxCalendar, tables);
+  hoursOf = makeHours(order, kathismataBy(BgOrthodoxCalendar), { kon: [...texts.map(t => t.id).filter(k => k.endsWith('_k')), ...Object.keys(H.kon)] });
+}
+async function load(r) {
+  const jobs = [], add = (f, on) => jobs.push(get(f).then(on));
+  for (const k of Object.values(r.kathismata)) add(`../vespers/kathisma/${k}.json`, x => { KATH[k] = x; });
+  for (const f of new Set(r.places.map(a => a.split('/')[0]))) if (H.rules.includes(f)) add(`rules/${f}.json`, x => Object.assign(RULE, x));
+  await Promise.all(jobs);
+  if (!r.royal) return;
+  const R = ROYAL[r.royal] = await get(`royal/${r.royal}.json`);
+  Object.assign(PS, R.ps);
+  await Promise.all([get(`../liturgy/epistle/${R.ap.split('/')[0]}.json`).then(x => Object.assign(EP, x)), ...[...new Set(R.go.flatMap(booksIn))].map(b => get(`../liturgy/gospel/${GOSPEL[b][0]}.json`).then(x => { BOOKS[b] = x; })),
+    ...[...new Set(R.ot.filter(o => o.text && !o.id).flatMap(o => booksIn(o.ref)))].map(b => get(`../liturgy/ot/${OLD[b]}.json`).then(x => { BOOKS[b] = x; }))]);
+}
+
+
+/* ---- what readers send ---- */
+// There is one form. It opens under the button that was pressed, so the reader keeps their place, and waits in the notice at the top.
+const SEND = 'https://cherkva-feedback.puter.workers.dev/', note = $('note'), place = note.previousElementSibling;
+let pressed, item = '', tried = '', id;
+const about = () => { $('about-what').textContent = `За часовете на ${longDate(cur)}${item ? `: ${item}` : ''}`; };
+const written = on => { $('ask').hidden = on; $('thanks').hidden = !on; };
+const wrong = (field, on) => { $(field).setAttribute('aria-invalid', on); $(field + '-no').hidden = !on; };
+const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:.]{2,}$/; // the same as in feedback/worker.js
+
+// Cloudflare Turnstile tells people from robots. It loads when the form opens, not with the page. Its box stays blank for some seconds,
+// and for good when the browser stops it, so a line above it always says what is going on.
+const CHECK = {
+  none: 'Това е частно копие на страницата. Тук няма проверка и нищо не се изпраща.',
+  runs: 'Cloudflare проверява дали сте човек. Това отнема няколко секунди.',
+  asks: 'Отбележете квадратчето.',
+  done: 'Готово. Може да изпратите отзива.',
+  slow: 'Проверката се бави. Ако под този ред не се появи нищо, браузърът Ви може би я спира.',
+  fails: 'Проверката не се зареди и без нея отзивът не може да се изпрати. Може би я спира програма срещу реклами. Изключете я за тази страница или отворете страницата в друг браузър.',
+};
+let script, widget, token = '', state = 'runs', late, checks = 0;
+function tell(s, code) {
+  state = s; $('check-say').textContent = CHECK[s] + (code ? ` (Код ${code}.)` : '');
+  $('check-say').classList.toggle('bad', s === 'fails'); $('again').hidden = s !== 'fails' && s !== 'slow'; $('check').classList.toggle('none', s === 'none' || s === 'fails');
+  clearTimeout(late); if (s === 'runs') late = setTimeout(() => tell('slow'), 15000);
+}
+const loaded = () => script ??= new Promise((yes, no) => {
+  const s = Object.assign(el('script'), { src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', async: true, onload: yes });
+  s.onerror = () => { script = null; s.remove(); no(new Error('turnstile')); };
+  document.head.append(s);
+});
+function uncheck() { checks++; token = ''; clearTimeout(late); if (widget != null) turnstile.remove(widget); widget = null; }
+async function check() { // a new one each time the form opens: the check does not survive a move to another place in the page
+  uncheck(); tell(SEND ? 'runs' : 'none');
+  if (!SEND) return;
+  const mine = checks, fails = code => { token = ''; tell('fails', code); return true; };
+  try {
+    await loaded();
+    if (mine === checks) widget = turnstile.render('#check', { sitekey: '0x4AAAAAAHDTk1jOhHA4jMbU', action: 'liturgy-feedback', language: 'bg', size: $('check').clientWidth < 300 ? 'compact' : 'flexible', theme: document.documentElement.dataset.theme ?? 'auto', 'response-field': false,
+      callback: t => { token = t; tell('done'); }, 'before-interactive-callback': () => tell('asks'), 'after-interactive-callback': () => { if (!token) tell('runs'); },
+      'expired-callback': () => { token = ''; tell('runs'); }, 'error-callback': fails, 'unsupported-callback': () => fails() });
+  } catch (e) { console.error(e); if (mine === checks) fails(); }
+}
+async function checked() { // waits for a check that is still running, but not for one that has a question for the reader
+  if (state === 'fails') check();
+  for (let i = 0; i < 60 && !token && state === 'runs'; i++) await new Promise(r => setTimeout(r, 250));
+  return token;
+}
+
+function write(after, by, what = '') {
+  pressed = by; item = what;
+  written(false); wrong('message', false); wrong('email', false); $('failed').textContent = ''; about();
+  after.after(note); note.hidden = false; check(); note.scrollIntoView({ block: 'nearest' }); $('message').focus({ preventScroll: true });
+}
+function home() { // a new day replaces the text around the form: what was typed stays in it
+  if (out.contains(note)) { uncheck(); note.hidden = true; place.after(note); item = ''; }
+  about();
+}
+function shut() { uncheck(); note.hidden = true; pressed.focus(); }
+$('send').addEventListener('click', () => write(place, $('send')));
+$('close').addEventListener('click', shut); $('done').addEventListener('click', shut);
+$('again').addEventListener('click', () => { $('failed').textContent = ''; $('submit').focus(); check(); });
+$('another').addEventListener('click', () => { written(false); $('message').focus(); check(); });
+for (const f of ['message', 'email']) $(f).addEventListener('input', () => wrong(f, false));
+note.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(note), message = f.get('message').trim(), email = f.get('email').trim();
+  wrong('message', !message); wrong('email', email && !EMAIL.test(email));
+  const first = note.querySelector('[aria-invalid=true]');
+  if (first) { first.focus(); return; }
+  const what = { page: 'hours', day: cur, item, message, email, trap: f.get('trap') };
+  // The same words keep the same id, so trying again after a lost answer does not send them twice
+  if (tried !== (tried = JSON.stringify(what))) id = crypto.randomUUID();
+  const b = $('submit'), say = s => { $('failed').textContent = s; }; b.disabled = true; b.textContent = 'Изпраща се…'; say('');
+  let status = 0;
+  if (!SEND) say('Това е частно копие на страницата. Отзиви се изпращат от cherkva.org/hours.');
+  else if (!await checked()) say(state === 'asks' ? 'Първо отбележете квадратчето в проверката над бутона.' : 'Отзивът не е изпратен, защото проверката над бутона не мина. Написаното остава тук.');
+  else {
+    try { status = (await fetch(SEND, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, token, ...what }), signal: AbortSignal.timeout(20000) })).status; } catch (e) { console.error(e); }
+    token = ''; if (widget != null) { turnstile.reset(widget); tell('runs'); } // each check is good for one message
+    if (status !== 200) say(status === 403 ? 'Проверката срещу спам не мина. Опитайте пак. Написаното остава тук.'
+      : status === 429 ? 'В момента идват твърде много отзиви. Почакайте една минута и опитайте пак. Написаното остава тук.'
+        : 'Отзивът не беше изпратен. Проверете връзката с интернет и опитайте пак. Написаното остава тук.');
+  }
+  b.disabled = false; b.textContent = 'Изпратете';
+  if (status === 200) { uncheck(); $('message').value = ''; written(true); $('thanks-h').focus(); }
+});
+
+
+/* ---- choosing the day ---- */
+const valid = s => /^\d{4}-\d\d-\d\d$/.test(s ?? '') && s >= FIRST && s <= LAST && !Number.isNaN(Date.parse(s)) && move(s, 0) === s;
+const today = () => { const t = isoOf(new Date()); return valid(t) ? t : FIRST; };
+async function show(iso, keep) {
+  const mine = ++turn;
+  cur = iso;
+  if (pick.value !== iso) pick.value = iso;
+  complain(false);
+  $('prev').disabled = iso === FIRST; $('next').disabled = iso === LAST; $('today').disabled = iso === today();
+  store.set('hours-date', iso);
+  if (!keep) try { history.replaceState(null, '', '#' + iso); } catch {}
+  out.setAttribute('aria-busy', 'true');
+  let page, d;
+  try { await begin(); d = hoursOf(iso); await load(d); if (mine !== turn) return; page = render(d); }
+  catch (e) {
+    console.error(e);
+    if (mine !== turn) return;
+    page = el('div.fail', el('p', 'Текстовете за този ден не можаха да се заредят. Проверете връзката с интернет и опитайте пак.'), el('p', button('Опитай пак', () => typeof BgOrthodoxCalendar === 'undefined' ? location.reload() : show(cur, true))));
+  }
+  home(); out.replaceChildren(page); out.removeAttribute('aria-busy');
+  if (d) { document.title = `${longDate(iso)}: Часове за деня`; $('said').textContent = `${longDate(iso)}: ${d.t}`; }
+}
+const fromHash = () => { const h = location.hash.slice(1); return valid(h) ? h : null; };
+// While someone types a year, the field passes through dates like 0002: complain only when they leave it
+const complain = on => { pick.setAttribute('aria-invalid', on); $('hint').hidden = !on; };
+pick.addEventListener('change', () => { if (valid(pick.value)) { complain(false); if (pick.value !== cur) show(pick.value); } });
+pick.addEventListener('blur', () => complain(!valid(pick.value)));
+$('prev').addEventListener('click', () => show(move(cur, -1))); $('next').addEventListener('click', () => show(move(cur, 1))); $('today').addEventListener('click', () => show(today()));
+$('pick').addEventListener('submit', e => e.preventDefault());
+addEventListener('hashchange', () => { const h = fromHash(); if (h && h !== cur) show(h, true).then(() => scrollTo(0, 0)); });
+const saved = store.get('hours-date'), anchor = fromHash() ? '' : location.hash.slice(1);
+show(fromHash() ?? (anchor && valid(saved) ? saved : today()), !!anchor).then(() => { if (anchor) $(anchor)?.scrollIntoView(); });
+
+</script>
+</body>
+</html>

@@ -986,7 +986,7 @@ const SLOT = {
   dismissal: d => {
     let s = TX.get(`dismissal_${d.lit === 'ves' ? 'bas' : d.lit}`).bg.replace(/^.*?(?=Христос, истин)/, '');
     if (d.bright) s = s.replace('Христос, истинският наш Бог,', 'Христос, истинският наш Бог, Който възкръсна от мъртвите, като със смърт смъртта потъпка и на ония, които са в гробовете, живот подари,');
-    else if (d.sun) s = 'Възкръсналият от мъртвите ' + s;
+    else if (d.sun && d.tro?.some(q => /^(res\d|thomas)/.test(q.id))) s = 'Възкръсналият от мъртвите ' + s;
     return said('Свещеник', s.replace(' (името на храмовия светия и имената на светиите на деня), чиято памет честваме,', `, (името на храмовия светия)${d.st.length ? `, ${d.st.join('; ')}` : ''}, чиято памет честваме,`));
   },
   ves_open: () => [el('h3', 'Предначинателен псалом'), ['Дойдете да се поклоним на Царя, нашия Бог!', 'Дойдете да се поклоним и паднем пред Христа, Царя, нашия Бог!', 'Дойдете да се поклоним и паднем пред самия Христос, нашия Цар и Бог!'].map(x => el('p', x)), el('p.src', 'Служебник, 2022, с. 4'), psalm(103)],
@@ -1097,7 +1097,7 @@ function head(d) {
 const typikon = d => d.typ.flatMap((t, i) => [i ? '; ' : '', link(t.url, t.bg.replace(/^Типик, /, ''))]);
 function noLiturgy(d) {
   let n = d; do n = order(move(n.d, 1)); while (!n.lit && n.d < LAST);
-  return el('div.sum', el('h2', 'Днес няма Литургия'), el('p.why', d.why), el('p.more', 'По Типика: ', typikon(d), '.'), n.lit ? el('p.more', 'Следващата Литургия: ', link('#' + n.d, `${longDate(n.d)}, ${n.t}`), '.') : null);
+  return el('div.sum', el('h2', 'Днес няма Литургия'), el('p.why', d.why), el('p.more', 'По Типика: ', typikon(d), '.'), el('p.more', link(`https://cherkva.org/hours/#${d.d}`, 'Часовете за този ден')), n.lit ? el('p.more', 'Следващата Литургия: ', link('#' + n.d, `${longDate(n.d)}, ${n.t}`), '.') : null);
 }
 const LITN = { chr: 'на св. Йоан Златоуст', bas: 'на св. Василий Велики', ves: 'на св. Василий Велики, заедно с вечернята', pre: 'Преждеосвещена, заедно с вечернята' };
 const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
@@ -1128,7 +1128,7 @@ function summary(d) {
   if (gaps) state.push(link('#lipsva', many(gaps, 'липсващ текст', 'липсващи текста')));
   if (drafts.size) state.push(link('#chernova', many(drafts.size, 'чернова на превод', 'чернови на превод')));
   rows.push(el('dt', 'За проверка'), el('dd', state.length ? state.flatMap((x, i) => [i ? ' и ' : '', x]) : 'Няма чернови и липсващи текстове'));
-  return el('div.sum', el('h2', 'Ред за деня'), el('dl', rows), el('p.more', 'По Типика: ', typikon(d), '. ', link('#belezhki', `Бележки за деня: ${d.n.length || 'няма'}`), '.'));
+  return el('div.sum', el('h2', 'Ред за деня'), el('dl', rows), el('p.more', 'По Типика: ', typikon(d), '. ', link('#belezhki', `Бележки за деня: ${d.n.length || 'няма'}`), '.'), el('p.more', link(`https://cherkva.org/hours/#${d.d}`, 'Часовете за този ден')));
 }
 function options() {
   const mk = (id, label, on) => {
