@@ -746,7 +746,7 @@ const LENT_OT = [
 ];
 // What is sung and read at Vespers on the evening of a day. Every evening belongs to the next day, so the saints, the tone of a Sunday and the feast are those of tomorrow;
 // the prokeimenon and the kathisma are those of the evening itself.
-// makeVespers(order, kathismata, X): order is the Liturgy's order of a day, X = { index: what our books have for each service, rules: the numbers in the Typikon's rules by address }.
+// makeVespers(order, kathismata, X): order is the Liturgy's order of a day, X = { index: what our books have for each service, rules: the numbers in the Typikon's rules by address, read: the readings, men: the Menaion (menaion.mjs) }.
 const MOVABLE = { '-70': 'publican', '-63': 'prodigal', '-56': 'meatfare', '-49': 'cheesefare', '-48': 'forgiveness', '-42': 'lent1', '-35': 'lent2', '-28': 'lent3', '-21': 'lent4', '-14': 'lent5', '-7': 'palm', '-6': 'greatMonday', '-1': 'greatFriday', 5: 'spring', 7: 'thomas', 14: 'myrrh', 21: 'paralytic', 24: 'midPentecost', 28: 'samaritan', 35: 'blind', 39: 'ascension', 42: 'holyFathers', 49: 'pentecost', 50: 'spirit', 56: 'allSaints', 63: 'bulgarianSaints' };
 // The leave-taking of a feast repeats the feast's service, without the entrance and the readings
 const LEAVE = { '09-12': '09-08', '09-21': '09-14', '12-31': '12-25', '01-14': '01-06', '02-09': '02-02', '08-13': '08-06', '08-23': '08-15' }, LEAVEP = { 13: 'thomas', 20: 'myrrh', 23: 'paralytic', 31: 'midPentecost', 34: 'samaritan', 37: 'blind', 47: 'ascension', 55: 'pentecost' };
@@ -780,7 +780,7 @@ const GENERAL = ['05-05', '06-15', '07-24', '10-10', '11-09']; // the Typikon ha
 const OF_FEAST = /^(nat|theo|meet|an|palm2?|lazarus|commanded|pascha|thomas|myrrh|joseph_noble|midpent|asc|pent|tf|do|bth|ex|en|circ|fore_\w+|eve_\w+)$/;
 const BRIGHT = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 8 }; // the tone on the evenings of Bright Week, by the day they belong to
 
-function makeVespers(order, kathismata, { index, rules, read }) {
+function makeVespers(order, kathismata, { index, rules, read, men }) {
   const DAY = 864e5, ms = iso => Date.parse(iso + 'T00:00Z'), shift = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 10), EASTER = {};
   const pascha = y => EASTER[y] ??= (() => { const d = (19 * (y % 19) + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7, f = d + e + 114; return Date.UTC(y, Math.floor(f / 31) - 1, f % 31 + 1 + 13); })();
   const since = iso => Math.round((ms(iso) - pascha(+iso.slice(0, 4))) / DAY), wday = iso => new Date(ms(iso)).getUTCDay();
@@ -815,6 +815,46 @@ function makeVespers(order, kathismata, { index, rules, read }) {
     if (LEAVE[md] && p !== -7) add(LEAVE[md], true);
     if (md === '12-26' && w) add('12-25', true);
     return out;
+  }
+  /* ---- the Menaion's hymns in the places that are still empty ---- */
+  // A place: { m: '01-15/l1' }; a closing hymn: { m }, { dogm: tone }, { sun: tone } = the Sunday theotokion of the aposticha, { list: [tone, evening] } = the theotokia at the end of the Menaion. The Typikon: general/weekdays/, general/sunday/ and its rules for the days
+  function menaion(r) {
+    const md = r.d.slice(5), w = r.w, sunday = w === 0, ev = w - 1, cross = ev === 2 || ev === 4, M = men.days[md], X = men.own[md + (sunday ? ':0' : '')], E = M?.e ?? {}, feast = men.feast.includes(md), plan = r.lord;
+    if (!M && !X || r.bright || r.great || r.p >= 0 && r.p <= 7) return;
+    const at = id => ({ m: id }), here = k => ({ m: `${md}/${k}` }), tone = id => men.days[id.slice(0, 5)].e[id.slice(6)];
+    let first = 0; const groups = (M?.g ?? []).map(g => { const ids = Array.from({ length: g.n }, (_, i) => `${md}/l${first + i + 1}`); first += g.n; return ids; }), all = groups.flat();
+    // n places for these hymns: every one once, and the first ones again until the places are full
+    const fit = (ids, n) => { const out = ids.slice(0, n), more = n - out.length; return out.flatMap((m, i) => Array.from({ length: 1 + Math.floor(more / ids.length) + (i < more % ids.length ? 1 : 0) }, (_, j) => ({ m, ...(j && { again: 1 }) }))); };
+    // Two saints share the places; of one saint with two groups the first hymns are sung on a Sunday („първите“, 25 and 27 January)
+    const pick = n => M.saints === 1 && n < 6 ? fit(all, n) : groups.flatMap((g, i) => fit(g, Math.floor(n / groups.length) + (i < n % groups.length ? 1 : 0)));
+    const open = [...plan.keys()].filter(i => plan[i].lack ? !/триод|пентикост|покайн|мъченичн/.test(plan[i].lack) : r.near && plan[i].k === r.near);
+    const put = hymns => { if (hymns.length !== open.length) throw new Error(`${r.d}: ${hymns.length} hymns for ${open.length} places`); open.forEach((i, j) => { plan[i] = hymns[j]; }); };
+    if (X?.lord) put(X.lord.flatMap(ids => fit(ids, open.length / X.lord.length)));
+    else if (r.week) { // three hymns with one „Слава“ or none are sung after three of the Octoechos; „на 6“, six hymns, or both a „Слава“ here and one at the aposticha: only the Menaion's; on Friday evening always
+      const only = w === 6 || M.six || all.length > 3 || E.lg && E.ag;
+      plan.splice(only ? 0 : 3, 6, ...pick(only ? 6 : 3));
+    } else if (sunday && !rules[r.rule]?.c && !r.near && open.length === 4 && !E.lg && !M.six && groups.length === 1) { // „седем възкресни стихири от октоиха и три от минея“, when it has no „Слава“ and no „на 6“
+      plan.splice(6, 4, { o: 'anat', i: 3 }, ...pick(3));
+    } else if (open.length && all.length) put(pick(open.length));
+    // The theotokion after „Слава“ on a weekday: on Tuesday and Thursday evening the one of the Cross that the Menaion has, otherwise the one from the list at its end
+    const after = (t, part) => { const own = cross && ['n', 'c', 'b'].map(k => part + k).find(k => M.x?.includes(k)); return own ? here(own) : { list: [t, ev] }; }, free = !r.end.gl || r.end.gl === 'menaion';
+    if (X?.both) r.end = { both: at(X.both) };
+    else if (X?.gl) r.end = { gl: at(X.gl), now: r.end.now };
+    else if (feast && !sunday && E.lb) r.end = { both: here('lb') };
+    else if (feast && !sunday && E.lg) r.end = { gl: here('lg'), now: here('ln') };
+    else if (free && E.lg) r.end = { gl: here('lg'), now: sunday ? r.end.now : X?.now === 'dogm' || M.aw ? { dogm: E.lg } : w === 6 ? { dogm: r.tone } : after(E.lg, 'l') };
+    else if (free && !sunday && w < 6 && E.lb) { const k = ['lb', 'lc'].find(k => E[k] && !!M.x?.includes(k) === cross); if (k) r.end = { gl: null, now: here(k) }; }
+    const A = r.apost, own = X?.apost, triodion = sunday && typeof A.gl === 'string' && A.gl !== 'menaion' && /^\D/.test(A.gl);
+    // A Sunday of the Triodion: only where the Typikon has a rule for the saint's day, „Слава“ is the saint's and „И сега“ the Triodion's
+    if (triodion) { if (E.ag && !/^triodion\//.test(r.rule ?? '')) r.apost = { tone: A.tone, gl: here('ag'), now: { key: A.gl } }; }
+    else if (own) {
+      const now = own.now === 'sun' ? { sun: tone(own.gl) } : own.now && at(own.now), end = own.both ? { both: at(own.both) } : { gl: at(own.gl), now };
+      r.apost = own.h ? { men: own.h, ...end } : { ...(A.tone ? { tone: A.tone } : { week: A.week, from: A.from }), ...end };
+    } else if (!sunday && M.aw) r.apost = { men: md, ...(E.ab ? { both: here('ab') } : { gl: here('ag'), now: here('an') }) };
+    else if (!sunday && A.week !== undefined) r.apost = { ...A, full: 1, ...(M.a && { extra: `${md}/a1` }), ...(E.ag && { gl: here('ag'), now: after(E.ag, 'a') }) };
+    else if (sunday && A.tone && E.ag) r.apost = { tone: A.tone, gl: here('ag'), now: { sun: E.ag } };
+    if (r.near && !plan.some(x => x.k === r.near)) r.nearOwn = null;
+    r.week = 0; r.men = md; r.say = men.say[md]; r.verses = Math.min(plan.length, 10);
   }
   const address = t => t.url.split('/typikon/')[1];
 
@@ -1047,6 +1087,7 @@ function makeVespers(order, kathismata, { index, rules, read }) {
       r.verses = Math.min(plan.length, 10);
     }
     r.christ = p >= 1 && p <= 38; r.pentecostarion = p >= 8 && p <= 55 && !sunday; r.lent = lent; r.great = great; r.general = general; r.leave = leaveOnly;
+    if (men) menaion(r);
     return r;
   }, { services }); // Matins picks the services of a day in the same way
 }
