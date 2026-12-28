@@ -373,7 +373,9 @@ function makeOrder(C, D) {
     /* is there a Liturgy, and which */
     const royal = w === 5 && x.epistle.some(e => /december\/24|january\/5/.test(e.url)) && md !== '12-24' && md !== '01-05';
     const ownEp = x.epistle.some(e => dateOf(e.url.split('/epistle/')[1] ?? '') === md);
-    const none = why => ({ ...r, lit: null, why });
+    const moved = [...new Set(typ.map(dateOf).filter(q => q && q !== md && q !== '02-02' && !(meetEarly && q === '02-10' && md === '02-10')))].map(q => q === '04-23' ? '05-06' : q).filter(q => saints[q]);
+    const movedRows = moved.map(q => ({ ...saints[q], md: q }));
+    const none = why => ({ ...r, lit: null, why, st: names(x.observances, md, null, movedRows) }); // Vespers and Matins name the saints also where there is no Liturgy
     if (p === -2) return none('На Велики петък не се служи Литургия. Четат се царските часове, а следобед е вечернята с изнасянето на Плащаницата.');
     if (royal) return none(`Днес се четат царските часове. ${/^12/.test(md) ? 'Рождество Христово' : 'Богоявление'} е в ${md === '12-22' || md === '01-03' ? 'понеделник' : 'неделя'}, затова те са преместени в петък и Литургия няма.`);
     if ((p === -53 || p === -51) && !ownEp) return none('В сряда и петък на Сирната седмица не се служи Литургия.');
@@ -390,8 +392,7 @@ function makeOrder(C, D) {
     if ((md === '12-25' || md === '01-06') && w < 2) r.lit = 'bas';
 
     /* the saints: today's, and a service that the Typikon moves here */
-    const moved = [...new Set(typ.map(dateOf).filter(q => q && q !== md && q !== '02-02' && !(meetEarly && q === '02-10' && md === '02-10')))].map(q => q === '04-23' ? '05-06' : q).filter(q => saints[q]);
-    const today = saints[md], movedRows = moved.map(q => ({ ...saints[q], md: q }));
+    const today = saints[md];
     const saintsCase = typ.some(a => a.startsWith('general/saints/'));
     let eps = r.lit === 'ves' || !/^(12-24|01-05)$/.test(md) ? x.epistle : x.epistle.filter(e => !/december\/24|january\/5/.test(e.url));
     eps = eps.map(e => reading(e, saints[(q => q === '04-23' ? '05-06' : q)(dateOf(e.url.split('/epistle/')[1]) ?? md)] ?? today, md));
@@ -752,7 +753,7 @@ function hasMatins(iso) {
   if (iso < '1970-01-01' || iso > '2099-12-31' || p >= -6 && p <= -1) return false;
   if (p % 7 === 0 || ALWAYS.includes(md) || MOVABLE.includes(p)) return true;
   if (p === -58) return md === '02-23' || md === '03-08' || MOSTLY.includes(md); // the saint of the next day, a Saturday of the departed
-  return MOSTLY.includes(md) && ![-57, -48, 48].includes(p) && !(md === '02-11' && p === -53);
+  return MOSTLY.includes(md) && ![-57, -48, 48].includes(p);
 }
 
 return hasMatins;
