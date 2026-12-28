@@ -21,7 +21,7 @@ Each text names its source. The texts belong to their translators and publishers
 ## Vespers
 
 `vespers/` is a draft open for feedback too: the order and the text of Vespers for any evening from 1970 to 2099. The date in its address is the evening itself, `/vespers/#2026-12-27`, though the service belongs to the next day.
-A program puts the order together from the Typikon, whose paragraphs for that evening are printed at the end of the page. What no book at hand has in modern Bulgarian is marked „Липсва“: the hymns of most saints, the weekday hymns of the Octoechos, the Triodion and the Pentecostarion, the readings on the eves of feasts and the prayers of Pentecost.
+A program puts the order together from the Typikon, whose paragraphs for that evening are printed at the end of the page. The weekday hymns of the Octoechos are drafts translated by AI (Claude) from the Church Slavonic, which the page can show beside them, with an English draft (`vespers/week/`, `vespers/theotokia/`). What is still missing is marked „Липсва“: the hymns of most saints, the weekday hymns of the Triodion and the Pentecostarion, the readings on the eves of feasts and the prayers of Pentecost.
 Where Vespers is joined with the Liturgy, the page leads to `/liturgy/`. It takes the dates from `/calendar/`, the Epistles from `/liturgy/epistle/` and the fonts from `/fonts/`. The form, the build script, `noindex` and the rule about licences are those of the Liturgy.
 
 ## Matins
@@ -50,7 +50,7 @@ These are the texts gathered for the Liturgy, as sections of their own, so that 
 The same build script that is not in this repository writes them, so a change made by hand is lost. Published addresses do not change.
 The Gospel and the Old Testament readings are from [Българска патриаршия (https://www.bg-patriarshia.bg)](https://www.bg-patriarshia.bg). The hymns say where each translation comes from. No licence is given for the texts here.
 
-The fonts in `fonts/` are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), unchanged, under the [SIL Open Font License](fonts/OFL.txt).
+The fonts in `fonts/` are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) under the [SIL Open Font License](fonts/OFL.txt). One change: in `sofia-sans-cyrillic.woff2` the letters я, ю and э have a place for the accent, which Church Slavonic needs.
 
 ## Text and translations
 
