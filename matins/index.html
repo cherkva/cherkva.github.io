@@ -780,10 +780,18 @@ const GENERAL = ['05-05', '06-15', '07-24', '10-10', '11-09']; // the Typikon ha
 const OF_FEAST = /^(nat|theo|meet|an|palm2?|lazarus|commanded|pascha|thomas|myrrh|joseph_noble|midpent|asc|pent|tf|do|bth|ex|en|circ|fore_\w+|eve_\w+)$/;
 const BRIGHT = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 8 }; // the tone on the evenings of Bright Week, by the day they belong to
 
-function makeVespers(order, kathismata, { index, rules }) {
+function makeVespers(order, kathismata, { index, rules, read }) {
   const DAY = 864e5, ms = iso => Date.parse(iso + 'T00:00Z'), shift = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 10), EASTER = {};
   const pascha = y => EASTER[y] ??= (() => { const d = (19 * (y % 19) + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7, f = d + e + 114; return Date.UTC(y, Math.floor(f / 31) - 1, f % 31 + 1 + 13); })();
   const since = iso => Math.round((ms(iso) - pascha(+iso.slice(0, 4))) / DAY), wday = iso => new Date(ms(iso)).getUTCDay();
+
+  // Which readings of the eve of a feast: { ot: [ids], say: a note by its key, two: whose the first two are when two feasts meet }. By the movable feast first, then by the date, then by the day of the saint whose service is moved here
+  function paremias(r, md) {
+    const feast = r.svc.find(s => !s.leave && read.feasts[s.key])?.key, key = `${feast} ${md}`;
+    if (feast) return { ot: read.both[key] ?? read.feasts[feast], ...(read.two[key] && { two: read.two[key] }) };
+    const from = [md, ...r.typ.map(t => t.a.match(/^([a-z]+)\/(\d+)\//)).filter(m => m && MONTHS.includes(m[1])).map(m => m[1] === 'april' && m[2] === '23' ? '05-06' : `${String(MONTHS.indexOf(m[1]) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`)].find(d => read.dates[d]);
+    return from ? { ot: read.dates[from], ...(read.say[from] && { say: from }) } : null;
+  }
 
   // The services of the day D that our books have, the movable one first
   function services(D, o, p, w) {
@@ -957,13 +965,14 @@ function makeVespers(order, kathismata, { index, rules }) {
     const leaveOnly = svc.length > 0 && svc.every(s => s.leave);
     r.entrance = sunday || !!r.prok?.great || p === -1 || !leaveOnly && (R.v === 1 || svc.some(s => !s.leave && index[s.key].v)) || !!has('greatMonday') || after === 'june/24/#9';
     if (md === '08-01' && !sunday || p === 38) r.entrance = p === 38 && guest;
-    r.readings = r.prok?.lent !== undefined ? { lent: LENT_OT[Math.floor((pE + 48) / 7)].split(' / ')[wE - 1].split(' + ') } : ['12-25', '01-06'].some(k => has(k) && !has(k).leave) || p === -1 ? { tail: p === -1 ? 'greatFriday' : md } : R.o ? { lack: 1 } : null;
+    r.readings = r.prok?.lent !== undefined ? { lent: LENT_OT[Math.floor((pE + 48) / 7)].split(' / ')[wE - 1].split(' + ') } : ['12-25', '01-06'].some(k => has(k) && !has(k).leave) || p === -1 ? { tail: p === -1 ? 'greatFriday' : md } : R.o && !(p >= -6 && p <= -1) ? { lack: 1 } : null; // a saint's day in Holy Week is moved, and its readings with it
     if (feast && !r.readings) r.readings = { lack: 1 };
     if (guest && !r.readings) r.readings = { lack: 1 };
     // Where the Typikon only refers to another day or to a saint's separate book, it does not repeat that there are readings; the rest of its rules for that saint and the vigil in our books say so
     const ownPlace = md === '05-06' ? 'april/23/' : `${MONTHS[+md.slice(0, 2) - 1]}/${+md.slice(3)}/`, told = r.typ.some(t => t.a.startsWith(ownPlace) && rules[t.a]?.c);
     if (!r.readings && !told && !(p >= -48 && p <= 6) && ![-57, 38, 48, 50].includes(p) && (saint && index[S].litiya || OT.has(md) && r.typ.some(t => t.a.startsWith(ownPlace)))) r.readings = { lack: OT.has(md) ? 1 : 'vigil' };
     if (r.readings?.lack && !bright) { r.entrance = true; if (!sunday && r.kathisma) { r.first = true; r.parish = false; } }
+    if (r.readings?.lack && read) r.readings = paremias(r, md) ?? r.readings;
     if (p === 1) r.readings = { gospel: 'Ин 20:19–25' };
     if (p === 50) r.kneel = true;
 
