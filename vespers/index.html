@@ -815,8 +815,9 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     const fit = (ids, n) => { const out = ids.slice(0, n), more = n - out.length; return out.flatMap((m, i) => Array.from({ length: 1 + Math.floor(more / ids.length) + (i < more % ids.length ? 1 : 0) }, (_, j) => ({ m, ...(j && { again: 1 }) }))); };
     // Two saints share the places; of one saint with two groups the first hymns are sung on a Sunday („първите“, 25 and 27 January)
     const pick = n => M.saints === 1 && n < 6 ? fit(all, n) : groups.flatMap((g, i) => fit(g, Math.floor(n / groups.length) + (i < n % groups.length ? 1 : 0)));
-    const open = [...plan.keys()].filter(i => plan[i].lack ? !/триод|пентикост|покайн|мъченичн/.test(plan[i].lack) : r.near && plan[i].k === r.near);
+    const open = [...plan.keys()].filter(i => plan[i].lack ? !/триод|пентикост|покайн|мъченичн|Теодор/.test(plan[i].lack) : r.near && plan[i].k === r.near);
     if (!X && !open.length && r.svc.some(s => /^\d/.test(s.key) && !s.leave)) return; // the whole evening is another saint's: St John's day moved to 23 February
+    if (!M && X.keep && !open.length) return; // 25 March: only the evening of a Sunday has places for the forefeast
     const put = hymns => { if (hymns.length !== open.length) throw new Error(`${r.d}: ${hymns.length} hymns for ${open.length} places`); open.forEach((i, j) => { plan[i] = hymns[j]; }); };
     if (X?.lord) put(X.lord.flatMap(ids => fit(ids, open.length / X.lord.length)));
     else if (r.week) { // three hymns with one „Слава“ or none are sung after three of the Octoechos; „на 6“, six hymns, or both a „Слава“ here and one at the aposticha: only the Menaion's; on Friday evening always
@@ -826,13 +827,16 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
       plan.splice(6, 4, { o: 'anat', i: 3 }, ...pick(3));
     } else if (open.length && all.length) put(pick(open.length));
     // The theotokion after „Слава“ on a weekday: on Tuesday and Thursday evening the one of the Cross that the Menaion has, otherwise the one from the list at its end
-    const after = (t, part) => { const own = cross && ['n', 'c', 'b'].map(k => part + k).find(k => M.x?.includes(k)); return own ? here(own) : { list: [t, ev] }; }, free = !r.end.gl || r.end.gl === 'menaion';
+    const after = (t, part) => { const own = cross ? ['n', 'c', 'b'].map(k => part + k).find(k => M.x?.includes(k)) : E[part + 'n'] && !M.x?.includes(part + 'n') && part + 'n'; return own ? here(own) : { list: [t, ev] }; }, free = !r.end.gl || r.end.gl === 'menaion';
+    // The whole evening from the Menaion, with its own aposticha and an entrance; on the weekdays of Cheesefare Week and of Lent only that of a feast
+    const whole = M?.aw && (feast || !(r.p >= -55 && r.p <= -7));
     if (X?.keep) ; // the Typikon's own „Слава“ and „И сега“ stay
     else if (X?.both) r.end = { both: at(X.both) };
     else if (X?.gl) r.end = { gl: at(X.gl), now: r.end.now };
+    else if (X?.fast && r.lent && !sunday && w < 6) r.end = { gl: null, now: at(X.fast[+cross]) };
     else if (feast && !sunday && E.lb) r.end = { both: here('lb') };
     else if (feast && !sunday && E.lg) r.end = { gl: here('lg'), now: here('ln') };
-    else if (free && E.lg) r.end = { gl: here('lg'), now: sunday ? r.end.now : X?.now === 'dogm' || M.aw ? { dogm: E.lg } : w === 6 ? { dogm: r.tone } : after(E.lg, 'l') };
+    else if (free && E.lg) r.end = { gl: here('lg'), now: sunday ? r.end.now : X?.now === 'dogm' || whole ? { dogm: E.lg } : w === 6 ? { dogm: r.tone } : after(E.lg, 'l') };
     else if (free && !sunday && w < 6 && E.lb) { const k = ['lb', 'lc'].find(k => E[k] && !!M.x?.includes(k) === cross); if (k) r.end = { gl: null, now: here(k) }; }
     const A = r.apost, own = X?.apost, triodion = sunday && typeof A.gl === 'string' && A.gl !== 'menaion' && /^\D/.test(A.gl);
     // A Sunday of the Triodion: only where the Typikon has a rule for the saint's day, „Слава“ is the saint's and „И сега“ the Triodion's
@@ -841,7 +845,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     else if (own) {
       const now = own.now === 'sun' ? { sun: tone(own.gl) } : own.now && at(own.now), end = own.both ? { both: at(own.both) } : { gl: at(own.gl), now };
       r.apost = own.h ? { men: own.h, ...end } : { ...(A.tone ? { tone: A.tone } : { week: A.week, from: A.from }), ...end };
-    } else if (!sunday && M.aw) r.apost = { men: md, ...(E.ab ? { both: here('ab') } : { gl: here('ag'), now: here('an') }) };
+    } else if (!sunday && whole) r.apost = { men: md, ...(E.ab ? { both: here('ab') } : { gl: here('ag'), now: here('an') }) };
     else if (!sunday && A.week !== undefined) r.apost = { ...A, full: 1, ...(M.a && { extra: `${md}/a1` }), ...(E.ag && { gl: here('ag'), now: after(E.ag, 'a') }) };
     else if (sunday && A.tone && E.ag) r.apost = { tone: A.tone, gl: here('ag'), now: { sun: E.ag } };
     if (r.near && !plan.some(x => x.k === r.near)) r.nearOwn = null;
