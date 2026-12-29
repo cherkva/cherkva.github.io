@@ -1839,7 +1839,17 @@ const saintsOf = r => r.st.join('; '), names = r => saintsOf(r).replace(/ \([^)]
 const pagesOf = hs => { const p = [...new Set(hs.map(h => +h.p).filter(Boolean))].sort((a, b) => a - b); return p.length > 1 ? `${p[0]}–${p.at(-1)}` : String(p[0] ?? ''); };
 const latin = (book, hs) => source({ s: 'lat', f: book, p: pagesOf(hs) });
 // The source of hymns from one book. Those with a text in Church Slavonic (h.cs) are our drafts from feasts/: they are named by their first words when they stand among others
-const inLanguages = hs => hs.some(h => h.lat) ? ['.', slavonicIs(), englishDraft()] : null; // h.lat: Fr. Ivan's hymn with our English
+const inLanguages = hs => { const L = hs.filter(h => h.lat && h.en); return L.length ? ['.', L.some(h => h.cs) ? slavonicIs() : null, whichSlavonic(L), englishDraft()] : null; }; // h.lat: Fr. Ivan's hymn with our English
+// For those who read the Slavonic: which hymns have none and why, and which are from the service of another saint. For those who read the English: when it is from the Bulgarian
+function whichSlavonic(L) {
+  const no = L.filter(t => !t.cs), of = [...new Set(L.map(t => t.of).filter(Boolean))], all = no.length === L.length, one = L.length === 1, say = (cl, lang, s) => { const e = el('span.' + cl, ' ' + s); e.hidden = !opt[lang]; return e; };
+  const these = all ? one ? 'тази песен' : 'тези песни' : no.length === 1 ? 'една от песните' : 'някои от песните';
+  return [of.length ? say('cst', 'cs', `${L.every(t => t.of) ? 'Той' : 'Част от него'} е от службата на ${of.join(' и ')}, със сменено име.`) : null,
+    no.length ? say('cst', 'cs', no[0].nc === 1 ? `Нямаме църковнославянския текст на ${these}.` : `${no[0].nc === 2 ? 'Църковнославянската служба е от XX век' : 'Не знаем от кое време е църковнославянската служба'} и текстът на ${these} може да не е свободен за препечатване, затова не го показваме.`) : null,
+    no.length ? say('ent', 'en', `Английският превод на ${these} е от българския текст.`) : null];
+}
+// The other two languages under a hymn
+const too = h => [h.cs ? other('cu', h.cs) : null, h.en ? other('en', h.en) : null];
 function src(book, hs) {
   const ours = hs.filter(h => h.cs && !h.lat), his = hs.filter(h => !h.cs || h.lat);
   if (!ours.length) return el('p.src', latin(book, hs), inLanguages(hs));
@@ -1862,7 +1872,7 @@ function one(h, { g, kind = KIND[h.l] } = {}) {
   if (h.r) return refrain(h.r);
   const who = [h.w, h.o].filter(Boolean).map(x => x.replace(/\.$/, '')).join(', '), cue = [who, h.g && h.g !== g ? `глас ${h.g}` : ''].filter(Boolean).join(', '), rep = q => [glory(q), el('p', firstWords(h.t), el('span.cue', ' (повтаря се)'))];
   if (h.lack) return [kind ? glory(kind) : null, gap(h.first ? `„${h.first}“. ` : '', who ? `${cap(who)}. ` : '', 'Нямаме тази песен на съвременен български.')];
-  return [kind ? glory(kind) : null, el('p.hymn', cue ? el('span.cue', cap(cue) + '. ') : null, h.t, h.twice ? el('span.cue', ' (два пъти)') : null), h.cs ? other('cu', h.cs) : null, h.en ? other('en', h.en) : null, kind || !h.again ? null : rep(h.again)];
+  return [kind ? glory(kind) : null, el('p.hymn', cue ? el('span.cue', cap(cue) + '. ') : null, h.t, h.twice ? el('span.cue', ' (два пъти)') : null), too(h), kind || !h.again ? null : rep(h.again)];
 }
 const toneOf = hs => { const t = own(hs).filter(h => h.t), g = t[0]?.g; return g && t.every(h => h.g === g) ? g : null; };
 // A group of hymns under one title, from one book
@@ -1935,7 +1945,7 @@ function megalynarion(r) {
   if (!m) return [];
   if (m.lack || !m.id && !SVC[m.k].magn) return [titled('Величание'), gap('Величанието на светията е в минея.')];
   const list = m.id ? null : SVC[m.k].magn, chosen = SVC[m.k]?.chosen, note = 'Свещениците и певците го пеят пред иконата на празника, със стиховете от избрания псалом.';
-  return [...(m.id ? text1(m.id, { note, tone: false }) : [titled('Величание'), list.map((h, i) => [i ? el('p.cue', 'Или:') : null, el('p', h.t)]), el('p.cue', note), src(SVC[m.k].book, list)]),
+  return [...(m.id ? text1(m.id, { note, tone: false }) : [titled('Величание'), list.map((h, i) => [i ? el('p.cue', 'Или:') : null, el('p', h.t), too(h)]), el('p.cue', note), src(SVC[m.k].book, list)]),
     chosen ? el('details', el('summary', 'Избран псалом'), el('div', chosen.map(h => [el('p', h.t ?? h.v), inOthers(h.t ?? h.v)]), src(SVC[m.k].book, chosen))) : null];
 }
 const psalmText = n => M.psalms[n].map(([bg, cs, en]) => [el('p', bg), other('cu', cs), other('en', en)]);
@@ -1975,14 +1985,14 @@ function pleas(r) {
   const a = r.ask, plea = (kind, who) => say('Певец', `plea_${kind}_${who}`, kind === 'gl' ? `${GLORY}! ` : `И ${NOW} `, `По молитвите на ${who}, Милостиви, очисти многото наши грехове.`);
   if (a.rep) return { box: [...text1('rep1').toSpliced(1, 0, glory('gl')), ...text1('rep2').toSpliced(1, 0, glory('now'))] };
   if (a.id) return { box: [...text1(a.id).toSpliced(1, 0, glory('gl')), glory('now'), el('p', firstWords(TX.get(a.id).bg), el('span.cue', ' (повтаря се)'))] };
-  if (a.k && !a.mother) { const h = SVC[a.k].own50; return { box: [titled('След псалом 50', h.g), glory('gl'), el('p', h.t), glory('now'), h.now ? el('p', h.now) : el('p', firstWords(h.t), el('span.cue', ' (повтаря се)')), src(SVC[a.k].book, [h])] }; }
+  if (a.k && !a.mother) { const h = SVC[a.k].own50; return { box: [titled('След псалом 50', h.g), glory('gl'), el('p', h.t), too(h), glory('now'), h.now ? [el('p', h.now), too({ cs: h.nowCs, en: h.nowEn })] : el('p', firstWords(h.t), el('span.cue', ' (повтаря се)')), src(SVC[a.k].book, [h])] }; }
   return { st: a.mother ? [plea('gl', 'Богородица'), plea('now', 'Богородица')] : [plea('gl', a.who), plea('now', 'Богородица')] };
 }
 function sticheron50(r) {
   const s = r.st50, out = [];
   if (s?.lack) out.push(titled('Стихира след псалом 50'), gap('Стихирата на празника я няма в книгите ни.'));
   else if (s) out.push(...set('Стихира след псалом 50', SVC[s.k].ps50, SVC[s.k].book));
-  if (r.branches) out.push(titled('Молитва за благославяне на върбовите клонки'), SVC.palm.bless.map(h => el('p', h.t)), src(SVC.palm.book, SVC.palm.bless));
+  if (r.branches) out.push(titled('Молитва за благославяне на върбовите клонки'), SVC.palm.bless.map(h => [el('p', h.t), too(h)]), src(SVC.palm.book, SVC.palm.bless));
   return out;
 }
 
@@ -2001,7 +2011,7 @@ function canonBlock(r, c, n) {
   const o = odeOf(r, c, n), book = c.k ? SVC[c.k].book : 'octo', g = toneOfCanon(r, c);
   if (!o) return null;
   const refr = c.k && c.k !== r.noref?.k && SVC[c.k].canons[c.i].r, hs = refr && !o.pre && !o.t.some(h => h.r) ? [{ r: refr }, ...o.t] : o.t, name = `${canonName(c)}${g ? `, глас ${g}` : ''}`;
-  const body = [(o.pre ?? []).map(refrain), o.irmos ? el('p.irmos', el('span.cue', 'Ирмос: '), o.irmos) : null, o.irmosCs ? [other('cu', o.irmosCs), other('en', o.irmosEn)] : null, hs.map(h => h.short ? el('p', h.t, el('span.cue', ' (повтаря се)')) : one(h, { g })), src(book, [{ ...o, lat: !!o.irmosCs }, ...hs.filter(h => h.p || h.cs)])];
+  const body = [(o.pre ?? []).map(refrain), o.irmos ? el('p.irmos', el('span.cue', 'Ирмос: '), o.irmos) : null, o.irmosCs ? [other('cu', o.irmosCs), other('en', o.irmosEn)] : null, hs.map(h => h.short ? el('p', h.t, el('span.cue', ' (повтаря се)')) : one(h, { g })), src(book, [{ ...o, lat: !!o.irmosCs, cs: o.irmosCs, en: o.irmosEn }, ...hs.filter(h => h.p || h.cs)])];
   if (!c.x) return el('div.canon', el('h4', name), body);
   const d = el('details.canon', el('summary', name), el('div', body)); d.open = opt.canons; return d;
 }
@@ -2031,7 +2041,7 @@ function between(r, list) {
       later = list.slice(i + 1).some(y => y.l);
     if (!all.length && x.only !== 'syn') return out.push(titled(x.only === 'sed' ? 'Седален' : 'Кондак'), noText(x.l && KIND[x.l], x.only === 'sed' ? 'Седалният' : 'Кондакът', ' на празника го няма в книгите ни.'));
     for (const a of all) {
-      if (a.kind === 'syn') { out.push(el('details', el('summary', 'Синаксар: за какво е този ден'), el('div', a.t.map(h => [el('p', h.t), h.cs ? [other('cu', h.cs), other('en', h.en)] : null]), src(S.book, a.t)))); continue; }
+      if (a.kind === 'syn') { out.push(el('details', el('summary', 'Синаксар: за какво е този ден'), el('div', a.t.map(h => [el('p', h.t), too(h)]), src(S.book, a.t)))); continue; }
       let hs = a.t;
       if (/sed|yp/.test(a.kind) && x.l) { const mine = own(hs)[0], now = hs.find(h => h.l === 'now' || h.l === 'both'); hs = [{ ...mine, l: x.l, again: undefined }, ...(x.l === 'glory' && !later && now && now !== mine ? [{ ...now, l: 'now' }] : [])]; }
       else if (a.kind === 'sed' && later) hs = hs.filter(h => !h.l).slice(0, 1).map(h => ({ ...h, again: undefined }));
@@ -2064,7 +2074,7 @@ function exapostilaria(r) {
   if (!r.exap.length) return [el('p.cue', 'На този празник няма ексапостиларий.')];
   const out = [], E = r.exap[0].n ? M.appendix.exap[r.exap[0].n - 1] : null; let theot = r.exapNow;
   for (const x of r.exap) {
-    if (x.n) { out.push(titled('Възкресен ексапостиларий'), el('p', E[0].t), src('octo', [E[0]])); continue; }
+    if (x.n) { out.push(titled('Възкресен ексапостиларий'), el('p', E[0].t), too(E[0]), src('octo', [E[0]])); continue; }
     if (x.m) { out.push(...saint(x.m, x.as, x.w)); continue; }
     const kind = x.as && x.as !== 'plain' ? KIND[x.as] : null;
     if (x.lack) { out.push(titled(x.lack === 'menaion' ? 'Светилен на светията' : 'Светилен'), noText(x.lack === 'menaion' ? 'gl' : kind, 'Светилният', x.lack === 'menaion' ? ' на светията е в минея.' : ' на днешната служба го няма в книгите ни.')); continue; }
@@ -2119,8 +2129,8 @@ function lauds(r) {
 }
 const paschalLine = (x, i) => verseIn([x, `p_v${i + 1}`]);
 const paschalOnes = () => own(SVC.pascha.lauds).filter(h => h.g === 5 && !h.l);
-function paschalStichera() { const V = TX.get('fixed_pascha_v'), hs = paschalOnes(); return [titled('Стихири на Пасха', 5), hs.map((h, i) => [V.bg[i] ? paschalLine(V.bg[i], i) : null, el('p.hymn', h.t)]), el('p.src', latin(SVC.pascha.book, hs), '. Стихове: ', source(V, true), '.')]; }
-function paschaDay(kind) { const h = SVC.pascha.lauds.find(x => x.l === 'both'); return [glory(kind), titled('Ден на възкресението', 5), el('p', h.t), src(SVC.pascha.book, [h]), titled('Христос възкръсна', 5), risenHymn(), el('p.cue', 'Три пъти.')]; }
+function paschalStichera() { const V = TX.get('fixed_pascha_v'), hs = paschalOnes(); return [titled('Стихири на Пасха', 5), hs.map((h, i) => [V.bg[i] ? paschalLine(V.bg[i], i) : null, el('p.hymn', h.t), too(h)]), el('p.src', latin(SVC.pascha.book, hs), '. Стихове: ', source(V, true), inLanguages(hs))]; }
+function paschaDay(kind) { const h = SVC.pascha.lauds.find(x => x.l === 'both'); return [glory(kind), titled('Ден на възкресението', 5), el('p', h.t), too(h), src(SVC.pascha.book, [h]), titled('Христос възкръсна', 5), risenHymn(), el('p.cue', 'Три пъти.')]; }
 
 /* ---- the end ---- */
 function final(r) {
@@ -2417,14 +2427,14 @@ function notes(r) {
     el('li', 'Постоянната част на утренята: Шестопсалмието, ектениите, славословието и отпустът, е от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г., с. 31–70.'),
     el('li', 'Църковнославянските молитви, ектении, псалми и стихове са от Часослова, Октоиха, Постния триод и Служебника (московски издания) на ', link('https://azbyka.ru/bogosluzhenie/', 'azbyka.ru'), '. На места се различават от българските: прошенията за страната и за митрополита са други, а в „Спаси, Боже, Твоите люде“ са имената само на светиите, които са и в българския Служебник. В молитвите след псалом 50 славянският текст е от книгите само за апостолите и Богородица, а за другите светии думите са сложени от нас по същия образец. Английският превод на постоянната част е чернова, направена от изкуствен интелект (Claude) от църковнославянски.'),
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
-    el('li', 'Каноните, стихирите, седалните, светилните и повечето тропари са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
+    el('li', 'Каноните, стихирите, седалните, светилните и повечето тропари са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците. Църковнославянският текст на песните от тях е от минея, триода, пентикостара и осмогласника (московски издания) в ', link('https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/', 'библиотеката на azbyka.ru'), '. Английският им превод е чернова, направена от изкуствен интелект (Claude) от църковнославянски. Където нямаме славянския текст или не знаем дали може да се препечатва, английският е от българския превод. Това пише под песента.'),
     el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник: те са от славянския миней (Москва, 2002–2003). За св. Злата Мъгленска и преп. Теодосий Търновски е взет общият канон за мъченица и за преподобен. Седалните на 24 юли и 1 август, когато са в обикновен ден, са от славянския Октоих (Москва, 1981). От минея и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
     el('li', 'Псалми 23, 44 и 136 са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия. Прокимените и стиховете между песните са на три езика: църковнославянският е от Псалтира в същите книги, а английският е чернова.'),
     el('li', 'Църковнославянският текст на Евангелията е от богослужебните книги на Московската патриаршия (1984 г.), по файловете на ', link('https://github.com/slavonic/cu-md-sandbox', 'Slavonic Computing Initiative'), ' (', link('../liturgy/new-testament-license.txt', 'разрешение'), '). Прехвърлихме го с граждански букви с програма и никой още не го е прочел. В българския и в славянския превод текстът на места се различава. Английският текст на тези четива още липсва.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Кое възкресно Евангелие се чете, е сверено с официалните календари от 2009 до 2026 г. Кое Евангелие се чете на празниците и на светиите, Типикът не казва. Взехме го от ', link('https://azbyka.ru/otechnik/Vasilij-Skvorcov/missionerskij-sputnik/2', 'руски указател'), ', от ', link('https://azbyka.ru/days/', 'руски календар'), ' и от славянския миней. Не сме го сверили с български извор.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'Утрените в обикновените дни и на Страстната седмица.'),
-    el('li', 'Още не всичко е на три езика. Степенните и повечето песни на свещ. Иван Латковски са само на български, а евангелията са на български и църковнославянски. На три езика от неговите книги са тропарите, кондаците, ипакоите и възкресните икоси. На отпуста светиите на деня са по име само на български.'),
+    el('li', 'Още не всичко е на три езика. Каноните на празниците от книгите на свещ. Иван Латковски са само на български, освен част от ирмосите им. Евангелията са на български и църковнославянски. Около една осма от другите песни на празниците нямат църковнославянски текст. На отпуста светиите на деня са по име само на български.'),
     el('li', 'В показаните дни засега не липсва нищо. Ако все пак някой текст го няма, на мястото му има бележка „Липсва“.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
