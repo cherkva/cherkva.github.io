@@ -933,6 +933,24 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     else if (A.gl?.lack) r.apost = { ...A, gl: at('ag'), now: at('an') }; // the memorial Saturday: those of the week's tone, „Слава, и ныне“ of the Triodion
     else if (A.gl?.say) A.gl = at('lg');
   }
+  /* ---- the Pentecostarion's hymns on the weekday evenings after Pascha: menaion/pe.txt ---- */
+  // general/weekdays-in-triodion/#pentecostarion: three stichera of the feast and three of the Menaion, „Слава“ of the saint, „И нине – на празника, писана на вечернята на деня“; „Стиховните се пеят от пентикостара“, and after them the same.
+  // Before this the plan has the hymns of the last Sunday or feast itself in these places (K); the day's own from the book take them. The leave-takings: pentecostarion/, each with a page of its own
+  function pentecostarion(r) {
+    const d = `pe-${String(r.p).padStart(2, '0')}`, T = r.w ? men.days[d] : null, K = r.near ?? LEAVEP[r.p] ?? 'none';
+    if (!T) return;
+    const plan = r.lord, E = T.e, at = k => ({ m: `${d}/${k}` }), ids = Array.from({ length: T.g.reduce((s, g) => s + g.n, 0) }, (_, i) => `${d}/l${i + 1}`), open = [...plan.keys()].filter(i => plan[i].k === K || r.p === 48 && plan[i].lack);
+    fit(ids, open.length).forEach((h, j) => { plan[open[j]] = h; });
+    const X = r.end, last = at(E.an ? 'an' : 'l5'); // 37: „Слава, И нине: Правди солнце“, which is one of the stichera
+    // On the second Saturday, with Sts Cyril and Methodius, „И нине: на празника“ is what is otherwise „Слава“ (may/11/#5)
+    if (X.both === K) r.end = { gl: null, now: at('ln') };
+    else { if (X.gl === K || !X.gl && E.lg) X.gl = at('lg'); if (X.now?.key === K) X.now = at(r.p === 13 ? 'lg' : 'ln'); else if (X.now?.dogm && X.now.dogm === E.ln) X.now = at('ln'); }
+    const A = r.apost;
+    if (A.lack || A.key === K || A.tone && r.p === 37) r.apost = { pe: d, gl: A.gl && A.gl !== K ? A.gl : E.ag ? at('ag') : null, now: last };
+    else if (A.now?.key === K) A.now = last;
+    if (r.p === 48) { r.rest = ['tr-00/x2']; r.apost.verses = ['tr-00/x3', 'tr-00/x2']; } // „Аллилуиа“ with „Блажени, яже избрал“, and the verses of the aposticha
+    r.near = r.nearOwn = null;
+  }
   // The evening after St John's day, when it is a Friday or a Saturday (june/24/#9 and #10): hymns of the feast's great and small Vespers, and on the Friday three of St Febronia
   function afterStJohn(r) {
     const at = (...ids) => ids.map(m => ({ m })), small = '06-24', friday = r.w === 6;
@@ -1209,7 +1227,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     }
     r.triodion = sunday && p >= -70 && p <= -49; r.christ = p >= 1 && p <= 38; r.pentecostarion = p >= 8 && p <= 55 && !sunday; r.lent = lent; r.great = great; r.general = general; r.leave = leaveOnly;
     if (men && lent && w % 6 && md === '04-25') { r.say = men.say['04-25:lent']; r.end = { gl: null, now: { say: 'Кой богородичен се пее тази вечер, Типикът не казва.' } }; }
-    if (men) { paschalSaints(r); if (after && men.days['06-24']) afterStJohn(r); else menaion(r); triodion(r); }
+    if (men) { paschalSaints(r); if (after && men.days['06-24']) afterStJohn(r); else menaion(r); triodion(r); pentecostarion(r); }
     return r;
   }, { services }); // Matins picks the services of a day in the same way
 }
