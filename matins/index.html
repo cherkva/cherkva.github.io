@@ -1760,6 +1760,17 @@ function hymn(title, id, { name, cn, en, note, tone = true } = {}) {
 }
 
 const verseLine = x => el('p', el('span.cue', 'Стих: '), x);
+// The prokeimena and the verses that are sung by themselves, in the other languages: LN, written by the build from src/psalms/lines.txt, has them by the letters of the Bulgarian line
+let LN = {};
+const letters = s => s.toLowerCase().normalize('NFD').replace(/и\u0306/g, 'й').replace(/a/g, 'а').replace(/o/g, 'о').replace(/[^а-я]/g, '');
+const inOthers = bg => (LN[letters(bg)] ?? []).map((s, i) => other(i ? 'en' : 'cu', s));
+const respToo = bg => [el('p.resp', bg), inOthers(bg)], verseToo = bg => [verseLine(bg), inOthers(bg)];
+// A psalm of a kathisma in parts of a few verses, each with the other languages under it: vs is [[verse, Bulgarian, Church Slavonic, English], …]
+function psalmParts(vs) {
+  const parts = [], words = (p, i) => p.map(v => v[i]).filter(Boolean).join(' ');
+  for (const v of vs) if (!parts.length || words(parts.at(-1), 1).length > 450) parts.push([v]); else parts.at(-1).push(v);
+  return parts.map(p => [el('p', words(p, 1)), other('cu', words(p, 2)), other('en', words(p, 3))]);
+}
 
 /* ---- one step of a service ---- */
 let last;
@@ -1824,7 +1835,7 @@ function read(n, x) { if (x.w === 'Четец' && n.textContent.length > 160) n.
 const KIND = { glory: 'gl', now: 'now', both: 'both' };
 // One hymn of a service, with „Слава“ or „И сега“ before it. g: the tone that the title already names; kind: said here in place of the book's
 function one(h, { g, kind = KIND[h.l] } = {}) {
-  if (h.v) return verseLine(h.v);
+  if (h.v) return verseToo(h.v);
   if (h.r) return el('p.refrain', el('span.cue', 'Припев: '), h.r);
   const who = [h.w, h.o].filter(Boolean).map(x => x.replace(/\.$/, '')).join(', '), cue = [who, h.g && h.g !== g ? `глас ${h.g}` : ''].filter(Boolean).join(', '), rep = q => [glory(q), el('p', firstWords(h.t), el('span.cue', ' (повтаря се)'))];
   if (h.lack) return [kind ? glory(kind) : null, gap(h.first ? `„${h.first}“. ` : '', who ? `${cap(who)}. ` : '', 'Нямаме тази песен на съвременен български.')];
@@ -1902,7 +1913,7 @@ function megalynarion(r) {
   if (m.lack || !m.id && !SVC[m.k].magn) return [titled('Величание'), gap('Величанието на светията е в минея.')];
   const list = m.id ? null : SVC[m.k].magn, chosen = SVC[m.k]?.chosen, note = 'Свещениците и певците го пеят пред иконата на празника, със стиховете от избрания псалом.';
   return [...(m.id ? text1(m.id, { note, tone: false }) : [titled('Величание'), list.map((h, i) => [i ? el('p.cue', 'Или:') : null, el('p', h.t)]), el('p.cue', note), src(SVC[m.k].book, list)]),
-    chosen ? el('details', el('summary', 'Избран псалом'), el('div', chosen.map(h => el('p', h.t ?? h.v)), src(SVC[m.k].book, chosen))) : null];
+    chosen ? el('details', el('summary', 'Избран псалом'), el('div', chosen.map(h => [el('p', h.t ?? h.v), inOthers(h.t ?? h.v)]), src(SVC[m.k].book, chosen))) : null];
 }
 const psalmText = n => M.psalms[n].map(([bg, cs, en]) => [el('p', bg), other('cu', cs), other('en', en)]);
 function polyeleos(r) {
@@ -1924,9 +1935,9 @@ function prokeimenon(r) {
   const T = TONE[r.tone], out = [], N = ['Първи', 'Втори', 'Трети', 'Четвърти'];
   if (r.ant === 'tone') { out.push(titled('Степенна', r.tone)); T.ant.forEach((a, i) => out.push(el('h4', `${N[i]} антифон`), a.map(h => one(h, { g: r.tone })))); out.push(src('octo', T.ant.flat())); }
   if (!r.prok) return out;
-  if (r.prok.tone) return [...out, titled('Прокимен', r.tone), el('p.resp', T.prok.t), verseLine(T.prok.v), src('octo', [T.prok])];
+  if (r.prok.tone) return [...out, titled('Прокимен', r.tone), respToo(T.prok.t), verseToo(T.prok.v), src('octo', [T.prok])];
   const S = SVC[r.prok.k], list = own(S.prok), v = S.prok.find(h => h.v);
-  return [...out, titled('Прокимен', list[0].g), el('p.resp', list[0].t), v ? verseLine(v.v) : null, src(S.book, S.prok)];
+  return [...out, titled('Прокимен', list[0].g), respToo(list[0].t), v ? verseToo(v.v) : null, src(S.book, S.prok)];
 }
 
 /* ---- Gospel and Psalm 50 ---- */
@@ -2385,7 +2396,7 @@ function notes(r) {
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
     el('li', 'Каноните, стихирите, седалните, светилните и повечето тропари са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
     el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник: те са от славянския миней (Москва, 2002–2003). За св. Злата Мъгленска и преп. Теодосий Търновски е взет общият канон за мъченица и за преподобен. Седалните на 24 юли и 1 август, когато са в обикновен ден, са от славянския Октоих (Москва, 1981). От минея и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
-    el('li', 'Псалми 23, 44 и 136 са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия.'),
+    el('li', 'Псалми 23, 44 и 136 са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия. Прокимените и стиховете между песните са на три езика: църковнославянският е от Псалтира в същите книги, а английският е чернова.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Кое възкресно Евангелие се чете, е сверено с официалните календари от 2009 до 2026 г. Кое Евангелие се чете на празниците и на светиите, Типикът не казва. Взехме го от ', link('https://azbyka.ru/otechnik/Vasilij-Skvorcov/missionerskij-sputnik/2', 'руски указател'), ', от ', link('https://azbyka.ru/days/', 'руски календар'), ' и от славянския миней. Не сме го сверили с български извор.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'Утрените в обикновените дни и на Страстната седмица.'),
@@ -2410,7 +2421,8 @@ const words = (ids, dir = '') => [...new Set(ids.filter(id => TX.get(id)?.m).map
 async function begin() {
   if (matinsOf) return;
   if (typeof BgOrthodoxCalendar === 'undefined') throw new Error('calendar.js');
-  const [texts, tables, base, evening] = await Promise.all([get('texts.json'), get('../liturgy/tables.json'), get('base.json'), get('../vespers/base.json')]);
+  const [texts, tables, base, evening, sungLines] = await Promise.all([get('texts.json'), get('../liturgy/tables.json'), get('base.json'), get('../vespers/base.json'), get('lines.json')]);
+  LN = sungLines;
   for (const t of texts) TX.set(t.id, t);
   M = base; order = makeOrder(BgOrthodoxCalendar, tables);
   const kath = kathismataBy(BgOrthodoxCalendar), of = makeMatins(order, makeVespers(order, kath, { index: evening.index, rules: evening.rules }), base);
