@@ -776,6 +776,8 @@ const FIXED = ['09-01', '09-08', '09-14', '09-23', '10-01', '10-14', '10-19', '1
 // Weekdays on which the Typikon sends the aposticha to the Octoechos in a rule of its own; [„Слава“, „И сега“] by their first words, for the hymns that our books have not
 const WEEKDAY_APOST = { 'december/4/': ['Преподобне отче', 'Богородице Ти еси лоза истинная'], 'december/15/': ['О твердия и адамантския твоея души', 'Владичице приими'], 'december/20/': ['О твердия и адамантския твоея души', 'Воистину паче ума'],
   'january/18/#1': ['Паки нам златотечний', 'Без семене от Божественнаго Духа'], 'july/7/#1': [], 'july/17/#1': ['Во гласе радования', 'О чудесе новаго'], 'november/11/': ['Преподобне отче во всю землю', 'Богородице, Ти еси лоза истинна'] };
+// The leave-takings on whose Sunday, and on whose Friday evening, „Слава“ is the feast's and „И сега“ the dogmatic of the week's tone: january/14/#sunday, february/9/#2, august/13/#sunday, september/12/#sunday and 21/#sunday (august/23/#sunday has another rule), and for the Friday see menaion/rules.mjs, NOFRIDAY
+const SUNLEAVE = ['01-06', '02-02', '08-06', '09-08', '09-14'], FRILEAVE = ['02-02', '08-06', '08-15', '09-08', '09-14'];
 const GENERAL = ['05-05', '06-15', '07-24', '10-10', '11-09']; // the Typikon has no page of its own for these days
 // Troparia of a feast and of the days round it: at the end of Vespers they come last, after the saint's
 const OF_FEAST = /^(nat|theo|meet|an|palm2?|lazarus|commanded|pascha|thomas|myrrh|joseph_noble|midpent|asc|pent|tf|do|bth|ex|en|circ|fore_\w+|eve_\w+)$/;
@@ -876,6 +878,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     else if (X?.both) r.end = { both: at(X.both) };
     else if (X?.gl) r.end = { gl: at(X.gl), now: X.now ? nowOf(X.now, tone(X.gl)) : r.end.now };
     else if (X?.fast && r.lent && !sunday && w < 6) r.end = { gl: null, now: at(X.fast[+cross]) };
+    else if (feast && w === 6 && !men.nofriday.includes(md) && (E.lb || E.lg)) r.end = { gl: here(E.lb ? 'lb' : 'lg'), now: { dogm: r.tone } };
     else if (feast && !sunday && E.lb) r.end = { both: here('lb') };
     else if (feast && !sunday && E.lg) r.end = { gl: here('lg'), now: here('ln') };
     else if (free && E.lg) r.end = { gl: here('lg'), now: sunday ? r.end.now : X?.now ? nowOf(X.now, E.lg) : whole ? { dogm: E.lg } : w === 6 ? { dogm: r.tone } : after(E.lg, 'l') };
@@ -885,7 +888,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     if (X?.keep) ;
     else if (triodion) { if (own) r.apost = { tone: A.tone, gl: at(own.gl), now: at(own.now) }; else if (E.ag && !/^triodion\//.test(r.rule ?? '')) r.apost = { tone: A.tone, gl: here('ag'), now: { key: A.gl } }; }
     else if (own) {
-      const now = own.now === 'sun' ? { sun: tone(own.gl) } : own.now && nowOf(own.now), end = own.both ? { both: at(own.both) } : { gl: /^\d/.test(own.gl) ? at(own.gl) : own.gl, now };
+      const now = own.now === 'sun' ? { sun: own.tone ?? tone(own.gl) } : own.now && nowOf(own.now), end = own.both ? { both: at(own.both) } : { gl: own.gl.includes('/') ? at(own.gl) : own.gl, now };
       r.apost = own.h ? { men: own.h, ...end } : { ...(A.tone ? { tone: A.tone } : gabriel ? { week: 0, from: 0 } : A.week !== undefined ? { week: A.week, from: A.from } : { key: A.key }), ...end };
     } else if (!sunday && whole) r.apost = { men: md, ...(E.ab ? { both: here('ab') } : { gl: here('ag'), now: E.an ? here('an') : { sun: E.ag } }) }; // june/30/#4: „И нине: Творец и Избавител мой“, the Sunday theotokion of the tone
     else if (A.pascha && A.gl === 'menaion') r.apost = { ...A, gl: E.ag ? here('ag') : null };
@@ -895,7 +898,8 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     else if (sunday && A.tone && E.ag && (!A.gl || A.gl === 'menaion') && !(r.p > 0 && r.p <= 56) && r.p !== 63) r.apost = { tone: A.tone, gl: here('ag'), now: { sun: E.ag } };
     if (r.near && !plan.some(x => x.k === r.near)) r.nearOwn = null;
     r.week = 0; r.men = md; r.say = men.entry.includes(md) && r.p < 57 ? null : moved ? men.say['04-06:moved'] : [...plan, r.end.gl, r.end.both, r.apost.gl].some(x => x?.m) ? men.say[sunday && md + ':0' in men.say ? md + ':0' : md] : men.say[md + ':none'] ?? null; r.verses = Math.min(plan.length, 10);
-    r.say = men.say[`${md}:${gabriel ? 'moved' : r.p}`] ?? r.say;
+    r.say = men.say[`${md}:${gabriel ? 'moved' : r.p}`] ?? (w === 6 && men.say[md + ':fri'] || r.say);
+    if (w === 6 && r.typ.some(t => t.a === 'august/5/#saturday')) r.entrance = true; // „Ако се случи в събота, вечернята на предпразненството е с вход“
     if (gabriel) r.trop = { list: r.trop.list.filter(t => t.id === 'g_angels'), feast: null, theotokion: { of: 'g_angels', sure: true } }; // july/13/#sunday: „Небесних воинств архистратиже… Слава, И нине: Еже от века утаенное“
   }
   // The evening after St John's day, when it is a Friday or a Saturday (june/24/#9 and #10): hymns of the feast's great and small Vespers, and on the Friday three of St Febronia
@@ -1047,9 +1051,9 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     const feastOf = svc.find(s => s !== main && FEASTS.includes(s.key) && /^\d/.test(s.key)); // a feast or its leave-taking on a Sunday of the Triodion: „И сега“ is the feast's
     if (main) {
       const x = index[main.key].lordEnd, own = mov && index[mov.key].lordEnd, both = own?.both && /^\d/.test(main.key);
-      if (x.both) r.end = { both: main.key };
+      if (x.both) r.end = main.leave && (sunday ? SUNLEAVE : w === 6 ? FRILEAVE : []).includes(main.key) ? { gl: main.key, now: dogm(r.tone) } : { both: main.key };
       else r.end = { gl: main.key, now: sunday ? (feastOf ? { key: feastOf.key } : both ? { key: mov.key } : p === 14 && main.key !== 'myrrh' ? { key: 'myrrh', gl: 1 } : x.now && ['01-07', 'beforeNativity'].includes(main.key) && (main.key === '01-07' || md === '12-24') ? { key: main.key } : dogm(r.tone))
-        : bright && main.key !== 'spring' ? p === 5 ? { key: 'spring', gl: 1 } : dogm(r.tone) : both ? { key: mov.key } : x.now ? { key: main.key } : x.ref ? { triod: 1 } : main.leave ? dogm(o.tone) : x.g ? dogm(x.g) : { lack: 1 } };
+        : bright && main.key !== 'spring' ? p === 5 ? { key: 'spring', gl: 1 } : dogm(r.tone) : both ? { key: mov.key } : R.at === 'march/9/#4' || w === 6 && (p < 8 || p > 55) && GENERAL.includes(main.key) ? dogm(r.tone) : x.now ? { key: main.key } : x.ref ? { triod: 1 } : main.leave ? dogm(o.tone) : x.g ? dogm(x.g) : { lack: 1 } };
     } else r.end = { gl: null, now: sunday || w === 6 && !bright ? dogm(r.tone) : bright ? dogm(r.tone) : { lack: 1 } };
     if (r.week && r.end.now?.lack === 1) r.end = { gl: null, now: { week: ev } };
     const nearEnd = { ...NEAREND[near], ...NEAREND[R.at] };
