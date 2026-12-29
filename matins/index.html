@@ -186,7 +186,7 @@ details.canon{margin-top:1em}details.canon>summary{padding-block:10px}
 <main class="in">
 <section class="about" aria-labelledby="about">
 <h2 id="about">Чернова за отзиви</h2>
-<p>Тук е утренята за неделите, за големите празници и за някои светии. Редът е съставен от компютърна програма по Типика. На мястото на текстовете, които още ги няма на съвременен български, пише „Липсва“. Няколко песни са преведени от изкуствен интелект и са означени с <span class="tag">чернова</span>. Страницата още не е преглеждана от свещеник или певец и засега не е за богослужебна употреба.</p>
+<p>Тук е утренята за неделите, за големите празници и за някои светии. Редът е съставен от компютърна програма по Типика. На мястото на текстовете, които още не са преведени, пише „Липсва“. Част от песните са преведени от изкуствен интелект и са означени с <span class="tag">чернова</span>. Страницата още не е преглеждана от свещеник или певец и засега не е за богослужебна употреба.</p>
 <p class="do"><button type="button" class="go" id="send">Напишете отзив</button> <a href="#iztochnici">Откъде са текстовете</a></p>
 <form class="note" id="note" aria-labelledby="note-h" novalidate hidden>
 <div id="ask">
@@ -1387,7 +1387,7 @@ function katavasiae(p, w, md) {
   return [1];
 }
 
-function makeMatins(order, vespers, { index, rules, same = {} }) {
+function makeMatins(order, vespers, { index, rules, same = {}, men = {} }) {
   const DAY = 864e5, ms = iso => Date.parse(iso + 'T00:00Z'), shift = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 10), EASTER = {};
   const pascha = y => EASTER[y] ??= (() => { const d = (19 * (y % 19) + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7, f = d + e + 114; return Date.UTC(y, Math.floor(f / 31) - 1, f % 31 + 1 + 13); })();
   const since = iso => Math.round((ms(iso) - pascha(+iso.slice(0, 4))) / DAY), address = t => t.url.split('/typikon/')[1];
@@ -1487,20 +1487,22 @@ function makeMatins(order, vespers, { index, rules, same = {} }) {
       if (mother) r.ask = { mother: 1, k: mother }; else if (lent && F.rep !== 0) r.ask = { rep: 1 }; else r.ask = { who: 'апостолите', jesus: 1 };
       r.st50 = mother && has(mother, 'ps50') ? { k: mother } : mother ? { lack: 1 } : null;
 
-      const alone = !V && !M && !L && !A, withFeast = { '01-07': '01-06', '11-25': '11-21' }[M]; // these two days are within an afterfeast that our books have
-      const oct = alone ? [{ oct: 0 }, { oct: 1, x: 1 }, { oct: 2, x: 1 }] : [{ oct: 0 }], feastFirst = mother === '03-25' && (V === 'lent1' || cross); // on the Sundays of Orthodoxy and of the Cross the Annunciation has the Triodion's canon in place of the resurrection's
+      const alone = !V && !M && !L && !A, sn = men[md] && !V && !M && (alone || theirDay || md === '01-11' || md === '09-15') ? men[md] : null, items = list => list.map(q => q.oct ? { oct: q.oct } : { m: q.m, ...(q.l && { l: q.l === 'gl' ? 'glory' : q.l }), ...(q.w && { w: q.w }) }), withFeast = { '01-07': '01-06', '11-25': '11-21' }[M]; // these two days are within an afterfeast that our books have
+      // The saint of a Sunday whose service is in the Menaion: the short hymns are there (menaion.mjs), the canon is not yet
+      const oct = alone && !sn?.own ? [{ oct: 0 }, { oct: 1, x: 1 }, { oct: 2, x: 1 }] : [{ oct: 0 }], feastFirst = mother === '03-25' && (V === 'lent1' || cross); // on the Sundays of Orthodoxy and of the Cross the Annunciation has the Triodion's canon in place of the resurrection's
       r.canons = paschal ? [...all(V).map((q, n) => ({ ...q, ...(n && { x: 1 }) })), ...(M ? own(M) : [])]
         : cross && !mother ? [...all(V), ...(M ? own(M) : [])]
         : feastFirst ? [...all(V), ...all(M)]
         : mother === '03-25' ? [...oct, ...all(M)]
         : V === 'beforeNativity' || M === 'beforeNativity' ? [...all('beforeNativity'), ...(M && M !== 'beforeNativity' ? own(M) : [])]
         : V === 'allSaints' && /^06-2[49]$/.test(M) ? [...oct, ...all(M)]
-        : [...oct, ...(V === 'bulgarianSaints' ? [{ oct: 2 }] : []), ...(withFeast ? [{ k: withFeast, i: 0 }] : []), ...(V ? all(V) : []), ...(M ? (mother ? all(M) : own(M)) : []), ...(A ? [{ k: A, i: nth }] : !V && !M && L ? all(L).slice(0, 1) : []), ...(alone || theirDay ? [{ lack: 'menaion' }] : [])];
+        : [...oct, ...(V === 'bulgarianSaints' ? [{ oct: 2 }] : []), ...(withFeast ? [{ k: withFeast, i: 0 }] : []), ...(V ? all(V) : []), ...(M ? (mother ? all(M) : own(M)) : []), ...(A ? [{ k: A, i: nth }] : !V && !M && L ? all(L).slice(0, 1) : []), ...(alone || theirDay ? (sn?.can ?? ['на светията']).map(w => ({ lack: 'menaion', w })) : [])];
 
       // After the third and the sixth ode: whose kontakion and sedalen. „res“: the Typikon leaves the kontakion of the tone after the sixth ode.
       const kond = { oct: 'kond' }, res = [kond, { oct: 'ikos' }], kon = k => ({ k, n: 6, only: 'kon' }), sed = (k, l) => ({ k, n: 3, only: 'sed', ...(l && { l }) }), main = V && mother !== '03-25' ? V : M;
       const seatA = l => ['01-06', '08-15'].includes(A) ? { k: A, part: 'sed3', l } : sed(A, l);
-      if (A && V) { r.after3 = [kond, sed(V, 'glory'), seatA('now')]; r.after6 = [{ k: V, n: 6 }]; }
+      if (sn) { r.after3 = items(sn.a3); r.after6 = sn.a6 ? items(sn.a6) : res; }
+      else if (A && V) { r.after3 = [kond, sed(V, 'glory'), seatA('now')]; r.after6 = [{ k: V, n: 6 }]; }
       else if (A) { r.after3 = md === '08-23' ? [kond, { k: A, part: 'sed3' }, { k: A, part: 'sed1', l: 'both' }] : A === '01-06' && md !== '01-11' ? [kon(A)] : md === '01-11' || md === '11-24' || md === '09-15' ? [{ lack: 'menaion3' }, seatA(md === '01-11' ? 'both' : 'now')] : md === '08-09' ? [kon(A), { lack: 'menaion3' }, seatA('now')] : A === '09-14' && !L ? [kon(A)] : [seatA()]; r.after6 = md === '08-23' ? [{ k: A, n: 6 }] : res; }
       else if (!main) { r.after3 = L ? [sed(L)] : [{ lack: 'menaion3' }]; r.after6 = res; }
       else if (paschal) { r.after3 = M ? [kon(V), sed(M, 'glory'), sed(V, 'now')] : [sed(V)]; r.after6 = [{ k: M ?? V, n: 6 }, ...(M ? [{ k: V, n: 6, only: 'syn' }] : [])]; }
@@ -1516,25 +1518,30 @@ function makeMatins(order, vespers, { index, rules, same = {} }) {
       const n = eleven(D, p), x = k => has(k, 'exap');
       r.exap = paschal ? (M ? [{ k: 'pascha' }, x(M) ? { k: M, as: 'glory' } : { lack: 1, as: 'glory' }, x(V) ? { k: V, as: 'now' } : { lack: 1, as: 'now' }] : x(V) ? [{ k: V }] : [{ k: 'pascha' }, { lack: 1, as: 'both' }])
         : mother ? [{ n }, ...(V && (feastFirst || mother === '02-02') && x(V) ? [{ k: V, as: 'glory' }, { k: mother, as: 'now' }] : [{ k: mother }])]
+        : sn ? [{ n }, ...items(sn.x).map(({ m, l, w }) => ({ m, as: l ?? 'plain', ...(w && { w }) }))]
         : A && V ? [{ n }, x(V) ? { k: V, as: 'glory' } : { lack: 1, as: 'glory' }, { k: A, as: 'now' }]
         : A ? [{ n }, ...(theirDay ? [{ lack: 'menaion' }, { k: A, as: 'now' }] : index[A].exap?.both ? [{ k: A, as: 'glory' }, { k: A, as: 'now' }] : [{ k: A, as: 'both' }])]
         : [{ n }, ...(V && x(V) ? [M && x(M) ? { k: V, as: 'plain' } : { k: V }] : []), ...(M && x(M) ? [V ? { k: M, as: 'glory' } : { k: M }] : []), ...(!V && !M && L && x(L) ? [{ k: L, as: 'both' }] : []), ...(alone ? [{ lack: 'menaion' }] : [])];
-      r.exapNow = !paschal && !mother && (alone || V && M && x(V) && x(M)) ? n : null; // whose „И сега“ is the Theotokion of the Sunday exapostilarion
+      r.exapNow = sn ? (sn.x.some(q => q.l === 'now' || q.l === 'both') ? null : n) : !paschal && !mother && (alone || V && M && x(V) && x(M)) ? n : null; // whose „И сега“ is the Theotokion of the Sunday exapostilarion
 
       // The stichera at Lauds: as many as the Typikon names, otherwise four and four
       const few = k => index[k].lauds?.n ?? 0, h = F.hv?.filter(q => q[0] && !/стих/.test(q[1])) ?? [], nRes = h.filter(q => /възкр/.test(q[1])).reduce((s, q) => s + q[0], 0), one = A ?? (V && !mother ? V : M ?? V ?? L);
       if (paschal) r.lauds = M ? [{ res: 3 }, { k: M, n: 3 }, { pascha: 1 }] : [{ res: 4 }, { pascha: 1 }];
       else if (feastFirst) r.lauds = [{ res: 2 }, { k: V, n: 3 }, { k: M, n: 3 }];
+      else if (sn?.la) { r.lauds = [{ res: sn.res ?? 4 }, ...sn.la.map(g => ({ men: g.hs, w: g.w }))]; r.vs = sn.v ?? r.vs; }
+      else if (sn?.feast) r.lauds = [{ res: 4 }, { k: sn.feast, n: 4 }];
       else if (theirDay) r.lauds = [{ res: 4 }, { lack: 1 }];
       else if (V && M && !mother && few(V) && few(M)) r.lauds = [{ res: nRes || 3 }, { k: V, n: 3 }, { k: M, n: (nRes || 3) === 3 ? 2 : 3 }];
       else { const k = V && M && !mother ? (few(V) ? V : M) : one, own2 = nRes && nRes < 8 ? 8 - nRes : 4, m = r.riv ? 3 : own2; r.lauds = k && few(k) ? [{ res: 8 - m }, { k, n: m }] : [{ res: 8 }]; }
       const gl = k => k && index[k].lauds?.gl ? k : null;
-      r.laudsGl = mother ? (gl(mother) ? { k: mother } : { k: mother, both: 1 }) : paschal && !M ? (gl(V) ? { k: V } : { ev: 2 }) : A && !V && ['01-14', '08-13', '08-23'].includes(md) ? { k: A } : V === 'allSaints' && !M || F.ev && !(joined && gl(M)) ? { ev: n } : gl(joined ? M : V) || gl(M) ? { k: gl(joined ? M : V) ?? gl(M) } : { ev: n };
+      r.laudsGl = sn?.gl ? { m: sn.gl } : mother ? (gl(mother) ? { k: mother } : { k: mother, both: 1 }) : paschal && !M ? (gl(V) ? { k: V } : { ev: 2 }) : A && !V && ['01-14', '08-13', '08-23'].includes(md) ? { k: A } : V === 'allSaints' && !M || F.ev && !(joined && gl(M)) ? { ev: n } : gl(joined ? M : V) || gl(M) ? { k: gl(joined ? M : V) ?? gl(M) } : { ev: n };
       r.laudsNow = paschal ? 'pascha' : 'blessed';
       r.dox = 'great'; r.end = { today: 1 }; r.cross = cross && !mother ? V : M === '08-01' ? M : null;
-      if (alone) note('Канонът, седалният и светилният на светията на деня са в минея, който нямаме на съвременен български. На тяхно място пише „Липсва“; възкресната служба е цяла.');
+      if (alone || sn) note(sn ? 'Песните на светиите след трета песен, светилните и стихирите от минея са преведени от църковнославянски. Каноните им още не са: на тяхно място пише „Липсва“.' : 'Канонът, седалният и светилният на светията на деня са в минея и още не са преведени. На тяхно място пише „Липсва“; възкресната служба е цяла.');
+      if (sn && !sn.own && sn.x.length) note('По Типика в неделите, за които той пише поотделно, на „Слава“ след възкресния ексапостиларий се пее светилният на светията. Така е и тук, макар че за обикновените недели Типикът не го споменава. Изборът е наш.');
+      if (sn?.note) note(sn.note);
       if (A) note(L ? 'Днес празникът се отдава: песните му се пеят заедно с възкресните.' : 'Неделята е в дните след празника (попразненство): към възкресните песни се добавят и негови.');
-      if (A === '09-14' && !V) note('По Типика на „Хвалите“ се пеят стихирите на Кръста от стиховните за деня, които са в минея. Нямаме ги, затова тук са хвалитните стихири от самия празник. Изборът е наш.');
+      if (A === '09-14' && !V && !sn) note('По Типика на „Хвалите“ се пеят стихирите на Кръста от стиховните за деня, които са в минея. Нямаме ги, затова тук са хвалитните стихири от самия празник. Изборът е наш.');
       if (A === '08-15' && md !== '08-23') note('По Типика след трета песен е седалният от минея за 16 август. Нямаме го, затова тук е седалният на самия празник, както на отданието. Изборът е наш.');
       if (A === '01-06' && !L && md !== '01-11') note('Типикът пише, че след трета песен се чете „кондакът на предпразненството“. Тук е кондакът на празника, защото неделята е след него. Изборът е наш.');
       if (md === '08-18') note('По Типика между възкресния канон и този на преподобния се чете и канон на празника от минея за 18 август, който нямаме.');
@@ -1741,7 +1748,7 @@ function plain(x) {
 /* ---- Matins: data of the day ---- */
 // What is sung and in what order is decided in order.js (matinsOf); here it is put into words.
 let matinsOf, M;
-const TONE = {}, VTONE = {}, SVC = {}, KAT = {}, RULE = {};
+const TONE = {}, VTONE = {}, SVC = {}, KAT = {}, RULE = {}, MEN = {};
 opt.canons = store.get('matins-canons') === '1';
 const GLORY = 'Слава на Отец и Син и Свети Дух', NOW = 'сега, и винаги, и във вечни векове. Амин.', GN = `${GLORY}, и ${NOW}`;
 const glory = s => el('p.resp.glory', { gl: `${GLORY}.`, now: `И ${NOW}`, both: GN }[s]);
@@ -1775,6 +1782,13 @@ function set(title, hs, book, { tone, cue, kind } = {}) {
 }
 const text1 = (id, opts) => hymn(TX.get(id).of, id, opts);
 const noText = (kind, ...t) => [kind ? glory(kind) : null, gap(...t)];
+
+/* ---- the saints' hymns from the Menaion, in three languages (menaion.mjs); one is named by its day and place: „06-14/k1“ ---- */
+const PLACES = { k: 'Кондак', i: 'Икос', s: 'Седален', n: 'Седален', x: 'Светилен', y: 'Светилен' };
+const LANGS = { cu: 'cs', en: 'en' }; // the language of a text and the option that shows it
+const menaion = id => MEN[id.slice(0, 5)][id.slice(6)], other = (lang, s) => { const p = el('p.tr', s); p.lang = lang; p.hidden = !opt[LANGS[lang]]; return p; };
+const three = t => { drafts.add(t.id); return [el('p.hymn', t.bg), other('cu', t.cs), other('en', t.en)]; }, slav = t => el('p.src', source({ s: 'cs', id: t.id, book: 'миней' }));
+const saint = (id, l, w) => { const t = { ...menaion(id), ...(w && { w }) }; return [titled(t.b ? 'Богородичен' : `${PLACES[id[6]]}${t.w ? ` ${t.w}` : ''}`, t.t), KIND[l] ? glory(KIND[l]) : null, ...three(t), slav(t)]; };
 
 /* ---- beginning, „Бог Господ“ ---- */
 const dawn = () => [titled('Христос възкръсна', 5), el('p.resp', PASCHAL()), el('p.cue', 'Свещеникът го пее веднъж, а певците – два пъти. Така е до отданието на Пасха.'), el('p.src', source(TX.get('pascha')))];
@@ -1872,12 +1886,12 @@ function sticheron50(r) {
 
 /* ---- the canon ---- */
 const OCT = ['Възкресен канон', 'Кръстовъзкресен канон', 'Канон на Пресвета Богородица'];
-const canonName = c => c.lack ? c.lack === 'pentecostarion' ? 'Канон от пентикостара' : 'Канон на светията' : c.k ? `Канон ${SVC[c.k].canons[c.i].of}` : OCT[c.oct];
+const canonName = c => c.lack ? c.lack === 'pentecostarion' ? 'Канон от пентикостара' : `Канон ${c.w}` : c.k ? `Канон ${SVC[c.k].canons[c.i].of}` : OCT[c.oct];
 const toneOfCanon = (r, c) => c.k ? SVC[c.k].canons[c.i].g : r.tone;
 // One canon in one ode: { irmos, t: [hymns and refrains], pre }
 const odeOf = (r, c, n) => c.k ? SVC[c.k].odes[n]?.c[c.i] : TONE[r.tone].odes[n]?.find(x => x.c === c.oct);
 function canonBlock(r, c, n) {
-  if (c.lack) return n > 1 ? null : el('div.canon', el('h4', canonName(c)), gap(c.lack === 'pentecostarion' ? 'По Типика преди канона на светията се чете и канонът от пентикостара за този ден. Нямаме го на съвременен български.' : `Канонът на светията е в минея${r.st.length ? `: ${saintsOf(r)}` : ''}. Нямаме го на съвременен български.`));
+  if (c.lack) return n > 1 ? null : el('div.canon', el('h4', canonName(c)), gap(c.lack === 'pentecostarion' ? 'По Типика преди канона на светията се чете и канонът от пентикостара за този ден. Нямаме го на съвременен български.' : 'Канонът е в минея. Още не е преведен.'));
   const o = odeOf(r, c, n), book = c.k ? SVC[c.k].book : 'octo', g = toneOfCanon(r, c);
   if (!o) return null;
   const refr = c.k && c.k !== r.noref?.k && SVC[c.k].canons[c.i].r, hs = refr && !o.pre && !o.t.some(h => h.r) ? [{ r: refr }, ...o.t] : o.t, name = `${canonName(c)}${g ? `, глас ${g}` : ''}`;
@@ -1903,6 +1917,7 @@ function between(r, list) {
   const out = [];
   list.forEach((x, i) => {
     if (x.lack) return out.push(titled('Седален'), gap('Кондакът, икосът и седалният на светията са в минея.'));
+    if (x.m) return out.push(...saint(x.m, x.l, x.w));
     if (x.oct) { const h = TONE[r.tone][x.oct]; return out.push(...set(x.oct === 'kond' ? 'Възкресен кондак' : 'Възкресен икос', [h], 'octo', { tone: x.oct === 'kond' ? r.tone : null })); }
     if (x.part) { const hs = own(SVC[x.k][x.part]).filter(h => h.t).slice(0, 1).map(h => ({ ...h, l: x.l, again: undefined })); return out.push(...set('Седален на празника', hs, SVC[x.k].book)); }
     const S = SVC[x.k], want = x.only === 'kon' ? ['kon', 'ikos'] : x.only ? [x.only] : null, all = (S.odes[x.n].after ?? []).filter(a => !want || want.includes(a.kind)), later = list.slice(i + 1).some(y => y.l);
@@ -1942,6 +1957,7 @@ function exapostilaria(r) {
   const out = [], E = r.exap[0].n ? M.appendix.exap[r.exap[0].n - 1] : null; let theot = r.exapNow;
   for (const x of r.exap) {
     if (x.n) { out.push(titled('Възкресен ексапостиларий'), el('p', E[0].t), src('octo', [E[0]])); continue; }
+    if (x.m) { out.push(...saint(x.m, x.as, x.w)); continue; }
     const kind = x.as && x.as !== 'plain' ? KIND[x.as] : null;
     if (x.lack) { out.push(titled(x.lack === 'menaion' ? 'Светилен на светията' : 'Светилен'), noText(x.lack === 'menaion' ? 'gl' : kind, 'Светилният', x.lack === 'menaion' ? ' на светията е в минея.' : ' на днешната служба го няма в книгите ни.')); continue; }
     const S = SVC[x.k], all = own(S.exap), last1 = all.find(h => h.l === 'now' || h.l === 'both') ?? all.at(-1);
@@ -1963,7 +1979,8 @@ function lauds(r) {
       if (x.k === r.A && L.length < x.n && last?.t && r.laudsGl?.k !== x.k) L.push({ ...last, l: undefined, again: undefined });
       const more = x.n - L.length, hs = more > 0 && more <= L.length ? L.flatMap((h, i) => i < more ? [h, { ...h, rep: true }] : [h]) : Array.from({ length: x.n }, (_, i) => L[i % L.length] && { ...L[i % L.length], rep: i >= L.length });
       seq.push({ title: `Стихири${x.k === 'pascha' ? ' на Пасха' : ''}`, book: S.book, hs });
-    } else if (x.pascha) seq.push({ pascha: 1 });
+    } else if (x.men) seq.push({ title: `Стихири ${x.w}`, men: 1, hs: x.men.map((id, i, a) => ({ ...menaion(id), rep: id === a[i - 1] })) });
+    else if (x.pascha) seq.push({ pascha: 1 });
     else seq.push({ lack: 1 });
   }
   const total = seq.reduce((n, s) => n + (s.hs?.length ?? 0), 0), V = total > 6 ? M.verses : M.verses.slice(0, 6), from = Math.max(0, V.length - total); let i = from;
@@ -1973,11 +1990,16 @@ function lauds(r) {
   for (const s of seq) {
     if (s.lack) { out.push(titled('Стихири'), gap('Хвалитните стихири на днешната служба ги няма в книгите ни.')); continue; }
     if (s.pascha) { out.push(paschalStichera()); continue; }
+    if (s.men) {
+      const g = s.hs.every(h => h.t === s.hs[0].t) ? s.hs[0].t : null;
+      out.push(titled(s.title, g), s.hs.map((h, j) => [verse(s, j), g ? null : el('p.cue', `Глас ${h.t}.`), h.rep ? el('p', firstWords(h.bg), el('span.cue', ' (повтаря се)')) : three(h)]), slav(s.hs[0])); continue;
+    }
     const g = s.g ?? toneOf(s.hs);
     out.push(titled(s.title, g), s.hs.map((h, j) => [verse(s, j), h.rep ? el('p', firstWords(h.t), el('span.cue', ' (повтаря се)')) : one({ ...h, twice: undefined, again: undefined }, { g })]), src(s.book, s.hs));
   }
   const now = r.laudsNow, x = r.laudsGl, k9 = now ? 'gl' : 'both';
   if (x?.ev) { const e = M.appendix.gospel[x.ev - 1]; out.push(...set(`${NTH[x.ev - 1].replace(/о$/, 'а')} евангелска стихира`, [{ ...e, l: now ? 'glory' : 'both' }], 'octo')); }
+  else if (x?.m) { const t = menaion(x.m); out.push(titled('Слава', t.t), glory(now ? 'gl' : 'both'), ...three(t), slav(t)); }
   else if (x) { const S = SVC[x.k], h = S.lauds.find(q => q.l === 'glory') ?? S.lauds.find(q => q.l === 'both'); out.push(...set('Слава', [{ ...h, l: now ? 'glory' : 'both' }], S.book)); }
   const kind = x ? 'now' : 'both';
   if (now === 'pascha') out.push(paschaDay(kind));
@@ -2285,12 +2307,12 @@ function notes(r) {
     el('li', 'Постоянната част на утренята: Шестопсалмието, ектениите, славословието и отпустът, е от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г., с. 31–70.'),
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
     el('li', 'Каноните, стихирите, седалните, светилните и повечето тропари са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
-    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода.'),
+    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и кондаците, седалните, светилните и стихирите на светиите в неделите без празник: те са от славянския миней (Москва, 2002–2003). Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
     el('li', 'Псалми 23, 44 и 136 са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Кое възкресно Евангелие се чете, е сверено с официалните календари от 2009 до 2026 г. Кое Евангелие се чете на празниците и на светиите, Типикът не казва. Взехме го от ', link('https://azbyka.ru/otechnik/Vasilij-Skvorcov/missionerskij-sputnik/2', 'руски указател'), ' и от ', link('https://azbyka.ru/days/', 'руски календар'), '. Не сме го сверили с български извор.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'Утрените в обикновените дни и на Страстната седмица.'),
-    el('li', 'Канонът, седалният и светилният на светията в неделите без празник, защото още нямаме минея на съвременен български.'),
+    el('li', 'Каноните на светиите в неделите без празник: те са в минея и още не са преведени.'),
     el('li', 'На мястото на всеки липсващ текст има бележка „Липсва“.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
@@ -2326,6 +2348,8 @@ async function load(r) {
   if (P) svc.add('spring');
   if (r.branches) svc.add('palm');
   for (const k of svc) add(`service/${k}.json`, x => { SVC[k] = x; });
+  const ofSaints = [...r.after3 ?? [], ...r.after6 ?? [], ...r.exap ?? [], ...(r.lauds ?? []).flatMap(x => x.men?.map(m => ({ m })) ?? []), r.laudsGl ?? {}].flatMap(x => x.m ? [x.m.slice(0, 5)] : []);
+  for (const d of new Set(ofSaints)) add(`saint/${d}.json`, x => { MEN[d] = x; });
   for (const n of r.kat) add(`katavasia/${n}.json`, x => { KAT[n] = x; });
   if (!P) { add(`tone/${r.tone}.json`, x => { TONE[r.tone] = x; }); const th = r.trop.theotokion, n = th?.sure && (th.t ?? TX.get(th.of)?.t ?? (r.w === 0 ? r.tone : null)); if (n) add(`../vespers/tone/${n}.json`, x => { VTONE[n] = x; }); }
   for (const b of new Set([gospelRef(r), r.first ? MATINS[1] : null].filter(Boolean).flatMap(booksIn))) add(`../liturgy/gospel/${GOSPEL[b][0]}.json`, x => { BOOKS[b] = x; });
