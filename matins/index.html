@@ -841,6 +841,10 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     return out;
   }
   /* ---- the Menaion's hymns in the places that are still empty ---- */
+  // n places for these hymns: every one once, and the first ones again until the places are full
+  const fit = (ids, n) => { const out = ids.slice(0, n), more = n - out.length; return out.flatMap((m, i) => Array.from({ length: 1 + Math.floor(more / ids.length) + (i < more % ids.length ? 1 : 0) }, (_, j) => ({ ...(typeof m === 'string' ? { m } : m), ...(j && { again: 1 }) }))); };
+  // The theotokion after „Слава“ on a weekday: on Tuesday and Thursday evening the one of the Cross that the Menaion has, otherwise the one from the list at its end
+  const theotokion = (r, md, M) => { const w = r.w, ev = w - 1, cross = ev === 2 || ev === 4, E = M?.e ?? {}, here = k => ({ m: `${md}/${k}` }); return (t, part) => { const own = cross ? ['n', 'c', 'b'].map(k => part + k).find(k => M.x?.includes(k)) : E[part + 'n'] && !M.x?.includes(part + 'n') && part + 'n'; return own ? here(own) : { list: [t, ev] }; }; };
   // Three of the Sunday, three of the day, as on the Sunday of All Saints: july/2/#3, 5/#2 and 7/#2
   const RES4 = [...[0, 1, 2].map(i => ({ o: 'res', i })), { o: 'anat', i: 0 }];
   // A place: { m: '01-15/l1' }; a closing hymn: { m }, { dogm: tone }, { sun: tone } = the Sunday theotokion of the aposticha, { list: [tone, evening] } = the theotokia at the end of the Menaion. The Typikon: general/weekdays/, general/sunday/ and its rules for the days
@@ -854,8 +858,6 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     if (r.p === -57 || r.p === -50) return; // the memorial Saturday before Lent („не се взема нищо от минея, а цялата служба е на задушницата“) and the Saturday of the holy fathers are wholly of the Triodion
     const at = id => ({ m: id }), here = k => ({ m: `${md}/${k}` }), tone = id => id.includes?.('/') ? men.days[id.slice(0, 5)].e[id.slice(6)] : null;
     let first = 0; const groups = (M?.g ?? []).map(g => { const ids = Array.from({ length: g.n }, (_, i) => `${md}/l${first + i + 1}`); first += g.n; return ids; }), all = groups.flat();
-    // n places for these hymns: every one once, and the first ones again until the places are full
-    const fit = (ids, n) => { const out = ids.slice(0, n), more = n - out.length; return out.flatMap((m, i) => Array.from({ length: 1 + Math.floor(more / ids.length) + (i < more % ids.length ? 1 : 0) }, (_, j) => ({ ...(typeof m === 'string' ? { m } : m), ...(j && { again: 1 }) }))); };
     // Two saints share the places, also when one of them has two groups (11 June); of one saint with two groups the first hymns are sung on a Sunday („първите“, 25 and 27 January)
     const parts = M?.saints > 1 && groups.length > M.saints ? Object.values(M.g.reduce((o, g, i) => ({ ...o, [g.w]: [...o[g.w] ?? [], ...groups[i]] }), {})) : groups;
     const pick = n => M.saints === 1 && n < 6 ? fit(all, n) : parts.flatMap((g, i) => fit(g, Math.floor(n / parts.length) + (i < n % parts.length ? 1 : 0)));
@@ -873,8 +875,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     } else if (sunday && !rules[r.rule]?.c && !r.near && open.length === 4 && !E.lg && !M.six && groups.length === 1) { // „седем възкресни стихири от октоиха и три от минея“, when it has no „Слава“ and no „на 6“
       plan.splice(6, 4, { o: 'anat', i: 3 }, ...pick(3));
     } else if (open.length && all.length) put(pick(open.length));
-    // The theotokion after „Слава“ on a weekday: on Tuesday and Thursday evening the one of the Cross that the Menaion has, otherwise the one from the list at its end
-    const after = (t, part) => { const own = cross ? ['n', 'c', 'b'].map(k => part + k).find(k => M.x?.includes(k)) : E[part + 'n'] && !M.x?.includes(part + 'n') && part + 'n'; return own ? here(own) : { list: [t, ev] }; }, free = !r.end.gl || r.end.gl === 'menaion';
+    const after = theotokion(r, md, M), free = !r.end.gl || r.end.gl === 'menaion';
     // The whole evening from the Menaion, with its own aposticha and an entrance (men.plain: the days that have the aposticha only); on the weekdays of Cheesefare Week and of Lent only that of a feast
     // After Pascha a saint without a page of the Typikon, St Simon on 10 May too, has only the three stichera and „Слава“ (general/weekdays-in-triodion/#pentecostarion)
     const whole = M?.aw && !men.plain.includes(md) && (feast || !(r.p >= -55 && r.p <= -7)) && !(r.p > 7 && r.p < 56), byGeneral = r.end.ifSaint;
@@ -912,6 +913,25 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     if (memorial && M.saints > 1) r.say = [r.say, men.say.memorial].filter(Boolean).join(' ');
     if (w === 6 && r.typ.some(t => t.a === 'august/5/#saturday')) r.entrance = true; // „Ако се случи в събота, вечернята на предпразненството е с вход“
     if (gabriel) r.trop = { list: r.trop.list.filter(t => t.id === 'g_angels'), feast: null, theotokion: { of: 'g_angels', sure: true } }; // july/13/#sunday: „Небесних воинств архистратиже… Слава, И нине: Еже от века утаенное“
+  }
+  /* ---- the Triodion's hymns on the weekday evenings before Pascha: menaion/tr.txt ---- */
+  // general/weekdays-in-triodion/: three stichera of the Triodion beside the three of the Menaion; at the aposticha „първата (самогласна) стихира винаги се повтаря“, then the one of the martyrs,
+  // and „Ако има Слава в минея, тя се изпява след мъченичната стихира. В такъв случай И нине се пее … по гласа на Славата“. Cheesefare Week has only the aposticha
+  function triodion(r) {
+    const d = `tr-${String(-r.p).padStart(2, '0')}`, T = men.days[d], plan = r.lord, own = men.days[r.men], at = k => ({ m: `${d}/${k}` });
+    if (!men.days['tr-00']) return;
+    if (r.lentEnd && r.w === 1) r.icons = 'tr-00/x1'; // „Всем предстателствуеши“, while the icons are kissed on the evening of a Sunday
+    if (r.p === -57) r.rest = ['tr-00/x2', 'tr-00/x3']; // „Блажени, яже избрал“ and „Души их“: with „Аллилуиа“ and at the aposticha
+    if (!T) return;
+    const open = [...plan.keys()].filter(i => plan[i].lack), ids = Array.from({ length: T.g.reduce((s, g) => s + g.n, 0) }, (_, i) => `${d}/l${i + 1}`), cross = r.p === -25 && plan.length === 6 && open.length === 3 && plan.every(x => x.lack || x.m);
+    // The Tuesday evening of the Week of the Cross: six of the Triodion and its „Слава, и ныне“, „В Минеи же оставляем“; the Typikon does not speak of it
+    if (cross) { ids.forEach((m, i) => { plan[i] = { m }; }); r.end = { gl: null, now: at('ln') }; r.say = men.say.cross; }
+    else if (open.length) fit(ids.slice(0, r.p === -25 ? 3 : ids.length), open.length).forEach((h, j) => { plan[open[j]] = h; });
+    if (r.end.gl?.lack || r.end.gl?.say) r.end.gl = at('lg');
+    const A = r.apost;
+    if (A.lack) r.apost = { tr: d, ...(A.gl ? { gl: A.gl, now: A.now, ...(!r.lent && r.w < 6 && { say: 1 }) } : T.e.ag ? { gl: at('ag'), now: at('an') } : own?.e.ag && !cross ? { gl: { m: `${r.men}/ag` }, now: theotokion(r, r.men, own)(own.e.ag, 'a') } : { gl: null, now: at('an') }) };
+    else if (A.gl?.lack) r.apost = { ...A, gl: at('ag'), now: at('an') }; // the memorial Saturday: those of the week's tone, „Слава, и ныне“ of the Triodion
+    else if (A.gl?.say) A.gl = at('lg');
   }
   // The evening after St John's day, when it is a Friday or a Saturday (june/24/#9 and #10): hymns of the feast's great and small Vespers, and on the Friday three of St Febronia
   function afterStJohn(r) {
@@ -1148,7 +1168,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
 
     /* ---- the troparia at the end ---- */
     const L = (o.tro ?? (w ? withoutLiturgy(D, md) : null) ?? []).filter(t => !t.patron && t.id !== 'ypakoe' && !(t.id === 'naum_jun' && withAll(p, md))), resT = L.find(t => /^res\d$/.test(t.id)), fe = L.filter(t => OF_FEAST.test(t.id) && !/^(bef_nat|joseph)$/.test(t.id)), sa = L.filter(t => t !== resT && !fe.includes(t));
-    r.lentEnd = pE >= -49 && pE <= -9 && wE !== 5 && wE !== 6 || p === -6;
+    r.lentEnd = pE >= -49 && pE <= -9 && wE !== 5 && wE !== 6 || p === -6 || (p === -53 || p === -51) && !svc.some(s => !s.leave); // Cheesefare Week too, on Tuesday and Thursday evening: triodion/cheesefare-week/#wednesday-and-friday; not on the feast of a saint
     if (p === -1) r.trop = { key: 'greatFriday' };
     else if (r.lentEnd) r.trop = { lent: 1 };
     else if (bright) r.trop = { bright: 1, list: sa };
@@ -1189,7 +1209,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     }
     r.triodion = sunday && p >= -70 && p <= -49; r.christ = p >= 1 && p <= 38; r.pentecostarion = p >= 8 && p <= 55 && !sunday; r.lent = lent; r.great = great; r.general = general; r.leave = leaveOnly;
     if (men && lent && w % 6 && md === '04-25') { r.say = men.say['04-25:lent']; r.end = { gl: null, now: { say: 'Кой богородичен се пее тази вечер, Типикът не казва.' } }; }
-    if (men) { paschalSaints(r); if (after && men.days['06-24']) afterStJohn(r); else menaion(r); }
+    if (men) { paschalSaints(r); if (after && men.days['06-24']) afterStJohn(r); else menaion(r); triodion(r); }
     return r;
   }, { services }); // Matins picks the services of a day in the same way
 }
