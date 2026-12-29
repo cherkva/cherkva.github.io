@@ -47,7 +47,7 @@ const GENERAL = { 'mother-of-god': 'theotokos', 'bodiless-powers': 'angels', pro
   'monk-martyr': 'monkmartyr', 'monk-martyrs': 'monkmartyrs', martyr: 'martyr', martyrs: 'martyrs', venerable: 'monk', venerables: 'monks', unmercenaries: 'unmerc', 'women-martyrs': 'womanmartyr', 'women-monk-martyrs': 'womanmartyr', 'venerable-women': 'nun', confessors: 'confessor' };
 
 // Readings under a date that belong to someone else than the saint of our table
-const OTHER = { '01-16': ['Веригите на св. апостол Петър', 'apostle'], '12-26': ['Събора на св. Богородица', 'theotokos'], '07-27': ['св. Седмочисленици', 'hierarchs'], '02-24': ['св. Йоан Кръстител', 'forerunner'] };
+const OTHER = { '07-05': ['преп. Атанасий Атонски'], '01-16': ['Веригите на св. апостол Петър', 'apostle'], '12-26': ['Събора на св. Богородица', 'theotokos'], '07-27': ['св. Седмочисленици', 'hierarchs'], '02-24': ['св. Йоан Кръстител', 'forerunner'] };
 
 /* ---- alleluias ---- */
 const AL_TONE = { 1: ['17:48', '17:51'], 2: ['19:2', '19:10'], 3: ['30:2', '30:3'], 4: ['44:5', '44:8'], 5: ['88:2', '88:3'], 6: ['90:1', '90:2'], 7: ['91:2', '91:3'], 8: ['94:1', '94:2'] };
@@ -124,7 +124,7 @@ export function makeOrder(C, D) {
     else if (/^\d+ [а-я]+/.test(s)) {
       s = s.replace(/^\d+ [а-я]+(?:, )?/, '').replace('(Гергьовден)', 'св. Георги').replace('отдание', 'отданието').trim();
       if (!s) { const r = row?.s ?? []; s = OTHER[date]?.[0] ?? (date === md && FEASTS.find(q => q[2] === md) ? NAME[FEASTS.find(q => q[2] === md)[0]] : ''); }
-      if (!s) { const r = row?.s ?? []; s = r.length === 1 ? r[0].label : r.length && r[0].id && !r[1].id ? r[0].label : 'светиите на деня'; }
+      if (!s) { const r = row?.s ?? []; s = r.length === 1 ? r[0].label : r.length && /^(?!t_)./.test(r[0].id ?? '') && /^(t_.*)?$/.test(r[1].id ?? '') ? r[0].label : 'светиите на деня'; }
     }
     s = s.replace(/^Неделя/, 'Неделята').replace(/^Събота/, 'Съботата').replace(/^Доростолски/, 'Доростолските').replace(/преподобн[иа] /, 'преп. ');
     // Some saints borrow the Apostle of a weekday or a Sunday
@@ -133,9 +133,9 @@ export function makeOrder(C, D) {
   }
 
   const hymn = s => {
-    if (s.id) return { id: s.id };
-    const k = KIND[s.kind];
-    if (s.kind === 'slez') return { id: 'slez', name: s.name, cn: s.cn, of: `Тропар на ${s.label}` };
+    if (s.id) return /^t_|^pains$/.test(s.id) ? { id: s.id, of: `Тропар на ${s.label}` } : { id: s.id }; // the Menaion has one text for several saints
+    const k = KIND[s.tr ?? s.kind];
+    if (k === KIND.slez) return { id: 'slez', name: s.name, cn: s.cn, of: `Тропар на ${s.label}` };
     return { id: k[0], name: s.name, cn: s.cn, of: `Общ тропар за ${k[1]}, за ${s.label}`, g: 1 };
   };
 
@@ -167,7 +167,9 @@ export function makeOrder(C, D) {
     /* is there a Liturgy, and which */
     const royal = w === 5 && x.epistle.some(e => /december\/24|january\/5/.test(e.url)) && md !== '12-24' && md !== '01-05';
     const ownEp = x.epistle.some(e => dateOf(e.url.split('/epistle/')[1] ?? '') === md);
-    const none = why => ({ ...r, lit: null, why });
+    const moved = [...new Set(typ.map(dateOf).filter(q => q && q !== md && q !== '02-02' && !(meetEarly && q === '02-10' && md === '02-10')))].map(q => q === '04-23' ? '05-06' : q).filter(q => saints[q]);
+    const movedRows = moved.map(q => ({ ...saints[q], md: q }));
+    const none = why => ({ ...r, lit: null, why, st: names(x.observances, md, null, movedRows) }); // Vespers and Matins name the saints also where there is no Liturgy
     if (p === -2) return none('На Велики петък не се служи Литургия. Четат се царските часове, а следобед е вечернята с изнасянето на Плащаницата.');
     if (royal) return none(`Днес се четат царските часове. ${/^12/.test(md) ? 'Рождество Христово' : 'Богоявление'} е в ${md === '12-22' || md === '01-03' ? 'понеделник' : 'неделя'}, затова те са преместени в петък и Литургия няма.`);
     if ((p === -53 || p === -51) && !ownEp) return none('В сряда и петък на Сирната седмица не се служи Литургия.');
@@ -184,8 +186,7 @@ export function makeOrder(C, D) {
     if ((md === '12-25' || md === '01-06') && w < 2) r.lit = 'bas';
 
     /* the saints: today's, and a service that the Typikon moves here */
-    const moved = [...new Set(typ.map(dateOf).filter(q => q && q !== md && q !== '02-02' && !(meetEarly && q === '02-10' && md === '02-10')))].map(q => q === '04-23' ? '05-06' : q).filter(q => saints[q]);
-    const today = saints[md], movedRows = moved.map(q => ({ ...saints[q], md: q }));
+    const today = saints[md];
     const saintsCase = typ.some(a => a.startsWith('general/saints/'));
     let eps = r.lit === 'ves' || !/^(12-24|01-05)$/.test(md) ? x.epistle : x.epistle.filter(e => !/december\/24|january\/5/.test(e.url));
     eps = eps.map(e => reading(e, saints[(q => q === '04-23' ? '05-06' : q)(dateOf(e.url.split('/epistle/')[1]) ?? md)] ?? today, md));
@@ -265,7 +266,7 @@ export function makeOrder(C, D) {
 
     /* hymns after the entrance */
     const tro = [], add = (...a) => { for (const q of a) { const h = typeof q === 'string' ? { id: q } : q; if (!tro.some(o => o.patron ? h.patron : o.id === h.id && o.name === h.name)) tro.push(h); } };
-    const patron = { patron: 1 }, mine = (today?.s ?? []).filter((q, i) => !sun || (SUNDAY_SAINTS[md] ?? [0]).includes(i)).map(hymn), theirs = movedRows.flatMap(q => q.s.map(hymn)), res = `res${tone}`;
+    const patron = { patron: 1 }, mine = (today?.s ?? []).filter((q, i) => !sun || (SUNDAY_SAINTS[md] ?? [0]).includes(i)).map(hymn), theirs = movedRows.flatMap(q => q.s.map(s => ({ ...hymn(s), day: q.md }))), res = `res${tone}`;
     const kept = [...theirs, ...(keeps ? mine : [])];
     const SPECIAL = { beforeCross: null, forefathers: 'forefathers', beforeNativity: 'bef_nat', afterNativity: 'joseph', lent1: 'orthodoxy', lent2: 'palamas', lent3: 'ex', bulgariansaints: 'bulgaria', allsaints: 'allsaints' };
     const fathers = eps.some(e => /sunday-of-the-fathers/.test(e.slug));
@@ -327,7 +328,7 @@ export function makeOrder(C, D) {
             if (md === '08-16') add('image');
             if (moved.includes('12-20')) add('allsaints_sat');
             add(...theirs, ...mine);
-            if (p === -50) add({ id: 'g_fathers', of: 'Тропар на всички преподобни отци' });
+            if (p === -50) { const q = tro.find(q => q.id === 'g_fathers'), of = 'Тропар на всички преподобни отци'; if (q) q.of = `${of}, и за ${q.of.split(', за ')[1]}`; else add({ id: 'g_fathers', of }); }
           }
         }
       }

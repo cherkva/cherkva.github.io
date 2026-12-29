@@ -90,6 +90,8 @@ h1{font-size:clamp(2.125rem,1.4rem + 2.6vw,3.25rem)}
 .opts label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;font-weight:600;line-height:1.3}
 .opts input{flex:none;margin:0;min-height:0;accent-color:light-dark(#a8161c,#ff8a80);cursor:pointer}
 .opts input{width:24px;height:24px}
+.opts fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:0 28px;align-items:center}.opts legend{float:left;padding:10px 0;font-weight:600;line-height:1.3}
+.day .tr,.day .hymn+.tr{margin-top:.5em;padding-inline-start:1.25rem;font-size:1.0625rem;color:var(--soft)}.day .tr+p:not(.tr){margin-top:.9em}
 
 .toc{border-block:1px solid var(--line);padding-block:16px 18px;margin-top:22px;font-size:1rem;line-height:1.4}
 .toc h2{font-size:1.375rem;margin-bottom:8px}.toc li a{display:block;padding-block:6px;text-decoration-color:var(--line)}
@@ -155,12 +157,10 @@ header nav{display:flex;gap:20px;font-weight:600}
 .lead{max-width:62ch;margin-bottom:.6em;font-size:1rem;line-height:1.45;color:var(--soft)}
 .day h4{font-size:1rem;margin:1em 0 .2em}
 .day .hymn{margin-top:.35em}.day .hymn+p{margin-top:.9em}
-.day .tr,.day .hymn+.tr{margin-top:.5em;padding-inline-start:1.25rem;font-size:1.0625rem;color:var(--soft)}.day .tr+p:not(.tr){margin-top:.9em}
 .refs li+li{margin-top:.4em}.day .refs{margin-top:.8em}
 #tipik h3{font-size:1.3125rem;margin:18px 0 6px}#tipik p{max-width:66ch;font-size:1rem;line-height:1.5}#tipik p+p{margin-top:.6em}
 .sum dd ul{display:grid;gap:2px}
 .day>details:first-child{margin-top:-6px}
-.opts fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:0 28px;align-items:center}.opts legend{float:left;padding:10px 0;font-weight:600;line-height:1.3}
 .text h3+.st{margin-top:.3em}
 .text>section>h3{margin-top:1.6em}
 .next{margin-top:1.6em;font-weight:600}
@@ -276,7 +276,7 @@ const GENERAL = { 'mother-of-god': 'theotokos', 'bodiless-powers': 'angels', pro
   'monk-martyr': 'monkmartyr', 'monk-martyrs': 'monkmartyrs', martyr: 'martyr', martyrs: 'martyrs', venerable: 'monk', venerables: 'monks', unmercenaries: 'unmerc', 'women-martyrs': 'womanmartyr', 'women-monk-martyrs': 'womanmartyr', 'venerable-women': 'nun', confessors: 'confessor' };
 
 // Readings under a date that belong to someone else than the saint of our table
-const OTHER = { '01-16': ['Веригите на св. апостол Петър', 'apostle'], '12-26': ['Събора на св. Богородица', 'theotokos'], '07-27': ['св. Седмочисленици', 'hierarchs'], '02-24': ['св. Йоан Кръстител', 'forerunner'] };
+const OTHER = { '07-05': ['преп. Атанасий Атонски'], '01-16': ['Веригите на св. апостол Петър', 'apostle'], '12-26': ['Събора на св. Богородица', 'theotokos'], '07-27': ['св. Седмочисленици', 'hierarchs'], '02-24': ['св. Йоан Кръстител', 'forerunner'] };
 
 /* ---- alleluias ---- */
 const AL_TONE = { 1: ['17:48', '17:51'], 2: ['19:2', '19:10'], 3: ['30:2', '30:3'], 4: ['44:5', '44:8'], 5: ['88:2', '88:3'], 6: ['90:1', '90:2'], 7: ['91:2', '91:3'], 8: ['94:1', '94:2'] };
@@ -353,7 +353,7 @@ function makeOrder(C, D) {
     else if (/^\d+ [а-я]+/.test(s)) {
       s = s.replace(/^\d+ [а-я]+(?:, )?/, '').replace('(Гергьовден)', 'св. Георги').replace('отдание', 'отданието').trim();
       if (!s) { const r = row?.s ?? []; s = OTHER[date]?.[0] ?? (date === md && FEASTS.find(q => q[2] === md) ? NAME[FEASTS.find(q => q[2] === md)[0]] : ''); }
-      if (!s) { const r = row?.s ?? []; s = r.length === 1 ? r[0].label : r.length && r[0].id && !r[1].id ? r[0].label : 'светиите на деня'; }
+      if (!s) { const r = row?.s ?? []; s = r.length === 1 ? r[0].label : r.length && /^(?!t_)./.test(r[0].id ?? '') && /^(t_.*)?$/.test(r[1].id ?? '') ? r[0].label : 'светиите на деня'; }
     }
     s = s.replace(/^Неделя/, 'Неделята').replace(/^Събота/, 'Съботата').replace(/^Доростолски/, 'Доростолските').replace(/преподобн[иа] /, 'преп. ');
     // Some saints borrow the Apostle of a weekday or a Sunday
@@ -362,9 +362,9 @@ function makeOrder(C, D) {
   }
 
   const hymn = s => {
-    if (s.id) return { id: s.id };
-    const k = KIND[s.kind];
-    if (s.kind === 'slez') return { id: 'slez', name: s.name, cn: s.cn, of: `Тропар на ${s.label}` };
+    if (s.id) return /^t_|^pains$/.test(s.id) ? { id: s.id, of: `Тропар на ${s.label}` } : { id: s.id }; // the Menaion has one text for several saints
+    const k = KIND[s.tr ?? s.kind];
+    if (k === KIND.slez) return { id: 'slez', name: s.name, cn: s.cn, of: `Тропар на ${s.label}` };
     return { id: k[0], name: s.name, cn: s.cn, of: `Общ тропар за ${k[1]}, за ${s.label}`, g: 1 };
   };
 
@@ -495,7 +495,7 @@ function makeOrder(C, D) {
 
     /* hymns after the entrance */
     const tro = [], add = (...a) => { for (const q of a) { const h = typeof q === 'string' ? { id: q } : q; if (!tro.some(o => o.patron ? h.patron : o.id === h.id && o.name === h.name)) tro.push(h); } };
-    const patron = { patron: 1 }, mine = (today?.s ?? []).filter((q, i) => !sun || (SUNDAY_SAINTS[md] ?? [0]).includes(i)).map(hymn), theirs = movedRows.flatMap(q => q.s.map(hymn)), res = `res${tone}`;
+    const patron = { patron: 1 }, mine = (today?.s ?? []).filter((q, i) => !sun || (SUNDAY_SAINTS[md] ?? [0]).includes(i)).map(hymn), theirs = movedRows.flatMap(q => q.s.map(s => ({ ...hymn(s), day: q.md }))), res = `res${tone}`;
     const kept = [...theirs, ...(keeps ? mine : [])];
     const SPECIAL = { beforeCross: null, forefathers: 'forefathers', beforeNativity: 'bef_nat', afterNativity: 'joseph', lent1: 'orthodoxy', lent2: 'palamas', lent3: 'ex', bulgariansaints: 'bulgaria', allsaints: 'allsaints' };
     const fathers = eps.some(e => /sunday-of-the-fathers/.test(e.slug));
@@ -557,7 +557,7 @@ function makeOrder(C, D) {
             if (md === '08-16') add('image');
             if (moved.includes('12-20')) add('allsaints_sat');
             add(...theirs, ...mine);
-            if (p === -50) add({ id: 'g_fathers', of: 'Тропар на всички преподобни отци' });
+            if (p === -50) { const q = tro.find(q => q.id === 'g_fathers'), of = 'Тропар на всички преподобни отци'; if (q) q.of = `${of}, и за ${q.of.split(', за ')[1]}`; else add({ id: 'g_fathers', of }); }
           }
         }
       }
@@ -1511,7 +1511,7 @@ const FIRST = pick.min, LAST = pick.max;
 let order, cur, turn = 0;
 const TX = new Map(), EP = {}, BOOKS = {}, EV = {}; // EV: stichera of the evenings of Lent
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const opt = { priest: store.get('priest') === '1', cs: store.get('cs') === '1' };
+const opt = { priest: store.get('priest') === '1', cs: store.get('cs') === '1', en: store.get('en') === '1' };
 
 // el('p.src', 'text', child, …): makes an element; strings become text, never markup
 function el(tag, ...kids) {
@@ -1562,6 +1562,13 @@ function markDrafts(text) {
 }
 const gap = (...kids) => { gaps++; return el('p.lack.gap', el('strong', 'Липсва. '), kids); };
 const fill = (s, name) => name ? s.replace('(име)', name) : s.replace(/,? ?\(име\)/, '');
+// A text in English under the Bulgarian one, for those who ask for it; by its side the word that it is a draft too, where the Bulgarian is not
+const english = s => { const p = el('p.tr', s); p.lang = 'en'; p.hidden = !opt.en; return p; };
+const englishDraft = () => { const s = el('span.ent', ' Английският превод е чернова.'); s.hidden = !opt.en; return s; };
+// The switches for the other languages; en: the page has a text in English today
+const languages = (mk, legend, en) => el('fieldset', el('legend', legend),
+  mk('cs', 'църковнославянски', () => { document.querySelectorAll('.csd').forEach(x => { x.open = opt.cs; }); document.querySelectorAll('.tr[lang=cu]').forEach(x => { x.hidden = !opt.cs; }); }),
+  en ? mk('en', 'английски, където го има', () => document.querySelectorAll('.tr[lang=en], .ent').forEach(x => { x.hidden = !opt.en; })) : null);
 function slavonic(t, cn) {
   if (!t.cs) return null;
   const from = t.o ?? t.s, d = el('details.csd', el('summary', 'Църковнославянски'), el('div.cs', list(t.cs).map(x => el('p', fill(x, cn)))),
@@ -1602,7 +1609,8 @@ function paragraphs(text, size = 550) {
 
 function hymn(title, id, { name, cn, note, tone = true } = {}) {
   const t = TX.get(id);
-  return [el('h3', title, tone && t.t ? `, глас ${t.t}` : ''), list(t.bg).map(x => el('p', fill(x, name))), note ? el('p.cue', note) : null, el('p.src', source(t)), slavonic(t, cn ?? name)];
+  return [el('h3', title, tone && t.t ? `, глас ${t.t}` : ''), list(t.bg).map(x => el('p', fill(x, name))), t.eng ? english(t.eng) : null, note ? el('p.cue', note) : null,
+    el('p.src', source(t), t.eng && t.s === 'lat' ? ['.', englishDraft()] : null), slavonic(t, cn ?? name)];
 }
 
 const verseLine = x => el('p', el('span.cue', 'Стих: '), x);
@@ -2090,7 +2098,7 @@ function render(r) {
   text.prepend(el('p.legend', 'С получер шрифт са отговорите на певците и кратките думи на четеца. На цветен фон е това, което се сменя според деня.'));
   markDrafts(text);
   for (const [id, sel] of [['chernova', '.tag'], ['lipsva', '.gap']]) { const e = text.querySelector(sel); if (e) (e.closest('h3') ?? e).id = id; }
-  root.append(head(r), summary(r, all), options(r), body);
+  root.append(head(r), summary(r, all), options(r, !!text.querySelector('.tr[lang=en]')), body);
   return root;
 }
 function head(r) {
@@ -2126,14 +2134,15 @@ function summary(r, all) {
   return el('div.sum', el('h2', 'Ред за деня'), el('dl', rows), el('p.more', 'По Типика: ', r.typ.flatMap((t, i) => [i ? '; ' : '', link(t.url, t.bg.replace(/^Типик, /, ''))]), '. ', link('#tipik', 'Какво казва той за утренята'), '.'),
     el('p.more', link(`/vespers/#${move(r.d, -1)}`, 'Вечернята предната вечер'), ', ', link(`/hours/#${r.d}`, 'часовете'), r.lit ? [' и ', link(`/liturgy/#${r.d}`, 'Литургията за деня')] : null, '.'));
 }
-function options(r) {
-  const mk = (id, key, label, on) => {
+function options(r, en) {
+  const mk = (id, label, on, key = id) => {
     const i = el('input'); i.type = 'checkbox'; i.id = id; i.checked = opt[id];
     i.addEventListener('change', () => { opt[id] = i.checked; store.set(key, i.checked ? '1' : '0'); on(i); });
     const l = el('label', i, el('span', label)); l.htmlFor = id; return l;
   };
-  return el('div.opts', mk('priest', 'priest', 'Покажи и тихите молитви и указанията за свещеника', async () => { const y = $('priest').getBoundingClientRect().top; await show(cur, true); scrollBy(0, $('priest').getBoundingClientRect().top - y); $('priest').focus({ preventScroll: true }); }),
-    r.canons.some(c => c.x) ? mk('canons', 'matins-canons', 'Отвори и каноните, които в храма обикновено се пропускат', i => { for (const d of document.querySelectorAll('details.canon')) d.open = i.checked; }) : null);
+  return el('div.opts', mk('priest', 'Покажи и тихите молитви и указанията за свещеника', async () => { const y = $('priest').getBoundingClientRect().top; await show(cur, true); scrollBy(0, $('priest').getBoundingClientRect().top - y); $('priest').focus({ preventScroll: true }); }),
+    languages(mk, 'Покажи песните и на', en),
+    r.canons.some(c => c.x) ? mk('canons', 'Отвори и каноните, които в храма обикновено се пропускат', i => { for (const d of document.querySelectorAll('details.canon')) d.open = i.checked; }, 'matins-canons') : null);
 }
 // The Typikon's own words, so that everyone can check the order. *Words between stars* are first words of hymns.
 const stars = s => s.split('*').map((x, i) => i % 2 ? el('em', x) : x);
@@ -2191,6 +2200,8 @@ function get(f) {
   if (!files.has(f)) files.set(f, fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); }).catch(e => { files.delete(f); throw e; }));
   return files.get(f);
 }
+// The saints' own troparia and kontakia: texts.json has their names and tones (m), saints/01.json … 12.json, beside the Liturgy's page, their words
+const words = (ids, dir = '') => [...new Set(ids.filter(id => TX.get(id)?.m).map(id => id.slice(2, 4)))].map(async mm => { for (const t of await get(`${dir}saints/${mm}.json`)) TX.set(t.id, t); });
 
 async function begin() {
   if (matinsOf) return;
@@ -2214,6 +2225,7 @@ async function load(r) {
   if (!P) { add(`tone/${r.tone}.json`, x => { TONE[r.tone] = x; }); const th = r.trop.theotokion, n = th?.sure && (th.t ?? TX.get(th.of)?.t ?? (r.w === 0 ? r.tone : null)); if (n) add(`../vespers/tone/${n}.json`, x => { VTONE[n] = x; }); }
   for (const b of new Set([gospelRef(r), r.first ? MATINS[1] : null].filter(Boolean).flatMap(booksIn))) add(`../liturgy/gospel/${GOSPEL[b][0]}.json`, x => { BOOKS[b] = x; });
   for (const f of new Set([...r.places, ...(r.sunday ? M.general.sunday : [])].map(a => a.split('/')[0]))) if (M.files.includes(f)) add(`rules/${f}.json`, x => Object.assign(RULE, x));
+  jobs.push(...words([r.trop?.one, ...r.trop?.list ?? [], ...r.trop?.feast ?? []].filter(Boolean).map(q => q.id).concat(r.end?.trop ?? []), '../liturgy/'));
   await Promise.all(jobs);
 }
 
