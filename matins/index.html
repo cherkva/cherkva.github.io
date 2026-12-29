@@ -1864,8 +1864,8 @@ function read(n, x) { if (x.w === 'Четец' && n.textContent.length > 160) n.
 
 /* ---- hymns ---- */
 const KIND = { glory: 'gl', now: 'now', both: 'both' };
-// A refrain before the troparia, in three languages where it is one of the common ones (src/sundays/refrains.txt)
-const refrain = t => { const x = M.refrains[t.toLowerCase().replace(/[^а-я]/g, '')]; return [el('p.refrain', el('span.cue', 'Припев: '), t), x ? [other('cu', x[0]), other('en', x[1])] : null]; };
+// A refrain before the troparia, in three languages: the common ones (src/sundays/refrains.txt) and those of the day's services (src/feasts/canons/refrains.txt)
+const refrain = t => { const k = t.toLowerCase().replace(/[^а-я]/g, ''), x = M.refrains[k] ?? Object.values(SVC).find(s => s.refrains?.[k])?.refrains[k]; return [el('p.refrain', el('span.cue', 'Припев: '), t), x ? [x[0] ? other('cu', x[0]) : null, other('en', x[1])] : null]; };
 // One hymn of a service, with „Слава“ or „И сега“ before it. g: the tone that the title already names; kind: said here in place of the book's
 function one(h, { g, kind = KIND[h.l] } = {}) {
   if (h.v) return verseToo(h.v);
@@ -2011,7 +2011,7 @@ function canonBlock(r, c, n) {
   const o = odeOf(r, c, n), book = c.k ? SVC[c.k].book : 'octo', g = toneOfCanon(r, c);
   if (!o) return null;
   const refr = c.k && c.k !== r.noref?.k && SVC[c.k].canons[c.i].r, hs = refr && !o.pre && !o.t.some(h => h.r) ? [{ r: refr }, ...o.t] : o.t, name = `${canonName(c)}${g ? `, глас ${g}` : ''}`;
-  const body = [(o.pre ?? []).map(refrain), o.irmos ? el('p.irmos', el('span.cue', 'Ирмос: '), o.irmos) : null, o.irmosCs ? [other('cu', o.irmosCs), other('en', o.irmosEn)] : null, hs.map(h => h.short ? el('p', h.t, el('span.cue', ' (повтаря се)')) : one(h, { g })), src(book, [{ ...o, lat: !!o.irmosCs, cs: o.irmosCs, en: o.irmosEn }, ...hs.filter(h => h.p || h.cs)])];
+  const body = [(o.pre ?? []).map(refrain), o.irmos ? el('p.irmos', el('span.cue', 'Ирмос: '), o.irmos) : null, o.irmosEn ? [o.irmosCs ? other('cu', o.irmosCs) : null, other('en', o.irmosEn)] : null, hs.map(h => h.short ? el('p', h.t, el('span.cue', ' (повтаря се)')) : one(h, { g })), src(book, [{ ...o, lat: !!o.irmosEn, cs: o.irmosCs, en: o.irmosEn, nc: o.irmosNc }, ...hs.filter(h => h.p || h.cs)])];
   if (!c.x) return el('div.canon', el('h4', name), body);
   const d = el('details.canon', el('summary', name), el('div', body)); d.open = opt.canons; return d;
 }
@@ -2434,7 +2434,7 @@ function notes(r) {
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Кое възкресно Евангелие се чете, е сверено с официалните календари от 2009 до 2026 г. Кое Евангелие се чете на празниците и на светиите, Типикът не казва. Взехме го от ', link('https://azbyka.ru/otechnik/Vasilij-Skvorcov/missionerskij-sputnik/2', 'руски указател'), ', от ', link('https://azbyka.ru/days/', 'руски календар'), ' и от славянския миней. Не сме го сверили с български извор.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'Утрените в обикновените дни и на Страстната седмица.'),
-    el('li', 'Още не всичко е на три езика. Каноните на празниците от книгите на свещ. Иван Латковски са само на български, освен част от ирмосите им. Евангелията са на български и църковнославянски. Около една осма от другите песни на празниците нямат църковнославянски текст. На отпуста светиите на деня са по име само на български.'),
+    el('li', 'Още не всичко е на три езика. Евангелията са на български и църковнославянски. Около една десета от песните на празниците нямат църковнославянски текст. На отпуста светиите на деня са по име само на български.'),
     el('li', 'В показаните дни засега не липсва нищо. Ако все пак някой текст го няма, на мястото му има бележка „Липсва“.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
