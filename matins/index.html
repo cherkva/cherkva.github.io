@@ -1572,7 +1572,7 @@ function makeMatins(order, vespers, { index, rules, same = {}, men = {} }) {
       const k = r.k = both ? strong : whole ?? M ?? V ?? L, leave = !whole && !M && !V, x = index[k], thomas = k === 'thomas' || both === 'thomas' && sunday;
       const poly = !leave && !!x.prok, resToo = leave && k === 'myrrh', noGospel = k === '01-07';
       r.kind = leave ? 'leave' : LORD.includes(k) || k === 'thomas' || thomas ? 'lord' : MOTHER.includes(k) ? 'mother' : 'saint'; r.M = M; r.V = V; r.L = L; r.mother = mother; r.both = both;
-      const byBook = part => has(k, part) ? [{ k, part, ...(fe && has(fe, part) && { body: 1 }) }, ...(fe && has(fe, part) ? [{ k: fe, part, l: 'both', one: 1 }] : [])] : fe && has(fe, part) ? [{ k: fe, part }] : week || leave && PASCHAL.includes(k) ? [{ oct: +part[3] }] : [{ lack: ['07-24', '08-01'].includes(k) ? 'octoechos' : part }];
+      const byBook = part => has(k, part) ? [{ k, part, ...(fe && has(fe, part) && { body: 1 }) }, ...(fe && has(fe, part) ? [{ k: fe, part, l: 'both', one: 1 }] : [])] : fe && has(fe, part) ? [{ k: fe, part }] : week || leave && PASCHAL.includes(k) || PASCHAL.includes(fe) ? [{ oct: +part[3] }] : [{ lack: ['07-24', '08-01'].includes(k) ? 'octoechos' : part }];
       r.sed = [byBook('sed1'), byBook('sed2')];
       const quiet = k === '12-12' && !sunday; // St Spyridon on a weekday: the Gospel without polyeleos
       r.pol = poly && k !== 'thomas' && !quiet ? (MOTHER.includes(k) || k === '10-01' ? ['44'] : ['134', '135']) : null;
@@ -1588,7 +1588,7 @@ function makeMatins(order, vespers, { index, rules, same = {}, men = {} }) {
       r.canons = both ? [...left(both).slice(0, both === 'pentecost' ? 2 : 1), ...own(k)] : week ? [...left(week).slice(first, first + 1), ...own(k)] : withFeast ? [{ k: withFeast, i: 0 }, ...own(k)] : leave ? left(k) : !whole && !mother && poly ? own(k) : all(k);
       const kon = q => ({ k: q, n: 6, only: 'kon' }), sed = (q, l) => ({ k: q, n: 3, only: 'sed', ...(l && { l }) });
       r.after3 = both ? (thomas ? [{ k: 'thomas', n: 3 }, kon(k)] : [kon(both), sed(k, 'glory'), sed(both, 'now')]) : week ? [sed(k), sed(week, 'both')] : [{ k, n: 3 }]; r.after6 = [{ k: both && thomas ? 'thomas' : k, n: 6 }];
-      if (leave && k === 'blind') { r.after3 = [{ m: 'pe-00/n1' }, { m: 'pe-00/n2', l: 'both' }]; r.canons.push({ lack: 'menaion', w: 'на предпразненството на Възнесение' }); }
+      if (leave && k === 'blind') { r.after3 = [{ m: 'pe-00/n1' }, { m: 'pe-00/n2', l: 'both' }]; r.canons.push({ can: 'pe-38', w: 'на предпразненството на Възнесение' }); }
       if (md === '12-26') { r.sed = [[{ m: '12-26/s1' }], [{ m: '12-26/s2' }]]; r.after3 = [kon(k)]; r.after6 = [{ m: '12-26/k1' }, { m: '12-26/i1' }]; } // the Synaxis of the Theotokos has these of its own, the rest is of the feast
       const nine = !both && F.k && F.nine === 0 ? null : !both && (OWN9.includes(k) || k === '01-01') ? k : F.nine === 1 || F.nine === undefined && (fe || resToo) ? nineOf() : null;
       r.nine = nine ? { k: nine } : null;
@@ -1929,7 +1929,7 @@ function canonBlock(r, c, n) {
   if (c.lack) return n > 1 ? null : el('div.canon', el('h4', canonName(c)), gap(c.lack === 'pentecostarion' ? 'По Типика преди канона на светията се чете и канонът от пентикостара за този ден. Нямаме го на съвременен български.' : 'Канонът е в минея. Още не е преведен.'));
   if (c.can) { // from the Menaion, in three languages (canons.mjs)
     const q = CAN[c.can], pr = el('p.refrain', el('span.cue', 'Припев: '), q.r.bg);
-    return el('div.canon', el('h4', `${canonName(c)}, глас ${q.t}`), pr, other('cu', q.r.cs), other('en', q.r.en), q.o[n].map(h => [h.l ? glory(h.l) : null, el('p.hymn', h.bg), other('cu', h.cs), other('en', h.en)]), el('p.src', source({ s: 'cs', id: 'canon/' + c.can, book: 'миней' })));
+    return el('div.canon', el('h4', `${canonName(c)}, глас ${q.t}`), pr, other('cu', q.r.cs), other('en', q.r.en), q.o[n].map(h => [h.l ? glory(h.l) : null, el('p.hymn', h.bg), other('cu', h.cs), other('en', h.en)]), el('p.src', source({ s: 'cs', id: 'canon/' + c.can, book: q.from ?? 'миней' })));
   }
   const o = odeOf(r, c, n), book = c.k ? SVC[c.k].book : 'octo', g = toneOfCanon(r, c);
   if (!o) return null;
@@ -2348,12 +2348,12 @@ function notes(r) {
     el('li', 'Постоянната част на утренята: Шестопсалмието, ектениите, славословието и отпустът, е от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г., с. 31–70.'),
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
     el('li', 'Каноните, стихирите, седалните, светилните и повечето тропари са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
-    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник: те са от славянския миней (Москва, 2002–2003). От него и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
+    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник: те са от славянския миней (Москва, 2002–2003). За св. Злата Мъгленска и преп. Теодосий Търновски е взет общият канон за мъченица и за преподобен. От него и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
     el('li', 'Псалми 23, 44 и 136 са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Кое възкресно Евангелие се чете, е сверено с официалните календари от 2009 до 2026 г. Кое Евангелие се чете на празниците и на светиите, Типикът не казва. Взехме го от ', link('https://azbyka.ru/otechnik/Vasilij-Skvorcov/missionerskij-sputnik/2', 'руски указател'), ', от ', link('https://azbyka.ru/days/', 'руски календар'), ' и от славянския миней. Не сме го сверили с български извор.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'Утрените в обикновените дни и на Страстната седмица.'),
-    el('li', 'Каноните на светиите в неделите без празник от октомври до декември и канонът на предпразненството на Възнесение: още не са преведени. Тези за януари, февруари и от юни до септември са тук.'),
+    el('li', 'Седалните от Осмогласника на 24 юли и 1 август, когато са в обикновен ден: още не са преведени.'),
     el('li', 'На мястото на всеки липсващ текст има бележка „Липсва“.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
