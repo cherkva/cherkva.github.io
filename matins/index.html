@@ -186,7 +186,7 @@ details.canon{margin-top:1em}details.canon>summary{padding-block:10px}
 <main class="in">
 <section class="about" aria-labelledby="about">
 <h2 id="about">Чернова за отзиви</h2>
-<p>Тук е утренята за неделите, за големите празници и за някои светии. Редът е съставен от компютърна програма по Типика. На мястото на текстовете, които още не са преведени, пише „Липсва“. Част от песните са преведени от изкуствен интелект и са означени с <span class="tag">чернова</span>. Страницата още не е преглеждана от свещеник или певец и засега не е за богослужебна употреба.</p>
+<p>Тук е утренята за неделите, за големите празници и за някои светии. Редът е съставен от компютърна програма по Типика. Част от песните са преведени от изкуствен интелект и са означени с <span class="tag">чернова</span>. Страницата още не е преглеждана от свещеник или певец и засега не е за богослужебна употреба.</p>
 <p class="do"><button type="button" class="go" id="send">Напишете отзив</button> <a href="#iztochnici">Откъде са текстовете</a></p>
 <form class="note" id="note" aria-labelledby="note-h" novalidate hidden>
 <div id="ask">
@@ -1572,7 +1572,7 @@ function makeMatins(order, vespers, { index, rules, same = {}, men = {} }) {
       const k = r.k = both ? strong : whole ?? M ?? V ?? L, leave = !whole && !M && !V, x = index[k], thomas = k === 'thomas' || both === 'thomas' && sunday;
       const poly = !leave && !!x.prok, resToo = leave && k === 'myrrh', noGospel = k === '01-07';
       r.kind = leave ? 'leave' : LORD.includes(k) || k === 'thomas' || thomas ? 'lord' : MOTHER.includes(k) ? 'mother' : 'saint'; r.M = M; r.V = V; r.L = L; r.mother = mother; r.both = both;
-      const byBook = part => has(k, part) ? [{ k, part, ...(fe && has(fe, part) && { body: 1 }) }, ...(fe && has(fe, part) ? [{ k: fe, part, l: 'both', one: 1 }] : [])] : fe && has(fe, part) ? [{ k: fe, part }] : week || leave && PASCHAL.includes(k) || PASCHAL.includes(fe) ? [{ oct: +part[3] }] : [{ lack: ['07-24', '08-01'].includes(k) ? 'octoechos' : part }];
+      const byBook = part => has(k, part) ? [{ k, part, ...(fe && has(fe, part) && { body: 1 }) }, ...(fe && has(fe, part) ? [{ k: fe, part, l: 'both', one: 1 }] : [])] : fe && has(fe, part) ? [{ k: fe, part }] : week || leave && PASCHAL.includes(k) || PASCHAL.includes(fe) ? [{ oct: +part[3] }] : ['07-24', '08-01'].includes(k) ? [{ wk: +part[3] }] : [{ lack: part }];
       r.sed = [byBook('sed1'), byBook('sed2')];
       const quiet = k === '12-12' && !sunday; // St Spyridon on a weekday: the Gospel without polyeleos
       r.pol = poly && k !== 'thomas' && !quiet ? (MOTHER.includes(k) || k === '10-01' ? ['44'] : ['134', '135']) : null;
@@ -1770,7 +1770,7 @@ function plain(x) {
 /* ---- Matins: data of the day ---- */
 // What is sung and in what order is decided in order.js (matinsOf); here it is put into words.
 let matinsOf, M;
-const TONE = {}, VTONE = {}, SVC = {}, KAT = {}, RULE = {}, MEN = {}, CAN = {};
+const TONE = {}, VTONE = {}, SVC = {}, KAT = {}, RULE = {}, MEN = {}, CAN = {}, WEEKS = {};
 opt.canons = store.get('matins-canons') === '1';
 const GLORY = 'Слава на Отец и Син и Свети Дух', NOW = 'сега, и винаги, и във вечни векове. Амин.', GN = `${GLORY}, и ${NOW}`;
 const glory = s => el('p.resp.glory', { gl: `${GLORY}.`, now: `И ${NOW}`, both: GN }[s]);
@@ -1846,12 +1846,17 @@ function troparia(r) {
 const toneNow = r => r.trop.one || !r.trop.list?.length && r.trop.feast?.length ? TX.get((r.trop.one ?? r.trop.feast[0]).id)?.t : r.trop.list?.length ? TX.get(r.trop.list[0].id)?.t : null;
 
 /* ---- sedalny, polyeleos, stepenna, prokeimenon ---- */
+// The sedalens of the weekday Octoechos: „weekday/3-1.json“, tone 3 on a Monday
+const weekId = r => `${r.tone}-${r.w}`, WHOSE = { m: 'Мъченичен', d: 'За починалите', b: 'Богородичен', k: 'Кръстобогородичен' };
+const weekday = hs => [hs.map(h => [h.l ? glory(h.l) : null, h.v ? [verseLine(h.v.bg), other('cu', h.v.cs), other('en', h.v.en)] : null,
+  h.again !== undefined ? el('p', firstWords(hs[h.again].bg), el('span.cue', ' (повтаря се)')) : [el('p.hymn', h.k ? el('span.cue', `${WHOSE[h.k]}. `) : null, h.bg), other('cu', h.cs), other('en', h.en)]]), el('p.src', source({ s: 'cs', id: hs[0].id, book: 'октоих' }))];
 function sedalen(r, i) {
   const out = [], list = r.sed[i - 1], n = i === 1 ? 'първото' : 'второто';
-  out.push(titled(`Седални след ${n} стихословие`, list[0].m ? menaion(list[0].m).t : list[0].oct ? r.tone : list[0].k && toneOf(SVC[list[0].k][list[0].part])));
+  out.push(titled(`Седални след ${n} стихословие`, list[0].m ? menaion(list[0].m).t : list[0].wk ? WEEKS[weekId(r)]['ab'[list[0].wk - 1]].t : list[0].oct ? r.tone : list[0].k && toneOf(SVC[list[0].k][list[0].part])));
   for (const x of list) {
     if (x.m) { const t = menaion(x.m); out.push(...three(t), glory('both'), el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)')), whence([t])); continue; }
-    if (x.lack) { out.push(gap(x.lack === 'octoechos' ? 'Седалните днес са от октоиха за делничния ден. Още не са преведени.' : 'Седалните на днешната служба ги няма в книгите ни.')); continue; }
+    if (x.wk) { out.push(weekday(WEEKS[weekId(r)]['ab'[x.wk - 1]].hs)); continue; }
+    if (x.lack) { out.push(gap('Седалните на днешната служба ги няма в книгите ни.')); continue; }
     if (x.oct) {
       const S = TONE[r.tone]['sed' + x.oct], end = S.filter(h => h.l), body = S.filter(h => !h.l);
       const hs = x.theot ? end.map(h => ({ ...h, l: 'now' })) : x.upto ? body.slice(0, body.findIndex((h, q) => h.t && body.slice(0, q + 1).filter(y => y.t).length === x.upto) + 1) : S;
@@ -2348,13 +2353,12 @@ function notes(r) {
     el('li', 'Постоянната част на утренята: Шестопсалмието, ектениите, славословието и отпустът, е от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г., с. 31–70.'),
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
     el('li', 'Каноните, стихирите, седалните, светилните и повечето тропари са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
-    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник: те са от славянския миней (Москва, 2002–2003). За св. Злата Мъгленска и преп. Теодосий Търновски е взет общият канон за мъченица и за преподобен. От него и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
+    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник: те са от славянския миней (Москва, 2002–2003). За св. Злата Мъгленска и преп. Теодосий Търновски е взет общият канон за мъченица и за преподобен. Седалните на 24 юли и 1 август, когато са в обикновен ден, са от славянския Октоих (Москва, 1981). От минея и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
     el('li', 'Псалми 23, 44 и 136 са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Кое възкресно Евангелие се чете, е сверено с официалните календари от 2009 до 2026 г. Кое Евангелие се чете на празниците и на светиите, Типикът не казва. Взехме го от ', link('https://azbyka.ru/otechnik/Vasilij-Skvorcov/missionerskij-sputnik/2', 'руски указател'), ', от ', link('https://azbyka.ru/days/', 'руски календар'), ' и от славянския миней. Не сме го сверили с български извор.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'Утрените в обикновените дни и на Страстната седмица.'),
-    el('li', 'Седалните от Осмогласника на 24 юли и 1 август, когато са в обикновен ден: още не са преведени.'),
-    el('li', 'На мястото на всеки липсващ текст има бележка „Липсва“.')),
+    el('li', 'В показаните дни засега не липсва нищо. Ако все пак някой текст го няма, на мястото му има бележка „Липсва“.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
     el('li', 'Отговорите на певеца в ектениите са добавени, защото Служебникът не ги повтаря навсякъде.')));
@@ -2391,6 +2395,7 @@ async function load(r) {
   for (const k of svc) add(`service/${k}.json`, x => { SVC[k] = x; });
   const ofSaints = [...r.after3 ?? [], ...r.after6 ?? [], ...r.exap ?? [], ...(r.lauds ?? []).flatMap(x => x.men?.map(m => ({ m })) ?? []), r.laudsGl ?? {}, r.laudsNow ?? {}].flatMap(x => x.m ? [x.m.slice(0, 5)] : []);
   for (const d of new Set(ofSaints)) add(`saint/${d}.json`, x => { MEN[d] = x; });
+  if ((r.sed ?? []).flat().some(x => x.wk)) add(`weekday/${weekId(r)}.json`, x => { WEEKS[weekId(r)] = x; });
   for (const c of r.canons ?? []) if (c.can) add(`canon/${c.can}.json`, x => { CAN[c.can] = x; });
   for (const n of r.kat) add(`katavasia/${n}.json`, x => { KAT[n] = x; });
   if (!P) { add(`tone/${r.tone}.json`, x => { TONE[r.tone] = x; }); const th = r.trop.theotokion, n = th?.sure && (th.t ?? TX.get(th.of)?.t ?? (r.w === 0 ? r.tone : null)); if (n) add(`../vespers/tone/${n}.json`, x => { VTONE[n] = x; }); }
