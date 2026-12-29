@@ -163,6 +163,7 @@ header nav{display:flex;gap:20px;font-weight:600}
 .day>details:first-child{margin-top:-6px}
 .text h3+.st{margin-top:.3em}
 .text>section>h3{margin-top:1.6em}
+.st .tr{margin-top:.5em;padding-inline-start:1.25rem;font-size:1.0625rem;font-weight:400;color:var(--soft)}.st .tr+p:not(.tr){margin-top:.9em}
 .next{margin-top:1.6em;font-weight:600}
 .again{margin-block:1em}
 @media(max-width:999px){.sum.last{border-bottom:0}.sum.last+* .toc,.sum.last+.toc{margin-top:0}}
@@ -1102,15 +1103,23 @@ const RULE = {}, KATH = {}, PROPH = {}, PS = {}, ROYAL = {};
 opt.full = store.get('hours-full') === '1';
 const HOURS = [1, 3, 6, 9], NAME = { 1: 'Първи час', 3: 'Трети час', 6: 'Шести час', 9: 'Девети час' }, FEM = { 1: 'първия', 3: 'третия', 6: 'шестия', 9: 'деветия' };
 const GLORY = 'Слава на Отец и Син и Свети Дух', NOW = 'сега, и винаги, и във вечни векове. Амин.', GN = `${GLORY}, и ${NOW}`;
-const glory = s => el('p.resp.glory', { gl: `${GLORY}.`, now: `И ${NOW}`, both: GN }[s]);
+// The same words in the two other languages, shown by the switches: x has cs and en
+const LANGS = { cu: 'cs', en: 'en' };
+const other = (lang, s) => { const p = el('p.tr', s); p.lang = lang; p.hidden = !opt[LANGS[lang]]; return p; };
+const also = x => [x.cs ? other('cu', x.cs) : null, x.en ? other('en', x.en) : null];
+// A fixed prayer: its Bulgarian, and the two others from H.pr by its name (src/prayers/)
+const three = (bg, id) => { if (!H.pr[id]) throw new Error('no prayer ' + id); return { bg, ...H.pr[id] }; };
+const glory = s => [el('p.resp.glory', { gl: `${GLORY}.`, now: `И ${NOW}`, both: GN }[s]), also(H.pr[s === 'both' ? 'glory' : s])];
 const WEEK = ['неделя', 'понеделник', 'вторник', 'сряда', 'четвъртък', 'петък', 'събота'];
-const PASCHAL = () => TX.get('pascha').bg, cross = r => r.w === 3 || r.w === 5; // Wednesday and Friday are days of the Cross
+const PASCHAL = () => three(TX.get('pascha').bg, 'p_risen'), cross = r => r.w === 3 || r.w === 5; // Wednesday and Friday are days of the Cross
 const box = (...kids) => { last = null; return el('div.day', kids.flat(9).filter(Boolean)); };
 // A step of the service. The reader's long prayers are not bold: only the short words that are answered or repeated
-const say = (who, x, times, cls) => { const t = list(x), s = step(who, t.map((s, i) => el('p', s, times && i === t.length - 1 ? el('span.n', ` (${times})`) : null)), cls); if (t.join('').length > 160) s.classList.remove('choir'); return s; };
+// x: words, or { bg, cs, en }, or a list of them, a paragraph each
+const say = (who, x, times, cls) => { const t = list(x).map(s => typeof s === 'string' ? { bg: s } : s), s = step(who, t.map((o, i) => [el('p', o.bg, times && i === t.length - 1 ? el('span.n', ` (${times})`) : null), also(o)]), cls); if (t.map(o => o.bg).join('').length > 160) s.classList.remove('choir'); return s; };
 const syn = p => source({ s: 'syn', p });
-const fixed = i => { const n = plain(H.start[i]); if (n.textContent.length > 160) n.classList.remove('choir'); return n; };
-const mercy = n => say('Четец', 'Господи, помилуй!', n);
+const fixed = i => { const x = H.start[i], n = plain(x); if (n.textContent.length > 160) n.classList.remove('choir'); if (x.id) n.lastChild.append(...also(H.pr[x.id])); return n; };
+const mercy = n => say('Четец', three('Господи, помилуй!', 'mercy'), n);
+const gloryNow = () => say('Четец', three(GN, 'glory')), honour = () => say('Четец', three(H.honour, 'honour')), fathers = () => say('Свещеник', three(H.fathers, 'fathers'));
 const firstWords = s => `${s.split(/\s+/).slice(0, 5).join(' ').replace(/[,.:;–-]+$/, '')}…`;
 
 /* ---- what is read again at every Hour: whole the first time, then folded ---- */
@@ -1123,9 +1132,10 @@ function again(id, title, make) {
   return [d];
 }
 const trisagion = () => again('tri', 'От „Свети Боже“ до „Отче наш“', () => [4, 5, 6, 7, 8, 9, 10, 11].map(fixed));
-const common = priest => [...again('every', '„Господи, помилуй“ четиридесет пъти и „Христе Боже, Комуто всяко време“', () => [mercy('четиридесет пъти'), say('Четец', H.every.bg), ...bless()]), ...exclaim(priest)];
-const bless = () => [mercy('три пъти'), say('Четец', GN), say('Четец', H.honour), say('Четец', 'В името Господне благослови, отче!')];
-const exclaim = priest => [priest === 1 ? say('Свещеник', H.exclaim.bg) : say('Свещеник', H.fathers), say('Четец', 'Амин.')];
+const common = priest => [...again('every', '„Господи, помилуй“ четиридесет пъти и „Христе Боже, Комуто всяко време“', () => [mercy('четиридесет пъти'), say('Четец', H.every), ...bless()]), ...exclaim(priest)];
+const askBless = () => [gloryNow(), honour(), say('Четец', three('В името Господне благослови, отче!', 'bless'))];
+const bless = () => [mercy('три пъти'), ...askBless()];
+const exclaim = priest => [priest === 1 ? say('Свещеник', three(H.exclaim.bg, 'gracious')) : fathers(), say('Четец', 'Амин.')];
 
 /* ---- beginning and end ---- */
 function beginning(r, h) {
@@ -1140,33 +1150,40 @@ const risen = (w, p, md) => w === 0 && ![-7, 49].includes(p) && !['12-25', '01-0
 // The short dismissal: the words of the long one in the Service Book, without the names (general/weekdays-in-triodion/#p43 has the same length)
 function dismissal(r, { glory: slava, at = 'hours' } = {}) {
   const own = festal({ md: r.md, p: r.p, w: r.w, at }); // Holy Week
-  let s = H.short;
-  if (r.kind === 'paschal') s = s.replace('Христос, истинският наш Бог,', 'Христос, истинският наш Бог, Който възкръсна от мъртвите, като със смърт смъртта потъпка и на ония, които са в гробовете, живот подари,');
-  else if (risen(r.w, r.p, r.md)) s = 'Възкръсналият от мъртвите ' + s;
+  let s = H.short, id = 'dismissal';
+  if (r.kind === 'paschal') s = s.replace('Христос, истинският наш Бог,', 'Христос, истинският наш Бог, Който възкръсна от мъртвите, като със смърт смъртта потъпка и на ония, които са в гробовете, живот подари,'), id = 'dismissal_pascha';
+  else if (risen(r.w, r.p, r.md)) s = 'Възкръсналият от мъртвите ' + s, id = 'dismissal_sunday';
   last = null;
-  return [slava ? say('Свещеник', 'Слава на Тебе, Христе Боже, надежда наша, слава на Тебе!') : null, say('Четец', GN), mercy('три пъти'), say('Четец', 'Благослови!'), own ? box(festalKids(own)) : say('Свещеник', s, null, risen(r.w, r.p, r.md) || r.kind === 'paschal' ? '.alt' : ''), say('Четец', 'Амин.'),
-    ...(r.christ || r.kind === 'paschal' ? [say('Свещеник', PASCHAL(), null, '.alt')] : [say('Свещеник', H.fathers), say('Четец', 'Амин.')])];
+  return [slava ? say('Свещеник', three('Слава на Тебе, Христе Боже, надежда наша, слава на Тебе!', 'hope')) : null, gloryNow(), mercy('три пъти'), say('Четец', three('Благослови!', 'bless1')), own ? box(festalKids(own)) : say('Свещеник', three(s, id), null, risen(r.w, r.p, r.md) || r.kind === 'paschal' ? '.alt' : ''), say('Четец', 'Амин.'),
+    ...(r.christ || r.kind === 'paschal' ? [say('Свещеник', PASCHAL(), null, '.alt')] : [fathers(), say('Четец', 'Амин.')])];
 }
 function ephrem() {
-  return again('ephrem', 'Молитва на св. Ефрем Сирин, с поклони', () => { const E = TX.get('ephrem'); return [box(el('h3', 'Молитва на св. Ефрем Сирин'), el('p.cue', 'Казва я свещеникът.'), E.bg.flatMap(x => [el('p.resp', x), el('p.cue', 'Земен поклон.')]), el('p.src', source(E)))]; });
+  return again('ephrem', 'Молитва на св. Ефрем Сирин, с поклони', () => { const E = TX.get('ephrem'); return [box(el('h3', 'Молитва на св. Ефрем Сирин'), el('p.cue', 'Казва я свещеникът.'), E.bg.flatMap((x, i) => [el('p.resp', x), also(H.pr[`ephrem${i + 1}`]), el('p.cue', 'Земен поклон.')]), el('p.src', source(E)))]; });
 }
 
 /* ---- psalms ---- */
-const psalmBox = (n, i) => { last = null; const s = say('Четец', paragraphs(PS[n].map(v => v[1]).join(' '), 700)); s.classList.remove('choir'); return [el('h3', `Псалом ${n}`), s]; };
-const doxology = () => { last = null; return [say('Четец', GN), say('Четец', 'Алилуя, алилуя, алилуя, слава на Тебе, Боже!', 'три пъти'), mercy('три пъти')]; };
+// A psalm in paragraphs of a few verses, so that the three languages stand near one another: [[verse, Bulgarian, Church Slavonic, English], …]
+function stanzas(vs, size = 450) {
+  const res = [[]], long = g => g.reduce((n, v) => n + v[1].length, 0);
+  for (const v of vs) { if (long(res.at(-1)) > size && /[.!?]“?$/.test(res.at(-1).at(-1)[1])) res.push([]); res.at(-1).push(v); }
+  if (res.length > 1 && long(res.at(-1)) < 160) res.at(-2).push(...res.pop());
+  return res.map(g => { const at = i => g.map(v => v[i]).filter(Boolean).join(' '); return { bg: at(1), cs: at(2), en: at(3) }; });
+}
+const psalmBox = n => { last = null; const s = say('Четец', stanzas(PS[n])); s.classList.remove('choir'); return [el('h3', `Псалом ${n}`), s]; };
+const doxology = () => { last = null; return [gloryNow(), say('Четец', three('Алилуя, алилуя, алилуя, слава на Тебе, Боже!', 'alleluia'), 'три пъти'), mercy('три пъти')]; };
 function kathisma(k) {
   return box(el('h3', `Катизма ${k}`), el('p.cue', `Чете се след трите псалма.`), el('details', el('summary', 'Псалмите'), el('div', KATH[k].flatMap((ps, i) => [i ? el('p.resp', 'Слава… И сега… Алилуя, алилуя, алилуя, слава на Тебе, Боже!') : null, ps.flatMap(([n, vs]) => [el('h4', `Псалом ${n}`), el('p', vs.map(v => v[1]).join(' '))])]), el('p.src', 'Псалтир, 2011'))), el('p', link(`/psalter/kathisma/${k}/`, `Катизма ${k} в Псалтира`)));
 }
 
 /* ---- troparion and kontakion ---- */
 const trop = q => hymn(q.of ?? TX.get(q.id).of, q.id, q);
-const own = (title, t, ref) => [el('h3', title, t.g ? `, глас ${t.g}` : ''), el('p', t.bg), el('p.src', source({ s: 'lat', ...t }))];
-const theotokion = h => [el('h3', 'Богородичен на часа'), el('p', H.hours[h].now.bg), el('p.src', syn(H.hours[h].now.p))];
+const own = (title, t) => [el('h3', title, t.g ? `, глас ${t.g}` : ''), el('p', t.bg), also(t), el('p.src', source({ s: 'lat', ...t }), t.en ? ['.', englishDraft()] : null)];
+const theotokion = h => { const t = H.hours[h].now; return [el('h3', 'Богородичен на часа'), el('p', t.bg), also(t), el('p.src', syn(t.p), '.', englishDraft())]; };
 function troparia(r, h, i) {
   const x = H.hours[h];
   if (r.kind === 'lent') {
     const t = TX.get(x.lent.id), vs = x.lent.verses.map(v => H.verses[v]);
-    return [...hymn(t.of, t.id), vs.flatMap(v => [verseLine(v), el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))]), el('p.src', `Припеви: Псалом ${x.lent.verses.join(' и ')}, `, source({ s: 'ps' }, true), '.'), glory('both'), ...theotokion(h)];
+    return [...hymn(t.of, t.id), vs.flatMap(v => [verseLine(v.bg), also(v), el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))]), el('p.src', `Припеви: Псалом ${vs.map(v => v.r).join(' и ')}, `, source({ s: 'ps' }, true), '.'), glory('both'), ...theotokion(h)];
   }
   if (r.royal === 'friday') return [glory('gl'), ...own(`Тропар на ${FEM[h]} час`, { ...ROYAL.friday.h[i].tro, f: 'cveten' }), glory('now'), ...theotokion(h)];
   return [r.tro.flatMap((q, n) => [n === r.tro.length - 1 ? glory('gl') : null, ...trop(q)]), glory('now'), ...theotokion(h)];
@@ -1177,10 +1194,10 @@ function kontakion(k) {
   const t = H.kon[k.id]; // first here: there the same name is the troparion's
   return t ? own(t.n, t) : hymn(TX.get(k.id).of, k.id);
 }
-const three = (h, r) => { // the troparia of the Book of Hours after the Trisagion
-  if (h === 1) { const t = H.kon1[cross(r) ? 'cross' : 'theotokos']; return [el('p', t.bg), el('p.src', syn(t.p))]; }
+const prayers = (h, r) => { // the troparia of the Book of Hours after the Trisagion
+  if (h === 1) { const t = H.kon1[cross(r) ? 'cross' : 'theotokos']; return [el('p', t.bg), also(t), el('p.src', syn(t.p), '.', englishDraft())]; }
   const x = H.hours[h], a = x.kon, c = a[2] ?? x.konNow[cross(r) ? 'cross' : 'theotokos'];
-  return [el('p', a[0].bg), glory('gl'), el('p', a[1].bg), glory('now'), el('p', c.bg), el('p.src', syn(`${a[0].p}–${c.p}`.replace(/^(\d+)–\1$/, '$1')))];
+  return [el('p', a[0].bg), also(a[0]), glory('gl'), el('p', a[1].bg), also(a[1]), glory('now'), el('p', c.bg), also(c), el('p.src', syn(`${a[0].p}–${c.p}`.replace(/^(\d+)–\1$/, '$1')), '.', englishDraft())];
 };
 // The same missing kontakion is counted once
 function lacking(r) {
@@ -1189,10 +1206,10 @@ function lacking(r) {
   return gap(`Кондакът на светията е в минея${r.st.length ? `: ${r.st.join('; ')}` : ''}. Нямаме го на съвременен български.`);
 }
 function kontakia(r, h) {
-  if (r.kind === 'lent') return [el('h3', h === 1 ? cross(r) ? 'Вместо кондак: на светия Кръст' : 'Вместо кондак: на Пресвета Богородица' : `Тропари на ${FEM[h]} час`), ...three(h, r)];
+  if (r.kind === 'lent') return [el('h3', h === 1 ? cross(r) ? 'Вместо кондак: на светия Кръст' : 'Вместо кондак: на Пресвета Богородица' : `Тропари на ${FEM[h]} час`), ...prayers(h, r)];
   if (r.royal === 'friday') return own('Кондак', { ...ROYAL.friday.h[HOURS.indexOf(h)].kon, f: 'cveten' });
   if (r.kon.lack) return [el('h3', 'Кондак'), lacking(r),
-    el('details', el('summary', 'Какво дава Часословът за дните без кондак'), el('div', three(h, r)))];
+    el('details', el('summary', 'Какво дава Часословът за дните без кондак'), el('div', prayers(h, r)))];
   return kontakion(r.kon);
 }
 
@@ -1240,14 +1257,14 @@ function hour(r, h) {
   if (R) out.push(...royal(r, h, i));
   if (h === 6 && reads(r)) out.push(...prophecy(r));
   last = null;
-  if (h === 1 && r.kind === 'lent' && (r.p === -25 || r.p === -23)) { const k = TX.get('krestu'); out.push(box(el('h3', 'Поклонение на светия Кръст'), el('p.resp', k.bg), el('p.cue', 'Пее се три пъти вместо „Насочвай стъпките ми“.'), el('p.src', source(k)))); }
+  if (h === 1 && r.kind === 'lent' && (r.p === -25 || r.p === -23)) { const k = TX.get('krestu'); out.push(box(el('h3', 'Поклонение на светия Кръст'), el('p.resp', k.bg), also({ cs: k.cs, en: H.pr.krestu.en }), el('p.cue', 'Пее се три пъти вместо „Насочвай стъпките ми“.'), el('p.src', source(k)))); }
   else if (h === 1) out.push(el('h3', 'Стихове'), r.kind === 'lent' ? el('p.cue', 'Пеят се на глас 2, всеки по два пъти.') : null, say(r.kind === 'lent' ? 'Певец' : 'Четец', x.after.verses.map(v => H.verses[v])), el('p.src', 'Псалом 118:133–135 и 70:8, Псалтир, 2011'));
-  else out.push(say('Четец', x.after.bg));
+  else out.push(say('Четец', x.after));
   out.push(...trisagion());
   const k = box(kontakia(r, h)); k.id = `k-${h}`; out.push(k, ...common(first ? 1 : 0));
   if (r.kind === 'lent') out.push(...ephrem());
   last = null;
-  out.push(el('h3', `Молитва на ${FEM[h]} час`), say('Четец', x.end.bg));
+  out.push(el('h3', `Молитва на ${FEM[h]} час`), say('Четец', x.end));
   const nxt = HOURS[i + 1];
   if (h === 1 && !r.joined) out.push(...dismissal(r, { at: 'hour1' }));
   else if (h === 9 && !r.typika && r.then !== 'vespers') out.push(...dismissal(r));
@@ -1264,20 +1281,21 @@ function after(r, h, nxt) {
   if (nxt && (r.joined && h !== 9)) return h === 1 ? ['След молитвата веднага започва третият час.'] : null;
   return null;
 }
-const beatitudes = () => { const t = TX.get('beat'); last = null; return [box(el('h3', 'Блажените'), el('p.cue', 'Четат се след молитвата на шестия час.'), list(t.bg).map(x => el('p', x)), el('p.src', source(t)), slavonic(t)), box(kontakion({ id: 'fore_an_k' })), say('Четец', H.typika.trinity.bg)]; };
+const blessed = cue => { const t = TX.get('beat'); return box(el('h3', 'Блажените'), el('p.cue', cue), t.bg.map((x, i) => [el('p', x), also({ cs: t.cs[i], en: H.beat[i] })]), el('p.src', source(t), '.', englishDraft())); };
+const beatitudes = () => { last = null; return [blessed('Четат се след молитвата на шестия час.'), box(kontakion({ id: 'fore_an_k' })), say('Четец', H.typika.trinity)]; };
 
 /* ---- the Lenten Typika ---- */
 function typika(r) {
-  const T = H.typika, b = TX.get('beat'), holy = r.p >= -6; last = null;
-  const out = [box(el('h3', 'Блажените'), el('p.cue', 'Пеят се.'), list(b.bg).map(x => el('p', x)), el('p.src', source(b)), slavonic(b))];
-  out.push(say('Певец', T.choir.bg), say('Четец', T.verse.bg), say('Певец', T.choir.bg), say('Четец', `${GLORY}.`), say('Певец', T.angels.bg), say('Четец', `И ${NOW}`), el('h3', 'Символ на вярата'), say('Четец', T.creed.bg));
-  last = null; out.push(say('Четец', T.remit.bg), fixed(9), fixed(10), fixed(11));
-  const day = (T.week[r.w] ?? []).map(([w, g, t]) => [el('h3', `Кондак ${w}`, `, глас ${g}`), el('p', t.bg), el('p.src', syn(t.p))]);
+  const T = H.typika, holy = r.p >= -6; last = null;
+  const out = [blessed('Пеят се.')];
+  out.push(say('Певец', T.choir), say('Четец', T.verse), say('Певец', T.choir), say('Четец', three(`${GLORY}.`, 'gl')), say('Певец', T.angels), say('Четец', three(`И ${NOW}`, 'now')), el('h3', 'Символ на вярата'), say('Четец', T.creed.three));
+  last = null; out.push(say('Четец', T.remit), fixed(9), fixed(10), fixed(11));
+  const day = (T.week[r.w] ?? []).map(([w, g, t]) => [el('h3', `Кондак ${w}`, `, глас ${g}`), el('p', t.bg), also(t), el('p.src', syn(t.p), '.', englishDraft())]);
   const k = holy ? box(el('p.cue', 'На Велики понеделник, вторник и сряда се чете само кондакът на деня.'), kontakion(r.kon))
     : box(kontakion({ id: 'tf_k' }), day.length ? day : kontakion({ id: 'ex_k' }), el('p.cue', 'После се чете кондакът на храма.'), r.saint ? r.kon.lack ? [el('h3', 'Кондак'), lacking(r)] : kontakion(r.kon) : el('p.cue', 'Ако светията на деня има кондак в минея, чете се и той.'), glory('gl'), ...kontakion({ id: 'departed_k' }), glory('now'), ...kontakion({ id: 'ph_k' }));
   k.id = 'k-izo'; out.push(k); last = null;
-  out.push(mercy('четиридесет пъти'), say('Четец', GN), say('Четец', H.honour), say('Четец', 'В името Господне благослови, отче!'), ...exclaim(1), ...ephrem());
-  if (r.then !== 'vespers') { last = null; out.push(mercy('дванадесет пъти'), say('Четец', T.trinity.bg), ...dismissal(r, { glory: 1 })); }
+  out.push(mercy('четиридесет пъти'), ...askBless(), ...exclaim(1), ...ephrem());
+  if (r.then !== 'vespers') { last = null; out.push(mercy('дванадесет пъти'), say('Четец', T.trinity), ...dismissal(r, { glory: 1 })); }
   const ves = t => link(`/vespers/#${r.d}`, t);
   out.push(el('p.next', r.then === 'pre' ? ['Веднага започва вечернята с ', link(`/liturgy/#${r.d}`, 'Преждеосвещената литургия'), '.'] : r.then === 'vespers' ? ['Веднага, без отпуст, започва ', ves('вечернята'), ', която принадлежи на следващия ден.'] : ['Вечерта следва ', ves('вечернята за следващия ден'), '.']));
   return out;
@@ -1286,8 +1304,8 @@ function typika(r) {
 /* ---- the Paschal Hours ---- */
 function paschalHours(r) {
   const P = H.pascha, hy = (title, t, g) => own(title, { ...t, f: 'cveten', g }), cueT = n => el('p.cue', n); last = null;
-  return [fixed(1), fixed(2), box(el('h3', 'Христос възкръсна, глас 5'), el('p.resp', PASCHAL()), cueT('Три пъти.'), el('p.src', source(TX.get('pascha'))), hy('Възкресна песен', P.seen), cueT('Три пъти.'), hy('Ипакои', P.ypakoe, 4), hy('Кондак', P.kon, 8), hy('Тропари', P.grave), glory('gl'), el('p', P.glory.bg), glory('now'), el('p', P.now.bg), el('p.src', source({ s: 'lat', f: 'cveten', p: pagesOf([P.grave, P.glory, P.now].map(x => ({ p: +x.p }))) }))),
-    mercy('четиридесет пъти'), say('Четец', GN), say('Четец', H.honour), say('Четец', 'В името Господне благослови, отче!'), say('Свещеник', H.fathers), say('Четец', ['Амин.']), say('Четец', PASCHAL(), 'три пъти', '.alt'), ...dismissal(r)];
+  return [fixed(1), fixed(2), box(el('h3', 'Христос възкръсна, глас 5'), el('p.resp', PASCHAL().bg), also(PASCHAL()), cueT('Три пъти.'), el('p.src', source(TX.get('pascha')), '.', englishDraft()), hy('Възкресна песен', P.seen), cueT('Три пъти.'), hy('Ипакои', P.ypakoe, 4), hy('Кондак', P.kon, 8), hy('Тропари', P.grave), glory('gl'), el('p', P.glory.bg), also(P.glory), glory('now'), el('p', P.now.bg), also(P.now), el('p.src', source({ s: 'lat', f: 'cveten', p: pagesOf([P.grave, P.glory, P.now].map(x => ({ p: +x.p }))) }))),
+    mercy('четиридесет пъти'), ...askBless(), fathers(), say('Четец', 'Амин.'), say('Четец', PASCHAL(), 'три пъти', '.alt'), ...dismissal(r)];
 }
 
 /* ---- the page of one day ---- */
@@ -1339,12 +1357,11 @@ function summary(r) {
   return el('div.sum', el('h2', 'Ред за деня'), el('dl', rows), el('p.more', 'По Типика: ', r.typ.flatMap((t, i) => [i ? '; ' : '', link(t.url, t.bg.replace(/^Типик, /, ''))]), '. ', link('#tipik', 'Какво казва той за часовете'), '.'), hasMatins(r.d) ? el('p.more', link(`/matins/#${r.d}`, 'Утренята за този ден')) : null);
 }
 function options(r, en) {
-  if (r.kind === 'paschal') return null;
   const mk = (id, label, on) => {
     const i = el('input'), l = el('label', i, el('span', label)); i.type = 'checkbox'; i.id = l.htmlFor = id; i.checked = opt[id];
     i.addEventListener('change', () => { opt[id] = i.checked; store.set(id === 'full' ? 'hours-full' : id, i.checked ? '1' : '0'); on(); }); return l;
   };
-  return el('div.opts', mk('full', 'Покажи изцяло и молитвите, които се повтарят на всеки час', () => { for (const d of document.querySelectorAll('details.again')) d.open = opt.full; }), languages(mk, 'Покажи песните и на', en));
+  return el('div.opts', r.kind === 'paschal' ? null : mk('full', 'Покажи изцяло и молитвите, които се повтарят на всеки час', () => { for (const d of document.querySelectorAll('details.again')) d.open = opt.full; }), languages(mk, 'Покажи текстовете и на', en));
 }
 // The Typikon's own words, so that everyone can check the order. *Words between stars* are first words of hymns.
 const stars = s => s.split('*').map((x, i) => i % 2 ? el('em', x) : x);
@@ -1383,10 +1400,11 @@ function notes(r) {
   if (mine.length) s.append(el('h3', 'За този ден'), el('ul', mine.map(x => el('li', x))));
   const from = el('h3', 'Откъде са текстовете'); from.id = 'iztochnici';
   s.append(from, el('p', 'Източникът стои и под всяка песен и всяко четиво. Правата върху преводите са на техните автори и издатели. Ако сте един от тях и искате промяна, ', link('#otzivi', 'пишете ни'), '.'), el('ul',
-    el('li', 'Молитвите на часовете и изобразителните са от „Часослов“, Синодално издателство, 1996 г., с. 79–134, в превода на съвременен български, който Синодът е отпечатал до църковнославянския текст.'),
+    el('li', 'Молитвите на часовете и изобразителните са от „Часослов“, Синодално издателство, 1996 г., с. 79–134, в превода на съвременен български, който Синодът е отпечатал до църковнославянския текст. Църковнославянският им текст е от часослова в сайта azbyka.ru (московско издание), сравнен с този на Синода; където двата се различават, следваме Синода.'),
     el('li', 'Началото, „Свети Боже“ до „Отче наш“, „По-почитана от херувимите“ и отпустът са от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г., както и на страниците на Литургията и вечернята. Краткият отпуст е съставен от думите на дългия.'),
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
-    el('li', 'Псалмите са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия.'),
+    el('li', 'Псалмите са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия. Църковнославянският им текст е от часослова, триода и минея в сайта azbyka.ru.'),
+    el('li', 'Английският превод на псалмите и молитвите е чернова от изкуствен интелект (Claude), направена от църковнославянския текст. Не е преглеждан от човек.'),
     el('li', 'Кондаците и тропарите, за които няма превод на съвременен български, са от църковнославянския миней и Общия миней, в сайта azbyka.ru (московски издания). За тях има три езика: църковнославянски, български и английски.'),
     el('li', 'Повечето тропари, част от кондаците, ипакоите, пасхалните часове и стихирите на Царските часове са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
     el('li', 'Четивата от Стария завет – на Царските часове и на шестия час във Великия пост – са от ', link(SYNOD1935, 'Паримийника на Св. Синод'), ', София, 1935 г., дума по дума, в днешен правопис. Църковнославянският им текст е от минея и триода в сайта azbyka.ru (московски издания). От триода са и тропарите и прокимените във Великия пост, а българските думи на прокимените са от Псалтира, 2011 г. Английският превод е чернова от изкуствен интелект (Claude).'),
@@ -1394,7 +1412,7 @@ function notes(r) {
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Апостолът е от „Апостол“, 1926 г., в днешен правопис.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'За всеки ден от 1970 до 2099 г. часовете имат текстовете си на съвременен български. Ако все пак някой липсва, на мястото му има бележка „Липсва“.'),
-    el('li', 'Още не всичко е на три езика. Молитвите, псалмите, апостолите, евангелията, а на Царските часове и стихирите и прокимените, са само на български.')),
+    el('li', 'Още не всичко е на три езика. Само на български са катизмите, апостолите, евангелията, а на Царските часове и стихирите и прокимените. Част от тропарите и кондаците нямат църковнославянски или английски текст.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
     el('li', 'Молитвите, които се повтарят на всеки час, са изцяло само първия път. После са затворени и се отварят с докосване.')));
