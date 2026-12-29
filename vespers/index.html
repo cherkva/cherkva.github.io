@@ -1582,8 +1582,17 @@ const PASCHAL = () => TX.get('pascha').bg;
 // Page numbers of Fr. Ivan's books under a group of hymns: „с. 5–7“
 const pagesOf = hs => { const p = [...new Set(hs.map(h => h.p))].sort((a, b) => a - b); return p.length > 1 ? `${p[0]}–${p.at(-1)}` : String(p[0]); };
 const latin = (book, hs) => source({ s: 'lat', f: book, p: pagesOf(hs) });
-// Fr. Ivan's hymns in the two other languages, where we have them (src/sundays), and what the line of their source says of it
-const too = t => t.lat && t.cs ? [other('cu', t.cs), other('en', t.en)] : [], inLanguages = hs => hs.some(t => t.lat && t.cs) ? ['.', slavonicIs(), englishDraft()] : null;
+// Fr. Ivan's hymns in the two other languages, where we have them (src/sundays, src/feasts), and what the line of their source says of it
+const too = t => t.lat && t.en ? [t.cs ? other('cu', t.cs) : null, other('en', t.en)] : [];
+const inLanguages = hs => { const L = hs.filter(t => t.lat && t.en); return L.length ? ['.', L.some(t => t.cs) ? slavonicIs() : null, whichSlavonic(L), englishDraft()] : null; };
+// For those who read the Slavonic: which hymns have none and why, and which are from the service of another saint. For those who read the English: when it is from the Bulgarian
+function whichSlavonic(L) {
+  const no = L.filter(t => !t.cs), of = [...new Set(L.map(t => t.of).filter(Boolean))], all = no.length === L.length, one = L.length === 1, say = (cl, lang, s) => { const e = el('span.' + cl, ' ' + s); e.hidden = !opt[lang]; return e; };
+  const these = all ? one ? 'тази песен' : 'тези песни' : no.length === 1 ? 'една от песните' : 'някои от песните';
+  return [of.length ? say('cst', 'cs', `${L.every(t => t.of) ? 'Той' : 'Част от него'} е от службата на ${of.join(' и ')}, със сменено име.`) : null,
+    no.length ? say('cst', 'cs', no[0].nc === 1 ? `Нямаме църковнославянския текст на ${these}.` : `${no[0].nc === 2 ? 'Църковнославянската служба е от XX век' : 'Не знаем от кое време е църковнославянската служба'} и текстът на ${these} може да не е свободен за препечатване, затова не го показваме.`) : null,
+    no.length ? say('ent', 'en', `Английският превод на ${these} е от българския текст.`) : null];
+}
 // What the Typikon calls the hymns that no book of ours has. Its own words are shortened and declined; the plain ones are said in ours.
 const LACKS = { 'на св Атанасия': 'на св. Атанасий', 'на св Лука': 'на св. Лука', 'на преподобни Иоан Кукузел': 'на преп. Йоан Кукузел', 'на св Убрус': 'на Неръкотворния образ (Убруса)', 'на св Злата': 'на св. Злата', 'на св Игнатия': 'на св. Игнатий', 'на св Бонифация': 'на св. Бонифаций', 'на св Варвара': 'на св. Варвара', 'на преподобни Дамаскин': 'на преп. Йоан Дамаскин', 'на св богоотци': 'на светите богоотци',
   'на св Ал': 'на св. Александър', 'на св Стефана': 'на св. Стефан', 'на апостолите Петра и Павла': 'на апостолите Петър и Павел', 'на св равноапостоли': 'на светите равноапостоли', 'на св Богородица': 'на св. Богородица', 'на св архангел': 'на св. архангел', 'на св архистратига Михаила': 'на св. архистратиг Михаил', 'на преподобния Ромил Видински': 'на преп. Ромил Видински', 'на св Мина': 'на св. Мина', 'на св Ана': 'на св. Ана', 'на св Евтимия': 'на св. Евтимий', 'на преподобни Онуфрия': 'на преп. Онуфрий',
@@ -1828,10 +1837,10 @@ function aposticha(r) {
   if (a.lack) return [el('h3', 'Стиховни стихири'), gap(r.lentEnd || a.triod ? 'Те са в триода.' : r.w === 6 && !r.svc.some(s => !s.leave) ? 'Те са в октоиха, на гласа на седмицата.' : r.svc.some(s => !s.leave) ? 'Те са в минея за този ден.' : r.pentecostarion ? 'Те са в пентикостара за този ден.' : 'Те са в октоиха или в минея за този ден.'), el('details', el('summary', 'Стиховете между тях'), el('div', weekLine(0), weekLine(1), el('p.src', 'Служебник, 2022, с. 19'))), ...(a.both ? ending(r, { both: a.both }, 'apost') : a.gl || a.now ? ending(r, { gl: a.gl, now: a.now }, 'apost') : [])];
   if (a.pascha) {
     const t = TONE[r.tone].apost[0], P = NEW.pascha, vs = TX.get('fixed_pascha_v');
-    const box = [el('h3', `Възкресна стихира, глас ${r.tone}`), el('p.hymn', t.t), ...too(t), el('p.src', latin('octo', [t]), inLanguages([t])), el('h3', 'Стихири на Пасха, глас 5'), P.slice(0, 4).flatMap((x, i) => [paschalLine(vs.bg[i], i), el('p.hymn', x.t)]), el('p.src', latin('cveten', P), '. Стихове: ', source(vs, true), '.')], last = P[4];
+    const box = [el('h3', `Възкресна стихира, глас ${r.tone}`), el('p.hymn', t.t), ...too(t), el('p.src', latin('octo', [t]), inLanguages([t])), el('h3', 'Стихири на Пасха, глас 5'), P.slice(0, 4).flatMap((x, i) => [paschalLine(vs.bg[i], i), el('p.hymn', x.t), ...too(x)]), el('p.src', latin('cveten', P), '. Стихове: ', source(vs, true), inLanguages(P))], last = P[4];
     if (a.gl) box.push(...ending(r, { gl: a.gl, now: a.now ?? { lack: 'Воскресения ден' } }, 'apost').slice(0, a.now ? undefined : -2));
     if (a.now && !a.gl) box.push(...ending(r, { gl: null, now: a.now }, 'apost'));
-    else if (!a.now) { if (a.gl) gaps--; box.push(...glorious(a.gl ? 'now' : 'both', { bg: last.t, p: last.p }, { book: 'cveten', tone: 5 })); }
+    else if (!a.now) { if (a.gl) gaps--; box.push(...glorious(a.gl ? 'now' : 'both', { ...last, bg: last.t }, { book: 'cveten', tone: 5 })); }
     return [...box, ...guests(r)];
   }
   if (a.tone) {
