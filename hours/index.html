@@ -996,7 +996,7 @@ function plain(x) {
 /* ---- the Hours: data of the day ---- */
 // Which troparion, which kontakion and what comes before and after is decided in order.js (hoursOf); here it is put into words.
 let hoursOf, H;
-const RULE = {}, KATH = {}, PS = {}, ROYAL = {};
+const RULE = {}, KATH = {}, PROPH = {}, PS = {}, ROYAL = {};
 opt.full = store.get('hours-full') === '1';
 const HOURS = [1, 3, 6, 9], NAME = { 1: 'Първи час', 3: 'Трети час', 6: 'Шести час', 9: 'Девети час' }, FEM = { 1: 'първия', 3: 'третия', 6: 'шестия', 9: 'деветия' };
 const GLORY = 'Слава на Отец и Син и Свети Дух', NOW = 'сега, и винаги, и във вечни векове. Амин.', GN = `${GLORY}, и ${NOW}`;
@@ -1109,10 +1109,18 @@ function royal(r, h, i) {
 }
 const pagesOf = hs => { const p = [...new Set(hs.map(h => h.p))].sort((a, b) => a - b); return p.length > 1 ? `${p[0]}–${p.at(-1)}` : String(p[0]); };
 
-/* ---- the reading from the prophets at the Sixth Hour in Lent ---- */
+/* ---- the reading from the prophets at the Sixth Hour: the weekdays of Lent, two of Cheesefare Week and three of Holy Week ---- */
+const SYNOD1935 = 'https://drive.google.com/file/d/1jWFGyEYzcEfRlA_7sgZ6ZQp5p5twlBtO/view';
+// On a feast that falls on a weekday of Lent the reading stays (the Slavonic Menaion, 24 February, 9 and 25 March); in Cheesefare Week it belongs to the days without a Liturgy
+const reads = r => !!H.prophets[r.p] && (r.kind === 'lent' || r.p >= -48);
 function prophecy(r) {
-  const x = H.prophets[r.p];
-  return box(el('h3', 'Четиво от пророците'), gap(`Тропарът на пророчеството и двата прокимена, преди и след четивото, са в триода. Нямаме ги на съвременен български.`), gap(x[0], '. ', link(x[1], 'Четивото в Библията на Българската патриаршия')), el('p.src', 'Мястото е по славянския триод.'));
+  const X = PROPH[r.p], t = X.t, first = box(el('h3', 'Тропар на пророчеството', `, глас ${t.g}`), el('p', t.bg), english(t.en), el('p.cue', 'В триода се повтаря след „Слава… И сега…“.'),
+    el('p.src', source(t), t.s === 'lat' ? ['.', englishDraft()] : null), slavonic({ cs: t.cs, o: 'mn' }));
+  const pk = (k, name) => [el('h3', `${name}, глас ${k.g}`), el('p.resp', k.bg), verseLine(k.vbg), english(`${k.en} Verse: ${k.ven}`), el('p.src', `${k.r}, `, source(k.s ? k : { s: 'ps' }, true), '.', englishDraft()), slavonic({ cs: `${k.cs} Стих: ${k.vcs}`, o: 'mn' })];
+  first.id = 'prorok';
+  return [first, box(pk(X.pk[0], 'Прокимен'),
+    el('h3', 'Четиво от пророците'), el('p.cue', `${X.h[0]}.`), X.bg.map(x => el('p.read', x)), X.en.map((x, i) => english(i ? x : `${X.h[2]}. ${x}`)), el('p.src', `${X.r}. `, link(SYNOD1935, `Паримийник, 1935, с. ${X.page}`), ', в днешен правопис.', englishDraft()), slavonic({ cs: [`${X.h[1]}.`, ...X.cs], o: 'mn' }),
+    pk(X.pk[1], 'Втори прокимен'))];
 }
 
 /* ---- one Hour ---- */
@@ -1124,7 +1132,7 @@ function hour(r, h) {
   if (r.kathismata[h]) out.push(kathisma(r.kathismata[h]));
   const t = box(troparia(r, h, i)); t.id = `t-${h}`; out.push(t);
   if (R) out.push(...royal(r, h, i));
-  if (h === 6 && r.kind === 'lent') out.push(prophecy(r));
+  if (h === 6 && reads(r)) out.push(...prophecy(r));
   last = null;
   if (h === 1 && r.kind === 'lent' && (r.p === -25 || r.p === -23)) { const k = TX.get('krestu'); out.push(box(el('h3', 'Поклонение на светия Кръст'), el('p.resp', k.bg), el('p.cue', 'Пее се три пъти вместо „Насочвай стъпките ми“.'), el('p.src', source(k)))); }
   else if (h === 1) out.push(el('h3', 'Стихове'), r.kind === 'lent' ? el('p.cue', 'Пеят се на глас 2, всеки по два пъти.') : null, say(r.kind === 'lent' ? 'Певец' : 'Четец', x.after.verses.map(v => H.verses[v])), el('p.src', 'Псалом 118:133–135 и 70:8, Псалтир, 2011'));
@@ -1215,7 +1223,7 @@ function summary(r) {
   if (r.kon) add(r.kon.yp ? 'Ипакои' : 'Кондак', r.kon.lack ? 'Липсва' : r.kon.yp ? `Глас ${r.kon.yp}` : H.kon[r.kon.id] ? `${H.kon[r.kon.id].n}, глас ${H.kon[r.kon.id].g}` : nameOf(r.kon.id), 'k-1');
   const ks = Object.entries(r.kathismata);
   if (ks.length) add('Катизми', ks.map(([h, k]) => `${k} на ${FEM[h]} час`).join(', '));
-  if (r.kind === 'lent') add('Четиво на шестия час', H.prophets[r.p][0]);
+  if (reads(r)) add('Четиво на шестия час', H.prophets[r.p], 'prorok');
   if (r.royal) add('Четива', 'На всеки час паримия, апостол и евангелие');
   if (r.typika) add('Изобразителни', 'След деветия час', 'izobrazitelni');
   const state = [];
@@ -1256,7 +1264,8 @@ function notes(r) {
   if (r.kind === 'lent' && r.then === 'end') mine.push('Типикът не казва как завършват изобразителните в сряда и петък на Сирната седмица, когато вечернята е вечерта. Краят е този от общите указания за малкия отпуст. Изборът е наш.');
   if (r.royal) mine.push('Стихирите се пеят по веднъж, както казва Типикът, затова между тях има само един стих.');
   if (r.christ) mine.push('До отданието на Пасха „Христос възкръсна“ се чете в началото на всяка служба, веднъж от свещеника и два пъти от певците. Типикът не казва какво отпада заради него. Тук то е на мястото на „Царю небесни“. Изборът е наш.');
-  if (r.p >= -6 && r.p <= -4) mine.push('В славянския триод на шестия час има и четиво от пророк Иезекиил. Типикът не го споменава.');
+  if (r.p >= -6 && r.p <= -4) mine.push('Типикът не споменава четиво от пророците на шестия час в първите три дни на Страстната седмица. Дават го славянският триод, Паримийникът на Св. Синод от 1935 г. и „Постен триод“ на свещ. Иван Латковски, затова е и тук. Изборът е наш.');
+  else if (reads(r) && r.kind !== 'lent') mine.push('Типикът не казва дали днес на шестия час се чете паримията от триода. По славянския миней тя се чете и на празник, който се пада в делничен ден на Великия пост, затова е и тук. Изборът е наш.');
   if (r.noKing && !r.christ && r.kind !== 'paschal') mine.push('От Пасха до Петдесетница не се чете „Царю небесни“.');
   const K = r.kon && TX.get(r.kon.id);
   // The services of three Bulgarian saints in the Menaion were written in the 20th century: not used
@@ -1271,10 +1280,11 @@ function notes(r) {
     el('li', 'Псалмите са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия.'),
     el('li', 'Кондаците и тропарите, за които няма превод на съвременен български, са от църковнославянския миней и Общия миней, в сайта azbyka.ru (московски издания). За тях има три езика: църковнославянски, български и английски.'),
     el('li', 'Повечето тропари, част от кондаците, ипакоите, пасхалните часове и стихирите на Царските часове са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
+    el('li', 'Четивата от пророците на шестия час са от ', link(SYNOD1935, 'Паримийника на Св. Синод'), ', София, 1935 г., дума по дума, в днешен правопис. Църковнославянският им текст, тропарите и прокимените им са от триода в сайта azbyka.ru (московско издание), а българските думи на прокимените от Псалтира, 2011 г. Английският превод е чернова от изкуствен интелект (Claude).'),
     el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението.'),
     el('li', 'Евангелията и четивата от Стария завет са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Апостолът е от „Апостол“, 1926 г., в днешен правопис.')),
     el('h3', 'Какво липсва'), el('ul',
-    el('li', 'Пророчествата, които се четат на шестия час през Великия пост, с тропарите и прокимените им, и повечето паримии на Царските часове. Местата им са дадени с връзка към Библията на Българската патриаршия.'),
+    el('li', 'Повечето паримии на Царските часове. Местата им са дадени с връзка към Библията на Българската патриаршия.'),
     el('li', 'На мястото на всеки липсващ текст има бележка „Липсва“.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
@@ -1305,6 +1315,7 @@ async function load(r) {
   const jobs = [], add = (f, on) => jobs.push(get(f).then(on));
   for (const k of Object.values(r.kathismata)) add(`../vespers/kathisma/${k}.json`, x => { KATH[k] = x; });
   for (const f of new Set(r.places.map(a => a.split('/')[0]))) if (H.rules.includes(f)) add(`rules/${f}.json`, x => Object.assign(RULE, x));
+  if (reads(r)) add(`prophets/${-r.p}.json`, x => { PROPH[r.p] = x; });
   jobs.push(...words([...r.tro.map(q => q.id), r.kon?.id].filter(Boolean), '../liturgy/'));
   await Promise.all(jobs);
   if (!r.royal) return;
