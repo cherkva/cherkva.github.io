@@ -128,6 +128,7 @@ summary{cursor:pointer;font-weight:600;font-size:1rem;padding-block:9px;width:fi
 summary::marker{color:var(--red)}
 details>div{padding-block:2px 6px}
 .cs{font-size:1.0625rem}
+.csd[open]{margin-bottom:1rem}
 .notes{border-top:1px solid var(--line);font-size:1rem;padding-top:4px}.notes h2{margin-top:20px}.notes h3{font-size:1.3125rem;margin:22px 0 6px}
 .notes li{text-wrap:pretty;margin-block:.6em;max-width:66ch;padding-inline-start:1.1em;position:relative}.notes li::before{content:"";position:absolute;inset:.65em auto auto 0;width:6px;height:6px;border-radius:50%;background:var(--red)}
 .notes p{max-width:66ch}
@@ -355,8 +356,8 @@ function makeOrder(C, D) {
   const hymn = s => {
     if (s.id) return /^t_|^pains$/.test(s.id) ? { id: s.id, of: `Тропар на ${s.label}` } : { id: s.id }; // the Menaion has one text for several saints
     const k = KIND[s.tr ?? s.kind];
-    if (k === KIND.slez) return { id: 'slez', name: s.name, cn: s.cn, of: `Тропар на ${s.label}` };
-    return { id: k[0], name: s.name, cn: s.cn, of: `Общ тропар за ${k[1]}, за ${s.label}`, g: 1 };
+    if (k === KIND.slez) return { id: 'slez', name: s.name, cn: s.cn, en: s.en, of: `Тропар на ${s.label}` };
+    return { id: k[0], name: s.name, cn: s.cn, en: s.en, of: `Общ тропар за ${k[1]}, за ${s.label}`, g: 1 };
   };
 
   return function order(iso) {
@@ -528,8 +529,8 @@ function makeOrder(C, D) {
         add(res);
         if (md === '01-05') add('eve_theo'); else if (within || stage === 'fore') add(stage === 'fore' ? md === '12-24' ? 'eve_nat' : 'fore_' + f : f);
         if (fathers) add('fathers');
-        if (p === -21) add({ id: 'slez', name: 'Йоане', cn: 'Иоанне', of: 'Тропар на преп. Йоан Лествичник' });
-        if (p === -14) add({ id: 'g_nun', name: 'Марийо', cn: 'Марие', of: 'Общ тропар за преподобна, за преп. Мария Египетска', g: 1 });
+        if (p === -21) add({ id: 'slez', name: 'Йоане', cn: 'Иоанне', en: 'John', of: 'Тропар на преп. Йоан Лествичник' });
+        if (p === -14) add({ id: 'g_nun', name: 'Марийо', cn: 'Марие', en: 'Mary', of: 'Общ тропар за преподобна, за преп. Мария Египетска', g: 1 });
         if (SPECIAL[sid]) add(SPECIAL[sid]);
         if (md === '09-01') add('indict', 'rejoice');
         if (md === '08-01') add('ex');
@@ -1020,22 +1021,32 @@ function markDrafts(text) {
   }
 }
 const gap = (...kids) => { gaps++; return el('p.lack.gap', el('strong', 'Липсва. '), kids); };
-const fill = (s, name) => name ? s.replace('(име)', name) : s.replace(/,? ?\(име\)/, '');
+const fill = (s, name) => name ? s.replace('(име)', name) : s.replace(/,? ?\(име\)/, ''), fillEn = (s, name) => name ? s.replace('(name)', name) : s.replace(/ ?\(name\)/, '');
 // A text in English under the Bulgarian one, for those who ask for it; by its side the word that it is a draft too, where the Bulgarian is not
 const english = s => { const p = el('p.tr', s); p.lang = 'en'; p.hidden = !opt.en; return p; };
 const EDITED = ['lat', 'sl', 'syn']; // sources whose Bulgarian is not a draft
 const englishDraft = () => { const s = el('span.ent', ' Английският превод е чернова.'); s.hidden = !opt.en; return s; };
+const slavonicIs = () => { const s = el('span.cst', ' Църковнославянският текст е от минея, триода или осмогласника.'); s.hidden = !opt.cs; return s; };
 // The switches for the other languages; en: the page has a text in English today
 const languages = (mk, legend, en) => el('fieldset', el('legend', legend),
-  mk('cs', 'църковнославянски', () => { document.querySelectorAll('.csd').forEach(x => { x.open = opt.cs; }); document.querySelectorAll('.tr[lang=cu]').forEach(x => { x.hidden = !opt.cs; }); }),
+  mk('cs', 'църковнославянски', () => { document.querySelectorAll('.csd').forEach(x => { x.open = opt.cs; }); document.querySelectorAll('.tr[lang=cu], .cst').forEach(x => { x.hidden = !opt.cs; }); }),
   en ? mk('en', 'английски, където го има', () => document.querySelectorAll('.tr[lang=en], .ent').forEach(x => { x.hidden = !opt.en; })) : null);
 function slavonic(t, cn) {
   if (!t.cs) return null;
   const from = t.o ?? t.s, d = el('details.csd', el('summary', 'Църковнославянски'), el('div.cs', list(t.cs).map(x => el('p', fill(x, cn)))),
-    t.o ? Object.assign(el('p.src', from === 'mn' ? 'Църковнославянски миней или триод' : `Часослов, 1996, с. ${t.op}`), { lang: 'bg' }) : null);
+    t.o ? Object.assign(el('p.src', from === 'mn' ? 'Църковнославянски миней, триод или осмогласник' : `Часослов, 1996, с. ${t.op}`), { lang: 'bg' }) : null);
   d.lang = 'cu'; d.firstChild.lang = 'bg'; d.open = opt.cs;
   return d;
 }
+
+// The parts of a hymn, each with its English under it. name, en: the saint's name in Bulgarian and in English
+function inParts(t, { name, en, mk = x => el('p', x) } = {}) {
+  const bg = list(t.bg), eng = list(t.eng ?? []).map(x => english(fillEn(x, en))), own = eng.length === bg.length;
+  return [bg.map((x, i) => [mk(fill(x, name), i), own ? eng[i] : null]), own ? null : eng];
+}
+const sourceLine = t => el('p.src', source(t), t.eng && EDITED.includes(t.s) ? [t.x?.endsWith('.') ? null : '.', englishDraft()] : null);
+// A hymn of Fr. Ivan Latkovski's books that is not among our texts: { bg, f, p } with the two other languages { cs, eng, o, op }
+const his = (title, t, note) => { const h = { s: 'lat', ...t }; return [title && el('h3', title, t.g ? `, глас ${t.g}` : ''), inParts(h), note, sourceLine(h), slavonic(h)]; };
 
 // The dismissal of a feast or of Holy Week, in the place of the ordinary one: the Bulgarian text, the English, the source, the Slavonic
 const festalKids = t => { last = null; return [el('h3', t.h), step('Свещеник', el('p', t.bg)), english(t.en), el('p.src', source(t), t.n ? `. ${t.n}` : ''), slavonic(t)]; };
@@ -1070,10 +1081,9 @@ function paragraphs(text, size = 550) {
 }
 
 
-function hymn(title, id, { name, cn, note, tone = true } = {}) {
+function hymn(title, id, { name, cn, en, note, tone = true } = {}) {
   const t = TX.get(id);
-  return [el('h3', title, tone && t.t ? `, глас ${t.t}` : ''), list(t.bg).map(x => el('p', fill(x, name))), t.eng ? english(t.eng) : null, note ? el('p.cue', note) : null,
-    el('p.src', source(t), t.eng && EDITED.includes(t.s) ? ['.', englishDraft()] : null), slavonic(t, cn ?? name)];
+  return [el('h3', title, tone && t.t ? `, глас ${t.t}` : ''), inParts(t, { name, en }), note ? el('p.cue', note) : null, sourceLine(t), slavonic(t, cn ?? name)];
 }
 
 const verseLine = x => el('p', el('span.cue', 'Стих: '), x);
@@ -1186,14 +1196,14 @@ function troparia(r, h, i) {
     const t = TX.get(x.lent.id), vs = x.lent.verses.map(v => H.verses[v]);
     return [...hymn(t.of, t.id), vs.flatMap(v => [verseLine(v.bg), also(v), el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))]), el('p.src', `Припеви: Псалом ${vs.map(v => v.r).join(' и ')}, `, source({ s: 'ps' }, true), '.'), glory('both'), ...theotokion(h)];
   }
-  if (r.royal === 'friday') return [glory('gl'), ...own(`Тропар на ${FEM[h]} час`, { ...ROYAL.friday.h[i].tro, f: 'cveten' }), glory('now'), ...theotokion(h)];
+  if (r.royal === 'friday') return [glory('gl'), ...his(`Тропар на ${FEM[h]} час`, { ...ROYAL.friday.h[i].tro, f: 'cveten' }), glory('now'), ...theotokion(h)];
   return [r.tro.flatMap((q, n) => [n === r.tro.length - 1 ? glory('gl') : null, ...trop(q)]), glory('now'), ...theotokion(h)];
 }
-// The kontakion as words, title and source: { title, g, bg, … } from our texts, or from the books for the Hours
+// The kontakion from our texts, or from the books for the Hours: Fr. Ivan Latkovski's Bulgarian with the two other languages
 function kontakion(k) {
-  if (k.yp) return own('Ипакои', { ...H.yp[k.yp], g: k.yp });
+  if (k.yp) return his('Ипакои', { ...H.yp[k.yp], g: k.yp });
   const t = H.kon[k.id]; // first here: there the same name is the troparion's
-  return t ? own(t.n, t) : hymn(TX.get(k.id).of, k.id);
+  return t ? his(t.n, t) : hymn(TX.get(k.id).of, k.id);
 }
 const prayers = (h, r) => { // the troparia of the Book of Hours after the Trisagion
   if (h === 1) { const t = H.kon1[cross(r) ? 'cross' : 'theotokos']; return [el('p', t.bg), also(t), el('p.src', syn(t.p), '.', englishDraft())]; }
@@ -1208,7 +1218,7 @@ function lacking(r) {
 }
 function kontakia(r, h) {
   if (r.kind === 'lent') return [el('h3', h === 1 ? cross(r) ? 'Вместо кондак: на светия Кръст' : 'Вместо кондак: на Пресвета Богородица' : `Тропари на ${FEM[h]} час`), ...prayers(h, r)];
-  if (r.royal === 'friday') return own('Кондак', { ...ROYAL.friday.h[HOURS.indexOf(h)].kon, f: 'cveten' });
+  if (r.royal === 'friday') return his('Кондак', { ...ROYAL.friday.h[HOURS.indexOf(h)].kon, f: 'cveten' });
   if (r.kon.lack) return [el('h3', 'Кондак'), lacking(r),
     el('details', el('summary', 'Какво дава Часословът за дните без кондак'), el('div', prayers(h, r)))];
   return kontakion(r.kon);
@@ -1406,14 +1416,14 @@ function notes(r) {
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
     el('li', 'Псалмите са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия. Църковнославянският им текст е от часослова, триода и минея в сайта azbyka.ru.'),
     el('li', 'Английският превод на псалмите и молитвите е чернова от изкуствен интелект (Claude), направена от църковнославянския текст. Не е преглеждан от човек.'),
-    el('li', 'Кондаците и тропарите, за които няма превод на съвременен български, са от църковнославянския миней и Общия миней, в сайта azbyka.ru (московски издания). За тях има три езика: църковнославянски, български и английски.'),
+    el('li', 'Кондаците и тропарите, за които няма превод на съвременен български, са от църковнославянския миней и Общия миней, в сайта azbyka.ru (московски издания). Останалите са на български в превода на свещ. Иван Латковски, а църковнославянският и английският текст до тях са от същите църковнославянски книги; английският е чернова.'),
     el('li', 'Повечето тропари, част от кондаците, ипакоите, пасхалните часове и стихирите на Царските часове са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
     el('li', 'Четивата от Стария завет – на Царските часове и на шестия час във Великия пост – са от ', link(SYNOD1935, 'Паримийника на Св. Синод'), ', София, 1935 г., дума по дума, в днешен правопис. Църковнославянският им текст е от минея и триода в сайта azbyka.ru (московски издания). От триода са и тропарите и прокимените във Великия пост, а българските думи на прокимените са от Псалтира, 2011 г. Английският превод е чернова от изкуствен интелект (Claude).'),
     el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Апостолът е от „Апостол“, 1926 г., в днешен правопис.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'За всеки ден от 1970 до 2099 г. часовете имат текстовете си на съвременен български. Ако все пак някой липсва, на мястото му има бележка „Липсва“.'),
-    el('li', 'Още не всичко е на три езика. Само на български са катизмите, апостолите, евангелията, а на Царските часове и стихирите и прокимените. Част от тропарите и кондаците нямат църковнославянски или английски текст.')),
+    el('li', 'Още не всичко е на три езика. Само на български са катизмите, апостолите, евангелията, а на Царските часове и стихирите и прокимените. За кондаците на св. Харалампий, св. Нектарий Егински и св. Спиридон (12 декември) не намерихме църковнославянски текст със същите думи, затова английският им превод е по българския.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
     el('li', 'Молитвите, които се повтарят на всеки час, са изцяло само първия път. После са затворени и се отварят с докосване.')));
