@@ -161,6 +161,7 @@ header nav{display:flex;gap:20px;font-weight:600}
 #tipik h3{font-size:1.3125rem;margin:18px 0 6px}#tipik p{max-width:66ch;font-size:1rem;line-height:1.5}#tipik p+p{margin-top:.6em}
 .sum dd ul{display:grid;gap:2px}
 .day>details:first-child{margin-top:-6px}
+.st .tr{margin-top:.5em;padding-inline-start:1.25rem;font-size:1.0625rem;font-weight:400;color:var(--soft)}.st .tr+p:not(.tr){margin-top:.9em}
 </style>
 </head>
 <body>
@@ -1514,7 +1515,22 @@ const TONE = {}, SVC = {}, KATH = {}, RULE = {}, NEW = {}, OCT = {}, THEO = {}, 
 opt.vigil = store.get('vigil') === '1'; opt.ninth = store.get('ninth') === '1';
 const COUNT1 = ['', 'една', 'две', 'три', 'четири', 'пет', 'шест', 'седем', 'осем', 'девет', 'десет', 'единадесет', 'дванадесет'];
 const GLORY = 'Слава на Отец и Син и Свети Дух', NOW = 'сега, и винаги, и във вечни векове. Амин.';
-const glory = s => el('p.resp.glory', { gl: `${GLORY}.`, now: `И ${NOW}`, both: `${GLORY}, и ${NOW}` }[s]);
+const glory = s => [el('p.resp.glory', { gl: `${GLORY}.`, now: `И ${NOW}`, both: `${GLORY}, и ${NOW}` }[s]), also(s === 'both' ? 'glory' : s)];
+// The fixed prayers and verses in the two other languages, by their names in FIXED.pr (languages.mjs); answer: the name of what the singers answer
+const also = (id, answer) => {
+  const x = FIXED.pr[id], a = FIXED.pr[answer];
+  if (!x || answer && !a) throw new Error(`no prayer ${id} ${answer ?? ''}`);
+  return Object.entries(LANGS).filter(l => x[l[1]]).map(([lang, k]) => other(lang, a ? [x[k] + ' ', el('b', a[k])] : x[k]));
+};
+const say = (who, words, id, cls) => step(who, [el('p', words), also(id)], cls);
+const risenHymn = () => [el('p.resp', PASCHAL()), also('p_risen')], paschalLine = (x, i) => [verseLine(x), also(`p_v${i + 1}`)];
+// A step of the fixed text with its other languages; a long psalm has its verses in parts
+function fixedText(x) {
+  if (x.parts) { const n = step(x.w, x.parts.map(([bg, id]) => [el('p', bg), also(id)])); n.classList.remove('choir'); return n; }
+  const n = read(plain(x), x);
+  if (x.l) n.lastChild.append(...also(x.l, x.al));
+  return n;
+}
 const fresh = (r, ...keys) => r.svc.some(s => !s.leave && keys.includes(s.key));
 const paschal = r => r.bright || r.p === 38; // the leave-taking of Pascha is served as in Bright Week
 const saintsOf = r => r.st.join('; ');
@@ -1616,7 +1632,8 @@ function lordGroups(r) { // the hymns in their places, put together by whose the
   return out;
 }
 // The verse sung before the n-th hymn from the start when there are m of them
-const placeOf = (m, n) => FIXED.places[10 - m + n]?.[1];
+const placeLine = (m, n) => { const x = FIXED.places[10 - m + n]; return x ? [verseLine(x[1]), also(x[2])] : null; };
+const weekLine = i => [verseLine(FIXED.apost.week[i]), also(FIXED.apost.l[i])]; // before the aposticha on weekdays
 const firstWords = s => `${s.split(/\s+/).slice(0, 5).join(' ').replace(/[,.:;–-]+$/, '')}…`;
 // Beside the hymns of a feast that is still being kept, when the book of the day has some of its own
 const NEAROWN = {
@@ -1625,15 +1642,15 @@ const NEAROWN = {
 };
 function stichera(r) {
   const m = r.lord.length, box = [];
-  box.push(el('details', el('summary', 'Стиховете преди стихирите'), el('div', FIXED.verses.map(v => el('p', v[1])), FIXED.places.slice(0, 10 - m).map(v => el('p', v[1])), el('p.src', 'Служебник, 2022, с. 9–12'))));
+  box.push(el('details', el('summary', 'Стиховете преди стихирите'), el('div', [...FIXED.verses, ...FIXED.places.slice(0, 10 - m)].map(v => [el('p', v[1]), also(v[2])]), el('p.src', 'Служебник, 2022, с. 9–12'))));
   if (r.say) box.push(el('p.cue', r.say));
   const places = i => i ? null : el('p.cue', `Пеят се ${COUNT1[m]} стихири между последните ${COUNT1[Math.min(m, 10)]} стиха.`);
-  const ofWeek = (g, last) => [...g.h.flatMap(x => { const t = weekly(r, x.week)[x.of ?? 'l'][x.i]; return [verseLine(placeOf(m, x.n)), ...(x.again || t.bg === last ? [el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))] : three(t)), (last = t.bg, null)]; }), el('p.src', slav(weekly(r, g.h[0].week).l[g.h[0].i], 'октоих'))];
+  const ofWeek = (g, last) => [...g.h.flatMap(x => { const t = weekly(r, x.week)[x.of ?? 'l'][x.i]; return [placeLine(m, x.n), ...(x.again || t.bg === last ? [el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))] : three(t)), (last = t.bg, null)]; }), el('p.src', slav(weekly(r, g.h[0].week).l[g.h[0].i], 'октоих'))];
   for (const [i, g] of lordGroups(r).entries()) {
     if (g.men) {
       const model = whose(g.h[0].m).m;
       box.push(el('h3', one(g.h.length, g.name), `, глас ${g.t}`), places(i), model && g.h[0].m[6] === 'l' ? el('p.cue', `Подобен: „${model.replace(/[!,]$/, '')}“.`) : null);
-      for (const x of g.h) { const t = menaion(x.m); box.push(verseLine(placeOf(m, x.n)), ...(x.again ? [el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))] : three(t))); }
+      for (const x of g.h) { const t = menaion(x.m); box.push(placeLine(m, x.n), ...(x.again ? [el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))] : three(t))); }
       box.push(el('p.src', sourceOf([...new Set(g.h.map(x => menaion(x.m)))])));
       continue;
     }
@@ -1645,14 +1662,14 @@ function stichera(r) {
     }
     if (g.lack) {
       const n = g.h.length, of = g.lack === 'от минея' && r.st.length ? `: ${saintsOf(r)}` : '';
-      box.push(el('h3', cap(`${n > 1 ? `${COUNT1[n]} стихири` : 'една стихира'} ${g.lack}`)), gap(`Нямаме ${n > 1 ? 'ги' : 'я'} на съвременен български${of}.${g.lack === 'от минея' && r.trop.feast?.length && !r.christ && lordGroups(r).length === 1 ? ' Около празника част от тях са на самия празник.' : ''}`), el('details', el('summary', n > 1 ? 'Стиховете между тях' : 'Стихът преди нея'), el('div', g.h.map(x => verseLine(placeOf(m, x.n))), el('p.src', 'Служебник, 2022, с. 11–12'))));
+      box.push(el('h3', cap(`${n > 1 ? `${COUNT1[n]} стихири` : 'една стихира'} ${g.lack}`)), gap(`Нямаме ${n > 1 ? 'ги' : 'я'} на съвременен български${of}.${g.lack === 'от минея' && r.trop.feast?.length && !r.christ && lordGroups(r).length === 1 ? ' Около празника част от тях са на самия празник.' : ''}`), el('details', el('summary', n > 1 ? 'Стиховете между тях' : 'Стихът преди нея'), el('div', g.h.map(x => placeLine(m, x.n)), el('p.src', 'Служебник, 2022, с. 11–12'))));
       continue;
     }
     const cue = g.s ? [g.s.m ? `по напева „${g.s.m}“` : '', g.s.s ? 'самогласни' : '', g.s.b].filter(Boolean).join(', ') : '';
     box.push(el('h3', one(g.h.length, g.name), g.t ? `, глас ${g.t}` : ''), places(i), cue ? el('p.cue', cap(cue) + '.') : null, r.nearOwn && g.h[0].k === r.near ? el('p.cue', NEAROWN[r.nearOwn]) : null);
     for (const x of g.h) {
       const t = g.get(x), own = [t.g && t.g !== g.t ? `глас ${t.g}` : '', t.w && t.w !== g.s?.w ? t.w : '', t.b && t.b !== g.s?.b ? t.b : ''].filter(Boolean).join(', ');
-      box.push(verseLine(placeOf(m, x.n)), x.again ? el('p', firstWords(t.bg ?? t.t), el('span.cue', ' (повтаря се)')) : el('p.hymn', own ? el('span.cue', cap(own) + '. ') : null, t.bg ?? t.t));
+      box.push(placeLine(m, x.n), x.again ? el('p', firstWords(t.bg ?? t.t), el('span.cue', ' (повтаря се)')) : el('p.hymn', own ? el('span.cue', cap(own) + '. ') : null, t.bg ?? t.t));
     }
     box.push(el('p.src', latin(g.book, g.h.map(g.get))));
   }
@@ -1672,7 +1689,7 @@ function prokeimenon(r) {
   if (k.great) return great(k.great);
   if (k.alleluia) return [el('h3', `Вместо прокимен${r.rest ? `, глас ${menaion(r.rest[0]).t}` : ''}`), el('p.resp', ALL), ...(r.rest ? [...r.rest.flatMap(verse3), el('p.src', slav(menaion(r.rest[0]), 'триод'))] : []), el('p.cue', 'Така е на вечернята срещу Задушница.')];
   const q = FIXED.prokeimena[k.day];
-  return [el('h3', `Прокимен, глас ${q.t}`), el('p.resp', q.bg[0]), q.bg.slice(1).map(verseLine), el('p.src', `Служебник, 2022, с. ${q.p}`)];
+  return [el('h3', `Прокимен, глас ${q.t}`), el('p.resp', q.bg[0]), also(q.l[0]), q.bg.slice(1).map((x, i) => [verseLine(x), also(q.l[i + 1])]), el('p.src', `Служебник, 2022, с. ${q.p}`)];
 }
 const FEAST_OT = {
   '12-25': [['Битие 1:1–13', 'ot_nat_gen'], 'nat1', ['Исаия 11:1–10', 'ot_nat_isa'], 'nat2', ['Исаия 7:10–16; 8:1–4, 8–10', 'ot_nat3']],
@@ -1734,7 +1751,7 @@ function group(s, g, title, verse = () => null) {
 // The troparia of the saints with a service of their own, at the end of Vespers in Bright Week; the lesser saints wait until it is over
 function guests(r) {
   const own = r.trop.list?.filter(q => q.id !== 'slez' && q.id !== 'pains' && (!/^[gt]_/.test(q.id) || q.name === 'Якове')) ?? [];
-  return own.length ? [el('p.cue', 'След „Христос възкръсна“ се пее:'), ...own.flatMap(q => trop(q)), el('h3', 'Христос възкръсна, глас 5'), el('p.resp', PASCHAL()), el('p.cue', 'Веднага след него е отпустът.')] : [];
+  return own.length ? [el('p.cue', 'След „Христос възкръсна“ се пее:'), ...own.flatMap(q => trop(q)), el('h3', 'Христос възкръсна, глас 5'), risenHymn(), el('p.cue', 'Веднага след него е отпустът.')] : [];
 }
 function aposticha(r) {
   const a = r.apost;
@@ -1745,25 +1762,25 @@ function aposticha(r) {
   if (a.tr) { // of the Triodion: the sticheron of the day twice, or two of them, and the one of the martyrs
     const S = SAINT[a.tr], hs = [S.a1, S.a2 ?? S.a1, S.am], same = hs.every(t => t.t === S.a1.t);
     return [el('h3', `Стиховни стихири от триода${same ? `, глас ${S.a1.t}` : ''}`), a.say ? el('p.cue', 'Службата тази вечер е на светиите, но минеят няма техни стиховни стихири и взема тези от триода. „Слава“ след тях е на светиите.') : null, el('p.cue', S.a2 ? 'Третата стихира е на мъчениците.' : 'Първата стихира се пее два пъти. След нея е стихирата на мъчениците.'),
-      ...hs.flatMap((t, i) => [i ? verseLine(FIXED.apost.week[i - 1]) : null, same ? null : el('p.cue', `Глас ${t.t}.`), ...(i && t === hs[i - 1] ? [el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))] : three(t))]), el('p.src', slav(S.a1, 'триод'), '. Стихове: Служебник, 2022, с. 19'), ...ending(r, a, 'apost')];
+      ...hs.flatMap((t, i) => [i ? weekLine(i - 1) : null, same ? null : el('p.cue', `Глас ${t.t}.`), ...(i && t === hs[i - 1] ? [el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))] : three(t))]), el('p.src', slav(S.a1, 'триод'), '. Стихове: Служебник, 2022, с. 19'), ...ending(r, a, 'apost')];
   }
   if (a.pe) { // of the Pentecostarion, with verses of its own on some days
     const S = SAINT[a.pe], hs = [1, 2, 3, 4].map(i => S[`a${i}`]).filter(Boolean), same = hs.every(t => t.t === hs[0].t), vs = hs.map(t => t.v).filter(Boolean);
     return [el('h3', `Стиховни стихири от пентикостара${same ? `, глас ${hs[0].t}` : ''}`),
-      ...hs.flatMap((t, i) => [...(!i ? [] : a.verses ? verse3(a.verses[i - 1]) : [verseLine(t.v?.t ?? FIXED.apost.week[i - 1])]), same ? null : el('p.cue', `Глас ${t.t}.`), ...three(t)]),
+      ...hs.flatMap((t, i) => [...(!i ? [] : a.verses ? verse3(a.verses[i - 1]) : t.v ? [verseLine(t.v.t)] : weekLine(i - 1)), same ? null : el('p.cue', `Глас ${t.t}.`), ...three(t)]),
       el('p.src', sourceOf(hs), a.verses ? '' : ['. Стихове: '.slice(hs.every(t => t.lat) ? 1 : 0), vs.length ? [...new Set(vs.filter(v => v.d).map(v => `${v.r}, чернова на превод`)), `${[...new Set(vs.filter(v => !v.d).map(v => v.r))].join(' и ').replace(/(Псалом (\d+):\d+) и Псалом \2:/, '$1 и ')}, Псалтир, 2011`].join('; ') : 'Служебник, 2022, с. 19']), ...ending(r, a, 'apost')];
   }
   if (a.week !== undefined) {
     const O = weekly(r, a.week), hs = a.dead ? a.dead.map(i => O.a[i]) : a.week === 5 ? O.l.slice(a.from, a.from + 3) : O.a;
-    return [el('h3', `Стихири от октоиха, глас ${r.tone}`), a.dead ? el('p.cue', 'На мъчениците и за починалите.') : a.week === 5 ? el('p.cue', 'В петък вечер на стиховните се пеят трите стихири на мъчениците.') : null, ...hs.flatMap((t, i) => [...(!i ? [] : r.rest ? verse3(r.rest[i - 1]) : [verseLine(FIXED.apost.week[i - 1])]), ...(t.bg === hs[i - 1]?.bg ? [el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))] : three(t))]), el('p.src', slav(hs[0], 'октоих'), r.rest ? '. Стиховете са от триода' : '. Стихове: Служебник, 2022, с. 19'),
+    return [el('h3', `Стихири от октоиха, глас ${r.tone}`), a.dead ? el('p.cue', 'На мъчениците и за починалите.') : a.week === 5 ? el('p.cue', 'В петък вечер на стиховните се пеят трите стихири на мъчениците.') : null, ...hs.flatMap((t, i) => [...(!i ? [] : r.rest ? verse3(r.rest[i - 1]) : weekLine(i - 1)), ...(t.bg === hs[i - 1]?.bg ? [el('p', firstWords(t.bg), el('span.cue', ' (повтаря се)'))] : three(t))]), el('p.src', slav(hs[0], 'октоих'), r.rest ? '. Стиховете са от триода' : '. Стихове: Служебник, 2022, с. 19'),
       a.dead && a.gl?.m && menaion(a.gl.m).bg === hs.at(-1).bg ? el('p.cue', 'На този глас октоихът дава тук същата песен, която триодът поставя след нея на „Слава“.') : null,
       ...(a.extra ? [el('h3', `Стихира ${NEW.men.days[a.extra.slice(0, 5)].xw ?? whose(a.extra.replace(/a1$/, 'l1')).w}, глас ${menaion(a.extra).t}`), verseLine(menaion(a.extra).v.t), ...three(menaion(a.extra)), el('p.src', slav(menaion(a.extra), 'миней'))] : []),
       a.gl || a.both || a.full ? null : el('p.cue', 'Ако минеят има стиховна стихира или „Слава“ на светията, те се пеят след тези.'), ...ending(r, a.gl || a.both ? a : { gl: null, now: { week: a.week } }, 'apost')];
   }
-  if (a.lack) return [el('h3', 'Стиховни стихири'), gap(r.lentEnd || a.triod ? 'Те са в триода.' : r.w === 6 && !r.svc.some(s => !s.leave) ? 'Те са в октоиха, на гласа на седмицата.' : r.svc.some(s => !s.leave) ? 'Те са в минея за този ден.' : r.pentecostarion ? 'Те са в пентикостара за този ден.' : 'Те са в октоиха или в минея за този ден.'), el('details', el('summary', 'Стиховете между тях'), el('div', FIXED.apost.week.map(verseLine), el('p.src', 'Служебник, 2022, с. 19'))), ...(a.both ? ending(r, { both: a.both }, 'apost') : a.gl || a.now ? ending(r, { gl: a.gl, now: a.now }, 'apost') : [])];
+  if (a.lack) return [el('h3', 'Стиховни стихири'), gap(r.lentEnd || a.triod ? 'Те са в триода.' : r.w === 6 && !r.svc.some(s => !s.leave) ? 'Те са в октоиха, на гласа на седмицата.' : r.svc.some(s => !s.leave) ? 'Те са в минея за този ден.' : r.pentecostarion ? 'Те са в пентикостара за този ден.' : 'Те са в октоиха или в минея за този ден.'), el('details', el('summary', 'Стиховете между тях'), el('div', weekLine(0), weekLine(1), el('p.src', 'Служебник, 2022, с. 19'))), ...(a.both ? ending(r, { both: a.both }, 'apost') : a.gl || a.now ? ending(r, { gl: a.gl, now: a.now }, 'apost') : [])];
   if (a.pascha) {
     const t = TONE[r.tone].apost[0], P = NEW.pascha, vs = TX.get('fixed_pascha_v');
-    const box = [el('h3', `Възкресна стихира, глас ${r.tone}`), el('p.hymn', t.t), el('p.src', latin('octo', [t])), el('h3', 'Стихири на Пасха, глас 5'), P.slice(0, 4).flatMap((x, i) => [verseLine(vs.bg[i]), el('p.hymn', x.t)]), el('p.src', latin('cveten', P), '. Стихове: ', source(vs, true), '.')], last = P[4];
+    const box = [el('h3', `Възкресна стихира, глас ${r.tone}`), el('p.hymn', t.t), el('p.src', latin('octo', [t])), el('h3', 'Стихири на Пасха, глас 5'), P.slice(0, 4).flatMap((x, i) => [paschalLine(vs.bg[i], i), el('p.hymn', x.t)]), el('p.src', latin('cveten', P), '. Стихове: ', source(vs, true), '.')], last = P[4];
     if (a.gl) box.push(...ending(r, { gl: a.gl, now: a.now ?? { lack: 'Воскресения ден' } }, 'apost').slice(0, a.now ? undefined : -2));
     if (a.now && !a.gl) box.push(...ending(r, { gl: null, now: a.now }, 'apost'));
     else if (!a.now) { if (a.gl) gaps--; box.push(...glorious(a.gl ? 'now' : 'both', { bg: last.t, p: last.p }, { book: 'cveten', tone: 5 })); }
@@ -1822,14 +1839,14 @@ function read(n, x) {
   for (const r of n.querySelectorAll('.r')) if (/^Предначинателен псалом/.test(r.textContent)) r.className = 'n';
   return n;
 }
-const fixedStep = (id, i) => plain(FIXED.sections.find(s => s.id === id).steps[i]);
+const fixedStep = (id, i) => fixedText(FIXED.sections.find(s => s.id === id).steps[i]);
 function lentEnd(r) {
   const T = id => [...hymn(TX.get(id).of, id)], bow = n => el('p.cue', n), E = TX.get('ephrem'), sun = r.w === 1;
   last = null;
   return [...T('lent_1'), bow('Земен поклон.'), ...T('lent_2'), bow('Земен поклон.'), glory('gl'), ...T('lent_3'), bow('Земен поклон.'), glory('now'), ...T('lent_4'), bow('Без поклон.'),
-    el('h3', 'След тропарите'), step('Четец', el('p', 'Господи, помилуй!', el('span.n', ' (четиридесет пъти)'))), step('Четец', el('p', `${GLORY}, и ${NOW}`)), fixedStep('otpust', 6), step('Четец', el('p', 'В името Господне благослови, отче!')),
-    step('Свещеник', el('p', 'Христос е нашият Бог, Който е благословен всякога, сега и винаги, и във вечни векове.')), step('Четец', el('p', 'Амин.')), fixedStep('otpust', 4),
-    el('h3', 'Молитва на св. Ефрем Сирин'), E.bg.flatMap(x => [el('p.resp', x), el('p.cue', 'Земен поклон.')]), el('p.src', source(E)),
+    el('h3', 'След тропарите'), say('Четец', ['Господи, помилуй!', el('span.n', ' (четиридесет пъти)')], 'mercy'), say('Четец', `${GLORY}, и ${NOW}`, 'glory'), fixedStep('otpust', 6), say('Четец', 'В името Господне благослови, отче!', 'bless'),
+    say('Свещеник', 'Христос е нашият Бог, Който е благословен всякога, сега и винаги, и във вечни векове.', 'v_blessed'), step('Четец', el('p', 'Амин.')), fixedStep('otpust', 4),
+    el('h3', 'Молитва на св. Ефрем Сирин'), E.bg.flatMap((x, i) => [el('p.resp', x), also(`ephrem${i + 1}`), el('p.cue', 'Земен поклон.')]), el('p.src', source(E)),
     sun ? el('p.cue', `Веднага след молитвата е отпустът.${r.p === -48 ? ' След него всички си искат прошка един от друг.' : ''}`) : r.p < -48 ? null : el('p.cue', 'Когато вечернята е сутрин заедно с часовете и няма Преждеосвещена литургия, след молитвата се чете „Свети Боже“ до „Отче наш“, „Господи, помилуй“ дванадесет пъти, „Да бъде благословено името Господне“ три пъти и псалом 33, и тогава е отпустът.'),
     ...(r.icons ? [el('p.cue', `Докато всички целуват иконите, се пее този богородичен, глас ${menaion(r.icons).t}:`), ...three(menaion(r.icons)), el('p.src', slav(menaion(r.icons), 'миней'))] : []), el('p.src', 'Редът е по Часослова, 1996, с. 146–148.')];
 }
@@ -1838,18 +1855,18 @@ const risen = (w, p, md) => w === 0 && ![-7, 49].includes(p) && !['12-25', '01-0
 function dismissal(r) {
   const own = festal({ md: r.d.slice(5), p: r.p, w: r.w, tro: order(r.d).tro, at: 'evening' }, saintsOf(r).replace(/ \([^)]*\)/g, ''));
   if (own) return { st: [el('div.day', festalKids(own))] };
-  let s = FIXED.dismissal[1].replace(/ \(имената на светиите на деня\), чиято памет честваме,/, r.st.length ? `, ${saintsOf(r).replace(/ \([^)]*\)/g, '')}, чиято памет честваме,` : '');
-  if (paschal(r)) s = s.replace('Христос, истинският наш Бог,', 'Христос, истинският наш Бог, Който възкръсна от мъртвите, като със смърт смъртта потъпка и на ония, които са в гробовете, живот подари,');
-  else if (risen(r.w, r.p, r.d.slice(5))) s = 'Възкръсналият от мъртвите ' + s;
+  let id = 'v_dismissal', s = FIXED.dismissal[1].replace(/ \(имената на светиите на деня\), чиято памет честваме,/, r.st.length ? `, ${saintsOf(r).replace(/ \([^)]*\)/g, '')}, чиято памет честваме,` : '');
+  if (paschal(r)) s = s.replace('Христос, истинският наш Бог,', 'Христос, истинският наш Бог, Който възкръсна от мъртвите, като със смърт смъртта потъпка и на ония, които са в гробовете, живот подари,'), id += '_pascha';
+  else if (risen(r.w, r.p, r.d.slice(5))) s = 'Възкръсналият от мъртвите ' + s, id += '_sunday';
   if (s.includes('(')) throw new Error('dismissal');
-  return { st: [step('Свещеник', el('p', s))] };
+  return { st: [say('Свещеник', s, r.st.length ? id + '_saints' : id)] };
 }
 
 /* ---- the parts in their places ---- */
 const SLOTS = {
   start(r) {
-    if (paschal(r)) return [el('h3', 'Христос възкръсна, глас 5'), el('p.resp', PASCHAL()), el('p.cue', 'Пее се десет пъти, както на пасхалната утреня: свещеникът го започва, а след всеки стих певците го пеят цял.'), TX.get('fixed_pascha_v').bg.map(verseLine), glory('gl'), glory('now'), el('p.cue', 'Накрая свещеникът го пее още веднъж, а певците го довършват. След него веднага е великата ектения.'), el('p.src', source(TX.get('pascha')), '. Стихове: ', source(TX.get('fixed_pascha_v'), true), '.')];
-    if (r.christ) return [el('h3', 'Христос възкръсна, глас 5'), el('p.resp', PASCHAL()), el('p.cue', 'Свещеникът го пее веднъж, а певците – два пъти. След него направо се чете псалом 103, без „Дойдете да се поклоним“. Така е до отданието на Пасха.'), el('p.src', source(TX.get('pascha')))];
+    if (paschal(r)) return [el('h3', 'Христос възкръсна, глас 5'), risenHymn(), el('p.cue', 'Пее се десет пъти, както на пасхалната утреня: свещеникът го започва, а след всеки стих певците го пеят цял.'), TX.get('fixed_pascha_v').bg.map(paschalLine), glory('gl'), glory('now'), el('p.cue', 'Накрая свещеникът го пее още веднъж, а певците го довършват. След него веднага е великата ектения.'), el('p.src', source(TX.get('pascha')), '. Стихове: ', source(TX.get('fixed_pascha_v'), true), '.')];
+    if (r.christ) return [el('h3', 'Христос възкръсна, глас 5'), risenHymn(), el('p.cue', 'Свещеникът го пее веднъж, а певците – два пъти. След него направо се чете псалом 103, без „Дойдете да се поклоним“. Така е до отданието на Пасха.'), el('p.src', source(TX.get('pascha')))];
     return null;
   },
   kathisma(r) {
@@ -1868,7 +1885,7 @@ const SLOTS = {
 function changed(r, id, i, x) {
   const alt = (who, ...t) => step(who, el('p', t), '.alt');
   if (id === 'nachalo') {
-    if (paschal(r) && i === 1) return [alt('Свещеник', 'Слава на светата единосъщна, животворяща и неразделна Троица всякога, сега и винаги, и във вечни векове.')];
+    if (paschal(r) && i === 1) return [say('Свещеник', 'Слава на светата единосъщна, животворяща и неразделна Троица всякога, сега и винаги, и във вечни векове.', 'v_trinity', '.alt')];
     if (paschal(r) && i > 2) return [];
     if (x.g && (opt.ninth || r.christ) || r.christ && i >= 14 && i <= 16) return [];
     if (x.k === 'king' && r.p > 38 && r.p <= 49) return [];
@@ -1880,11 +1897,11 @@ function changed(r, id, i, x) {
   if (paschal(r)) {
     const p = PASCHAL(), half = p.indexOf(' и на тия');
     if (i < 7 || i === 8 || i === 10) return [];
-    if (i === 7) return [alt('Свещеник', p.slice(0, half) + '…')];
-    if (i === 9) return [alt('Певец', `…${p.slice(half + 1)}`)];
-    if (i === 12) return [alt('Свещеник', el('span.r', 'осенява с кръста и казва: '), 'Христос възкръсна!', el('span.n', ' (три пъти)')), alt('Певец', 'Наистина възкръсна!', el('span.n', ' (три пъти)')), alt('Свещеник', p)];
-    if (i === 13) { const t = TX.get('pascha_end'); last = null; return [step('Певец', el('p', t.bg), '.alt'), el('div.day', el('p.src', 'Краят на пасхалния отпуст: ', source(t, true), '.'), slavonic(t))]; }
-  } else if (r.christ && i === 12) return [alt('Свещеник', PASCHAL()), alt('Певец', 'Амин.')];
+    if (i === 7) return [say('Свещеник', p.slice(0, half) + '…', 'p_half1', '.alt')];
+    if (i === 9) return [say('Певец', `…${p.slice(half + 1)}`, 'p_half2', '.alt')];
+    if (i === 12) return [say('Свещеник', [el('span.r', 'осенява с кръста и казва: '), 'Христос възкръсна!', el('span.n', ' (три пъти)')], 'p_greet', '.alt'), say('Певец', ['Наистина възкръсна!', el('span.n', ' (три пъти)')], 'p_answer', '.alt'), say('Свещеник', p, 'p_risen', '.alt')];
+    if (i === 13) { const t = TX.get('pascha_end'); last = null; return [say('Певец', t.bg, 'p_end', '.alt'), el('div.day', el('p.src', 'Краят на пасхалния отпуст: ', source(t, true), '.'))]; }
+  } else if (r.christ && i === 12) return [say('Свещеник', PASCHAL(), 'p_risen', '.alt'), alt('Певец', 'Амин.')];
   else if (r.christ && i === 13) return [];
   return null;
 }
@@ -1918,7 +1935,7 @@ function render(r) {
   for (const s of all) {
     const sec = el('section', el('h2', s.title), s.cue ? el('p.lead', s.cue) : null); sec.id = s.id; last = null;
     for (const [i, x] of s.steps.entries()) {
-      if (!x.slot) { const c = changed(r, s.id, i, x); sec.append(...(c ?? [read(plain(x), x)])); continue; }
+      if (!x.slot) { const c = changed(r, s.id, i, x); sec.append(...(c ?? [fixedText(x)])); continue; }
       const b = SLOTS[x.slot](r);
       if (!b) continue;
       if (b.cue) { sec.append(el('p.lead', b.cue)); continue; }
@@ -1980,7 +1997,7 @@ function options(r) {
     const l = el('label', i, el('span', label)); l.htmlFor = id; return l;
   }, again = id => async () => { const y = $(id).getBoundingClientRect().top; await show(cur, true); scrollBy(0, $(id).getBoundingClientRect().top - y); $(id).focus({ preventScroll: true }); };
   return el('div.opts', mk('priest', 'Покажи и тихите молитви и указанията за свещеника', again('priest')),
-    languages(mk, 'Покажи песните и четивата и на', true), paschal(r) || r.christ ? null : mk('ninth', 'Преди вечернята е четен Девети час', again('ninth')),
+    languages(mk, 'Покажи текстовете и на', true), paschal(r) || r.christ ? null : mk('ninth', 'Преди вечернята е четен Девети час', again('ninth')),
     r.litiya ? mk('vigil', 'Вечернята е част от бдение, с лития и петохлебие', again('vigil')) : null);
 }
 // The Typikon's own words, so that everyone can check the order. *Words between stars* are first words of hymns.
@@ -2019,6 +2036,7 @@ function notes(r) {
   const from = el('h3', 'Откъде са текстовете'); from.id = 'iztochnici';
   s.append(from, el('p', 'Източникът стои и под всяка песен и всяко четиво. Правата върху преводите са на техните автори и издатели. Ако сте един от тях и искате промяна, ', link('#otzivi', 'пишете ни'), '.'), el('ul',
     el('li', 'Постоянната част на вечернята, прокимените за дните от седмицата и стиховете между стихирите са от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г.'),
+    el('li', 'Църковнославянските молитви, ектении и стихове са от Часослова, Постния триод и Служебника (московски издания) на ', link('https://azbyka.ru/bogosluzhenie/', 'azbyka.ru'), '. Молитвите, които са и в Часослова на Св. Синод от 1996 г., са сравнени с него, а „Небесный Царю“ е по него. Прошенията за страната, за митрополита и за светиите са на места по-различни от българските. Английският превод на постоянната част е чернова, направена от изкуствен интелект (Claude) от църковнославянски.'),
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
     el('li', 'Стихирите за осемте гласа и за 75 празника и недели са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
     el('li', 'Песните за обикновените дни от седмицата са преведени от изкуствен интелект (Claude) на български и на английски, чернова, от църковнославянския Октоих (Москва, 1981 г.), а богородичните след тропара – от Часослова. Църковнославянският текст е от ', link('https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/', 'библиотеката на azbyka.ru'), '. Щом се появи одобрен български превод, той ще ги замени.'),
@@ -2033,7 +2051,7 @@ function notes(r) {
     el('li', 'Църковнославянските паримии и молитви са от московските издания на минея, триода и пентикостара в същата ', link('https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/', 'библиотека'), '. Те следват гръцката Библия, затова на места се различават от българския превод. Английският превод е направен от изкуствен интелект (Claude) от църковнославянски и е чернова.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'За всяка вечер от 1970 до 2099 г. вечернята има текстовете си на съвременен български. Ако все пак някой липсва, на мястото му има бележка „Липсва“.'),
-    el('li', 'Още не всичко е на три езика. Постоянната част, псалмите и повечето песни на свещ. Иван Латковски са само на български.')),
+    el('li', 'Още не всичко е на три езика. Катизмите, великите и великопостните прокимени, евангелията, апостолите и повечето песни на свещ. Иван Латковски са само на български. Второто прошение на литията е само в българския Служебник и няма църковнославянски текст. На отпуста светиите на деня са по име само на български.')),
     el('h3', 'Какво е добавено и поправено'), el('ul',
     el('li', 'Редът за всяка вечер се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
     el('li', 'Отговорите на певеца в ектениите са добавени, защото Служебникът не ги повтаря навсякъде.'),
