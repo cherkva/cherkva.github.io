@@ -106,6 +106,7 @@ h1{font-size:clamp(2.125rem,1.4rem + 2.6vw,3.25rem)}
 .choir p,.a{font-weight:600}
 .a{margin-top:.15em}
 .h p{color:var(--ink);background:none}
+.st .tr{margin-top:.5em;padding-inline-start:1.25rem;font-size:1.0625rem;font-weight:400;color:var(--soft)}.st .tr+p:not(.tr){margin-top:.9em}
 .people .h,.people .r{display:none}
 .h>div{border:1px solid var(--line);border-radius:4px;padding:10px 14px}
 .alt>div{background:var(--day);border-radius:4px;padding:8px 14px;margin-left:-14px}.alt>b{padding-top:8px}
@@ -161,7 +162,6 @@ header nav{display:flex;gap:20px;font-weight:600}
 #tipik h3{font-size:1.3125rem;margin:18px 0 6px}#tipik p{max-width:66ch;font-size:1rem;line-height:1.5}#tipik p+p{margin-top:.6em}
 .sum dd ul{display:grid;gap:2px}
 .day>details:first-child{margin-top:-6px}
-.st .tr{margin-top:.5em;padding-inline-start:1.25rem;font-size:1.0625rem;font-weight:400;color:var(--soft)}.st .tr+p:not(.tr){margin-top:.9em}
 .text h3+.st{margin-top:.3em}
 .text>section>h3{margin-top:1.6em}
 .next{margin-top:1.6em;font-weight:600}
@@ -1696,6 +1696,7 @@ const gap = (...kids) => { gaps++; return el('p.lack.gap', el('strong', 'Лип�
 const fill = (s, name) => name ? s.replace('(име)', name) : s.replace(/,? ?\(име\)/, '');
 // A text in English under the Bulgarian one, for those who ask for it; by its side the word that it is a draft too, where the Bulgarian is not
 const english = s => { const p = el('p.tr', s); p.lang = 'en'; p.hidden = !opt.en; return p; };
+const EDITED = ['lat', 'sl', 'syn']; // sources whose Bulgarian is not a draft
 const englishDraft = () => { const s = el('span.ent', ' Английският превод е чернова.'); s.hidden = !opt.en; return s; };
 // The switches for the other languages; en: the page has a text in English today
 const languages = (mk, legend, en) => el('fieldset', el('legend', legend),
@@ -1745,7 +1746,7 @@ function paragraphs(text, size = 550) {
 function hymn(title, id, { name, cn, note, tone = true } = {}) {
   const t = TX.get(id);
   return [el('h3', title, tone && t.t ? `, глас ${t.t}` : ''), list(t.bg).map(x => el('p', fill(x, name))), t.eng ? english(t.eng) : null, note ? el('p.cue', note) : null,
-    el('p.src', source(t), t.eng && t.s === 'lat' ? ['.', englishDraft()] : null), slavonic(t, cn ?? name)];
+    el('p.src', source(t), t.eng && EDITED.includes(t.s) ? ['.', englishDraft()] : null), slavonic(t, cn ?? name)];
 }
 
 const verseLine = x => el('p', el('span.cue', 'Стих: '), x);
