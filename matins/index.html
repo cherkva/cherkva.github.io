@@ -881,7 +881,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     else if (feast && w === 6 && !men.nofriday.includes(md) && (E.lb || E.lg)) r.end = { gl: here(E.lb ? 'lb' : 'lg'), now: { dogm: r.tone } };
     else if (feast && !sunday && E.lb) r.end = { both: here('lb') };
     else if (feast && !sunday && E.lg) r.end = { gl: here('lg'), now: here('ln') };
-    else if (free && E.lg) r.end = { gl: here('lg'), now: sunday ? r.end.now : X?.now ? nowOf(X.now, E.lg) : whole ? { dogm: E.lg } : w === 6 ? { dogm: r.tone } : after(E.lg, 'l') };
+    else if (free && E.lg) r.end = { gl: here('lg'), now: sunday ? r.end.now : X?.now && !(w === 6 && /^\d/.test(X.now)) ? nowOf(X.now, E.lg) : whole ? { dogm: E.lg } : w === 6 ? { dogm: r.tone } : after(E.lg, 'l') };
     else if (free && !sunday && w < 6 && E.lb) { const k = ['lb', 'lc'].find(k => E[k] && !!M.x?.includes(k) === cross); if (k) r.end = { gl: null, now: here(k) }; }
     const A = r.apost, own = r.p > 7 && r.p < 56 && !X?.leave ? undefined : X?.apost, triodion = sunday && r.p < 0 && typeof A.gl === 'string' && A.gl !== 'menaion' && /^\D/.test(A.gl);
     // A Sunday of the Triodion: only where the Typikon has a rule for the saint's day, „Слава“ is the saint's and „И сега“ the Triodion's
@@ -889,7 +889,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     else if (triodion) { if (own) r.apost = { tone: A.tone, gl: at(own.gl), now: at(own.now) }; else if (E.ag && !/^triodion\//.test(r.rule ?? '')) r.apost = { tone: A.tone, gl: here('ag'), now: { key: A.gl } }; }
     else if (own) {
       const now = own.now === 'sun' ? { sun: own.tone ?? tone(own.gl) } : own.now && nowOf(own.now), end = own.both ? { both: at(own.both) } : { gl: own.gl.includes('/') ? at(own.gl) : own.gl, now };
-      r.apost = own.h ? { men: own.h, ...end } : { ...(A.tone ? { tone: A.tone } : gabriel ? { week: 0, from: 0 } : A.week !== undefined ? { week: A.week, from: A.from } : { key: A.key }), ...end };
+      r.apost = own.h ? { men: own.h, ...(own.stichera && { hymns: own.stichera }), ...end } : { ...(A.tone ? { tone: A.tone } : gabriel ? { week: 0, from: 0 } : A.week !== undefined ? { week: A.week, from: A.from } : { key: A.key }), ...end };
     } else if (!sunday && whole) r.apost = { men: md, ...(E.ab ? { both: here('ab') } : { gl: here('ag'), now: E.an ? here('an') : { sun: E.ag } }) }; // june/30/#4: „И нине: Творец и Избавител мой“, the Sunday theotokion of the tone
     else if (A.pascha && A.gl === 'menaion') r.apost = { ...A, gl: E.ag ? here('ag') : null };
     else if (byGeneral && A.lack && E.ag) r.apost = { ...A, gl: here('ag'), now: r.end.now };
