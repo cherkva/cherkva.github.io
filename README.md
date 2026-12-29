@@ -43,14 +43,14 @@ It takes the dates from `/calendar/`, the readings from `/liturgy/`, the kathism
 
 These are the texts gathered for the Liturgy, as sections of their own, so that other services can be built from them.
 
-- `gospel/`: the four Gospels by chapter, and every reading of the year with the days it is read on. `/gospel/luke/10.38-42_11.27-28/` is Luke 10:38–42; 11:27–28.
+- `gospel/`: the four Gospels by chapter, and every reading of the year with the days it is read on. `/gospel/luke/10.38-42_11.27-28/` is Luke 10:38–42; 11:27–28. In modern Bulgarian and Church Slavonic.
 - `old-testament/`: the readings at Vespers in Great Lent and Holy Week.
 - `psalter/`: the 151 psalms, the 20 kathismata, and the services each is read at. The numbers are those of the Septuagint. The text is from a Psalter in modern Bulgarian of 2011 that names no translator. On 27 December 2026 all 150 psalms were compared with the [Bible of the Bulgarian Patriarchate](https://bg-patriarshia.bg/bible-old-testament-22). It is the same translation, and the misprints and missing dashes were corrected after it. Under each verse stand its Church Slavonic (from the service books at azbyka.ru) and an English draft by Claude from the Church Slavonic, shown by two switches.
 - `hymns/`: troparia, kontakia and stichera with their Church Slavonic. Search engines are asked not to list them (`noindex`), because no person has reviewed the translations.
 - `books/`: the style and the scripts that the four share. The dates come from `/calendar/` and `/liturgy/tables.json`.
 
 The same build script that is not in this repository writes them, so a change made by hand is lost. Published addresses do not change.
-The Gospel and the Old Testament readings are from [Българска патриаршия (https://www.bg-patriarshia.bg)](https://www.bg-patriarshia.bg). The hymns say where each translation comes from. No licence is given for the texts here.
+The Gospel and the Old Testament readings are from [Българска патриаршия (https://www.bg-patriarshia.bg)](https://www.bg-patriarshia.bg). The Church Slavonic of the Gospels, and of the Epistles on the pages of the services, is that of the Moscow service books (Gospel 1984, Apostle 1989), from the files of the [Slavonic Computing Initiative](https://github.com/slavonic/cu-md-sandbox) under the MIT licence, whose notice is in `liturgy/new-testament-license.txt`. A program turned it into civil letters, and nobody has read it yet. The hymns say where each translation comes from. No licence is given for the texts here.
 
 The fonts in `fonts/` are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) under the [SIL Open Font License](fonts/OFL.txt). One change: in `sofia-sans-cyrillic.woff2` the letters я, ю and э have a place for the accent, which Church Slavonic needs.
 

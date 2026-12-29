@@ -1053,20 +1053,38 @@ const festalKids = t => { last = null; return [el('h3', t.h), step('Свещен
 
 
 /* ---- readings by reference: 'Лк 2:20–21, 40–52', 'Мк 9:42–10:1', 'Мт 26:1–20; Ин 13:3–17', 'Битие 43:26–31; 45:1–16' ---- */
-const GOSPEL = { Мт: ['mt', 1, 'Матей'], Мк: ['mk', 2, 'Марк'], Лк: ['lk', 3, 'Лука'], Ин: ['jn', 4, 'Йоан'] };
+const GOSPEL = { Мт: ['mt', 1, 'Матей', 'Матфе́я', 'Matthew'], Мк: ['mk', 2, 'Марк', 'Ма́рка', 'Mark'], Лк: ['lk', 3, 'Лука', 'Луки́', 'Luke'], Ин: ['jn', 4, 'Йоан', 'Иоа́нна', 'John'] };
 const OLD = { Битие: 'gen', Изход: 'ex', Иов: 'job', Притчи: 'prov', Исаия: 'is' };
 const booksIn = r => [...new Set(r.match(/[А-Я][а-я]+/g))];
-function bibleText(r) {
+// The ranges of a reference: [book, [chapter, verse], [chapter, verse]]
+function ranges(r) {
   let book, ch = 0;
-  return r.split(/[,;] /).flatMap(part => {
+  return r.split(/[,;] /).map(part => {
     const m = part.match(/^([А-Я][а-я]+) (.+)$/);
     if (m) { book = m[1]; part = m[2]; }
-    const [a, b = a] = part.split('–').map(x => { if (x.includes(':')) { ch = +x.split(':')[0]; return [ch, +x.split(':')[1]]; } return [ch, +x]; }), vs = [];
+    const [a, b = a] = part.split('–').map(x => { if (x.includes(':')) { ch = +x.split(':')[0]; return [ch, +x.split(':')[1]]; } return [ch, +x]; });
+    return [book, a, b];
+  });
+}
+// The files with these readings, the Gospels by chapter; dir: the Liturgy's folder, seen from the page
+const loadBooks = (refs, dir = '') => [...new Set(refs.flatMap(ranges).flatMap(([b, [c], [end]]) => OLD[b] ? `${b} ot/${OLD[b]}` : Array.from({ length: end - c + 1 }, (_, i) => `${b} gospel/${GOSPEL[b][0]}/${c + i}`)))].map(async x => {
+  const [b, f] = x.split(' ');
+  Object.assign(BOOKS[b] ??= {}, await get(`${dir}${f}.json`));
+});
+const closed = s => s.replace(/[,;:–]$/, '').replace(/[^.!?…“)]$/, '$&.');
+// The paragraphs of a reading: [Bulgarian, Church Slavonic, English], each with the same verses; the Old Testament has only the Bulgarian here
+function bibleText(r) {
+  return ranges(r).flatMap(([book, a, b]) => {
+    const vs = [];
     for (let c = a[0], v = a[1]; c < b[0] || (c === b[0] && v <= b[1]); v++) {
       const s = BOOKS[book][`${c}:${v}`];
       if (s) vs.push(s); else if (c < b[0] && v > 1) { c++; v = 0; } else throw new Error(`${book} ${c}:${v}`);
     }
-    return paragraphs(cap(vs.join(' ')).replace(/[,;:–]$/, '').replace(/[^.!?…“)]$/, '$&.'));
+    if (typeof vs[0] === 'string') return paragraphs(closed(cap(vs.join(' ')))).map(x => [x]);
+    const parts = [[]], size = p => p.reduce((n, v) => n + v[0].length, 0);
+    vs.forEach((v, i) => { if (size(parts.at(-1)) > 500 && /[.!?]“?$/.test(vs[i - 1][0]) && /^[„(]?[А-Я]/.test(v[0])) parts.push([]); parts.at(-1).push(v); });
+    if (parts.length > 1 && size(parts.at(-1)) < 160) { const x = parts.pop(); parts.at(-1).push(...x); }
+    return parts.map((p, n) => vs[0].map((_, k) => { const s = cap(p.map(v => v[k]).join(' ')); return n === parts.length - 1 ? closed(s) : s; }));
   });
 }
 // Long readings are split at the end of a sentence, for the eye only
@@ -1079,6 +1097,13 @@ function paragraphs(text, size = 550) {
   if (res.length > 1 && res.at(-1).length < 160) { const x = res.pop(); res[res.length - 1] += ' ' + x; }
   return res;
 }
+// A reading of the Bible, and one of the Apostle from epistle/: a paragraph and under it the same verses in the other languages
+const readToo = (bg, cu, en) => [el('p.read', bg), cu ? other('cu', cu) : null, en ? other('en', en) : null];
+const scripture = r => bibleText(r).map(p => readToo(...p));
+const apostle = a => a.bg.map((x, i) => readToo(x, a.cu[i], a.en?.[i]));
+// What is said before a reading, in the other languages
+const apostleTitle = a => [other('cu', a.title[0]), other('en', a.title[1])];
+const gospelTitle = r => { const g = GOSPEL[booksIn(r).length > 1 ? 'Мт' : booksIn(r)[0]]; return [other('cu', `От ${g[3]} свята́го Ева́нгелия чте́ние.`), other('en', `The reading from the holy Gospel according to ${g[4]}.`)]; };
 
 
 function hymn(title, id, { name, cn, en, note, tone = true } = {}) {
@@ -1249,8 +1274,8 @@ function royal(r, h, i) {
   const pk = x.prok, o = R.ot[i], a = EP[R.ap][i], go = R.go[i];
   return [box(out), box(el('h3', `Прокимен, глас ${pk.g}`), respToo(pk.bg), verseToo(pk.v), el('p.src', source({ s: 'lat', f, p: pk.p })),
     el('h3', 'Четиво от Стария завет'), lesson(o),
-    el('h3', 'Апостол'), el('p.cue', `${a.h}.`), a.bg.map(t => el('p.read', t)), el('p.src', `${a.ref}. ${APOSTLE(a.p)}`),
-    el('h3', 'Евангелие'), bibleText(go).map(t => el('p.read', t)), el('p.src', `${go}. `, source({ s: 'go' }), `. ${refs3}`))];
+    el('h3', 'Апостол'), el('p.cue', `${a.h}.`), apostleTitle(a), apostle(a), el('p.src', `${a.ref}. ${APOSTLE(a.p)}`),
+    el('h3', 'Евангелие'), gospelTitle(go), scripture(go), el('p.src', `${go}. `, source({ s: 'go' }), `. ${refs3}`))];
 }
 const pagesOf = hs => { const p = [...new Set(hs.map(h => h.p))].sort((a, b) => a - b); return p.length > 1 ? `${p[0]}–${p.at(-1)}` : String(p[0]); };
 
@@ -1431,10 +1456,11 @@ function notes(r) {
     el('li', 'Повечето тропари, част от кондаците, ипакоите, пасхалните часове и стихирите на Царските часове са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
     el('li', 'Четивата от Стария завет – на Царските часове и на шестия час във Великия пост – са от ', link(SYNOD1935, 'Паримийника на Св. Синод'), ', София, 1935 г., дума по дума, в днешен правопис. Църковнославянският им текст е от минея и триода в сайта azbyka.ru (московски издания). От триода са и тропарите и прокимените във Великия пост, а българските думи на прокимените са от Псалтира, 2011 г. Английският превод е чернова от изкуствен интелект (Claude).'),
     el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението.'),
+    el('li', 'Църковнославянският текст на Апостола и на Евангелието е от богослужебните книги на Московската патриаршия (Евангелие 1984 г., Апостол 1989 г.), по файловете на ', link('https://github.com/slavonic/cu-md-sandbox', 'Slavonic Computing Initiative'), ' (', link('../liturgy/new-testament-license.txt', 'разрешение'), '). Прехвърлихме го с граждански букви с програма и никой още не го е прочел. В българския и в славянския превод текстът на места се различава. Английският текст на тези четива още липсва.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Апостолът е от „Апостол“, 1926 г., в днешен правопис.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'За всеки ден от 1970 до 2099 г. часовете имат текстовете си на съвременен български. Ако все пак някой липсва, на мястото му има бележка „Липсва“.'),
-    el('li', 'Още не всичко е на три езика. Само на български са апостолите, евангелията и стихирите на Царските часове. За кондаците на св. Харалампий, св. Нектарий Егински и св. Спиридон (12 декември) не намерихме църковнославянски текст със същите думи, затова английският им превод е по българския.')),
+    el('li', 'Още не всичко е на три езика. Само на български са стихирите на Царските часове, а апостолите и евангелията са на български и църковнославянски. За кондаците на св. Харалампий, св. Нектарий Егински и св. Спиридон (12 декември) не намерихме църковнославянски текст със същите думи, затова английският им превод е по българския.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
     el('li', 'Молитвите, които се повтарят на всеки час, са изцяло само първия път. После са затворени и се отварят с докосване.')));
@@ -1470,7 +1496,7 @@ async function load(r) {
   if (!r.royal) return;
   const R = ROYAL[r.royal] = await get(`royal/${r.royal}.json`);
   Object.assign(PS, R.ps); Object.assign(LN, R.lines);
-  await Promise.all([get(`../liturgy/epistle/${R.ap.split('/')[0]}.json`).then(x => Object.assign(EP, x)), ...[...new Set(R.go.flatMap(booksIn))].map(b => get(`../liturgy/gospel/${GOSPEL[b][0]}.json`).then(x => { BOOKS[b] = x; }))]);
+  await Promise.all([get(`../liturgy/epistle/${R.ap.split('/')[0]}.json`).then(x => Object.assign(EP, x)), ...loadBooks(R.go, '../liturgy/')]);
 }
 
 

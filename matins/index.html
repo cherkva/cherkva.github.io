@@ -1726,20 +1726,38 @@ const festalKids = t => { last = null; return [el('h3', t.h), step('Свещен
 
 
 /* ---- readings by reference: 'Лк 2:20–21, 40–52', 'Мк 9:42–10:1', 'Мт 26:1–20; Ин 13:3–17', 'Битие 43:26–31; 45:1–16' ---- */
-const GOSPEL = { Мт: ['mt', 1, 'Матей'], Мк: ['mk', 2, 'Марк'], Лк: ['lk', 3, 'Лука'], Ин: ['jn', 4, 'Йоан'] };
+const GOSPEL = { Мт: ['mt', 1, 'Матей', 'Матфе́я', 'Matthew'], Мк: ['mk', 2, 'Марк', 'Ма́рка', 'Mark'], Лк: ['lk', 3, 'Лука', 'Луки́', 'Luke'], Ин: ['jn', 4, 'Йоан', 'Иоа́нна', 'John'] };
 const OLD = { Битие: 'gen', Изход: 'ex', Иов: 'job', Притчи: 'prov', Исаия: 'is' };
 const booksIn = r => [...new Set(r.match(/[А-Я][а-я]+/g))];
-function bibleText(r) {
+// The ranges of a reference: [book, [chapter, verse], [chapter, verse]]
+function ranges(r) {
   let book, ch = 0;
-  return r.split(/[,;] /).flatMap(part => {
+  return r.split(/[,;] /).map(part => {
     const m = part.match(/^([А-Я][а-я]+) (.+)$/);
     if (m) { book = m[1]; part = m[2]; }
-    const [a, b = a] = part.split('–').map(x => { if (x.includes(':')) { ch = +x.split(':')[0]; return [ch, +x.split(':')[1]]; } return [ch, +x]; }), vs = [];
+    const [a, b = a] = part.split('–').map(x => { if (x.includes(':')) { ch = +x.split(':')[0]; return [ch, +x.split(':')[1]]; } return [ch, +x]; });
+    return [book, a, b];
+  });
+}
+// The files with these readings, the Gospels by chapter; dir: the Liturgy's folder, seen from the page
+const loadBooks = (refs, dir = '') => [...new Set(refs.flatMap(ranges).flatMap(([b, [c], [end]]) => OLD[b] ? `${b} ot/${OLD[b]}` : Array.from({ length: end - c + 1 }, (_, i) => `${b} gospel/${GOSPEL[b][0]}/${c + i}`)))].map(async x => {
+  const [b, f] = x.split(' ');
+  Object.assign(BOOKS[b] ??= {}, await get(`${dir}${f}.json`));
+});
+const closed = s => s.replace(/[,;:–]$/, '').replace(/[^.!?…“)]$/, '$&.');
+// The paragraphs of a reading: [Bulgarian, Church Slavonic, English], each with the same verses; the Old Testament has only the Bulgarian here
+function bibleText(r) {
+  return ranges(r).flatMap(([book, a, b]) => {
+    const vs = [];
     for (let c = a[0], v = a[1]; c < b[0] || (c === b[0] && v <= b[1]); v++) {
       const s = BOOKS[book][`${c}:${v}`];
       if (s) vs.push(s); else if (c < b[0] && v > 1) { c++; v = 0; } else throw new Error(`${book} ${c}:${v}`);
     }
-    return paragraphs(cap(vs.join(' ')).replace(/[,;:–]$/, '').replace(/[^.!?…“)]$/, '$&.'));
+    if (typeof vs[0] === 'string') return paragraphs(closed(cap(vs.join(' ')))).map(x => [x]);
+    const parts = [[]], size = p => p.reduce((n, v) => n + v[0].length, 0);
+    vs.forEach((v, i) => { if (size(parts.at(-1)) > 500 && /[.!?]“?$/.test(vs[i - 1][0]) && /^[„(]?[А-Я]/.test(v[0])) parts.push([]); parts.at(-1).push(v); });
+    if (parts.length > 1 && size(parts.at(-1)) < 160) { const x = parts.pop(); parts.at(-1).push(...x); }
+    return parts.map((p, n) => vs[0].map((_, k) => { const s = cap(p.map(v => v[k]).join(' ')); return n === parts.length - 1 ? closed(s) : s; }));
   });
 }
 // Long readings are split at the end of a sentence, for the eye only
@@ -1752,6 +1770,13 @@ function paragraphs(text, size = 550) {
   if (res.length > 1 && res.at(-1).length < 160) { const x = res.pop(); res[res.length - 1] += ' ' + x; }
   return res;
 }
+// A reading of the Bible, and one of the Apostle from epistle/: a paragraph and under it the same verses in the other languages
+const readToo = (bg, cu, en) => [el('p.read', bg), cu ? other('cu', cu) : null, en ? other('en', en) : null];
+const scripture = r => bibleText(r).map(p => readToo(...p));
+const apostle = a => a.bg.map((x, i) => readToo(x, a.cu[i], a.en?.[i]));
+// What is said before a reading, in the other languages
+const apostleTitle = a => [other('cu', a.title[0]), other('en', a.title[1])];
+const gospelTitle = r => { const g = GOSPEL[booksIn(r).length > 1 ? 'Мт' : booksIn(r)[0]]; return [other('cu', `От ${g[3]} свята́го Ева́нгелия чте́ние.`), other('en', `The reading from the holy Gospel according to ${g[4]}.`)]; };
 
 
 function hymn(title, id, { name, cn, en, note, tone = true } = {}) {
@@ -1946,7 +1971,7 @@ const gospelRef = r => r.gos?.n ? MATINS[r.gos.n - 1] : r.gos?.ref ?? null;
 function reading(r) {
   const ref = gospelRef(r);
   if (!ref) return [titled('Евангелие'), gap(`Типикът казва само „Евангелието на светията“ (${names(r)}). Не намерихме кое точно е то.`)];
-  return [titled('Евангелие'), r.gos.n ? el('p.cue', `${NTH[r.gos.n - 1]} възкресно утринно Евангелие.`) : null, bibleText(ref).map(t => el('p.read', t)), el('p.src', `${ref}. `, source({ s: 'go' }))];
+  return [titled('Евангелие'), r.gos.n ? el('p.cue', `${NTH[r.gos.n - 1]} възкресно утринно Евангелие.`) : null, gospelTitle(ref), scripture(ref), el('p.src', `${ref}. `, source({ s: 'go' }))];
 }
 function pleas(r) {
   const a = r.ask, plea = (kind, who) => say('Певец', `plea_${kind}_${who}`, kind === 'gl' ? `${GLORY}! ` : `И ${NOW} `, `По молитвите на ${who}, Милостиви, очисти многото наши грехове.`);
@@ -2134,7 +2159,7 @@ const EXC = { 1: ['katizmi', 5], 3: 'exc3', 4: ['katizmi', 12], 5: 'exc5', 6: 'e
 function procession(r) {
   const x = M.procession, G = M.gates, L = TX.get('light'); last = null;
   return [el('div.day', hymn(L.of, 'light', { note: 'Към полунощ свещеникът излиза на царските двери със запалена свещ и го запява. Певците пеят същото, докато вярващите запалят свещите си.' }), titled('Стихира на шествието', x.g), el('p.cue', 'Пее се, докато всички излизат от храма.'), el('p', x.t), also('m_procession'), src('octo', [x]),
-    titled('Евангелие пред храма'), bibleText(MATINS[1]).map(t => el('p.read', t)), el('p.src', `${MATINS[1]}. `, source({ s: 'go' })))];
+    titled('Евангелие пред храма'), gospelTitle(MATINS[1]), scripture(MATINS[1]), el('p.src', `${MATINS[1]}. `, source({ s: 'go' })))];
 }
 function paschalStart(r) {
   const p = PASCHAL(), half = p.indexOf(' и на тия'), V = TX.get('fixed_pascha_v'); last = null;
@@ -2397,10 +2422,11 @@ function notes(r) {
     el('li', 'Каноните, стихирите, седалните, светилните и повечето тропари са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
     el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник: те са от славянския миней (Москва, 2002–2003). За св. Злата Мъгленска и преп. Теодосий Търновски е взет общият канон за мъченица и за преподобен. Седалните на 24 юли и 1 август, когато са в обикновен ден, са от славянския Октоих (Москва, 1981). От минея и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
     el('li', 'Псалми 23, 44 и 136 са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия. Прокимените и стиховете между песните са на три езика: църковнославянският е от Псалтира в същите книги, а английският е чернова.'),
+    el('li', 'Църковнославянският текст на Евангелията е от богослужебните книги на Московската патриаршия (1984 г.), по файловете на ', link('https://github.com/slavonic/cu-md-sandbox', 'Slavonic Computing Initiative'), ' (', link('../liturgy/new-testament-license.txt', 'разрешение'), '). Прехвърлихме го с граждански букви с програма и никой още не го е прочел. В българския и в славянския превод текстът на места се различава. Английският текст на тези четива още липсва.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Кое възкресно Евангелие се чете, е сверено с официалните календари от 2009 до 2026 г. Кое Евангелие се чете на празниците и на светиите, Типикът не казва. Взехме го от ', link('https://azbyka.ru/otechnik/Vasilij-Skvorcov/missionerskij-sputnik/2', 'руски указател'), ', от ', link('https://azbyka.ru/days/', 'руски календар'), ' и от славянския миней. Не сме го сверили с български извор.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'Утрените в обикновените дни и на Страстната седмица.'),
-    el('li', 'Още не всичко е на три езика. Евангелията, степенните и повечето песни на свещ. Иван Латковски са само на български. На три езика от неговите книги са тропарите, кондаците, ипакоите и възкресните икоси. На отпуста светиите на деня са по име само на български.'),
+    el('li', 'Още не всичко е на три езика. Степенните и повечето песни на свещ. Иван Латковски са само на български, а евангелията са на български и църковнославянски. На три езика от неговите книги са тропарите, кондаците, ипакоите и възкресните икоси. На отпуста светиите на деня са по име само на български.'),
     el('li', 'В показаните дни засега не липсва нищо. Ако все пак някой текст го няма, на мястото му има бележка „Липсва“.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
@@ -2443,7 +2469,7 @@ async function load(r) {
   for (const c of r.canons ?? []) if (c.can) add(`canon/${c.can}.json`, x => { CAN[c.can] = x; });
   for (const n of r.kat) add(`katavasia/${n}.json`, x => { KAT[n] = x; });
   if (!P) { add(`tone/${r.tone}.json`, x => { TONE[r.tone] = x; }); const th = r.trop.theotokion, n = th?.sure && (th.t ?? TX.get(th.of)?.t ?? (r.w === 0 ? r.tone : null)); if (n) add(`../vespers/tone/${n}.json`, x => { VTONE[n] = x; }); }
-  for (const b of new Set([gospelRef(r), r.first ? MATINS[1] : null].filter(Boolean).flatMap(booksIn))) add(`../liturgy/gospel/${GOSPEL[b][0]}.json`, x => { BOOKS[b] = x; });
+  jobs.push(...loadBooks([gospelRef(r), r.first ? MATINS[1] : null].filter(Boolean), '../liturgy/'));
   for (const f of new Set([...r.places, ...(r.sunday ? M.general.sunday : [])].map(a => a.split('/')[0]))) if (M.files.includes(f)) add(`rules/${f}.json`, x => Object.assign(RULE, x));
   jobs.push(...words([r.trop?.one, ...r.trop?.list ?? [], ...r.trop?.feast ?? []].filter(Boolean).map(q => q.id).concat(r.end?.trop ?? []), '../liturgy/'));
   await Promise.all(jobs);
