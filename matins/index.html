@@ -1380,7 +1380,8 @@ const MAGN_SAINT = { '01-04': 'm_01-04', '01-16': 'm_01-16', '01-20': 'm_01-20',
 const AFTERFEASTS = [['09-09', '09-11', '09-08', 0], ['09-12', '09-12', '09-08', 1], ['09-15', '09-21', '09-14', 0], ['11-22', '11-24', '11-21', 0], ['01-08', '01-14', '01-06', 0], ['02-03', '02-09', '02-02', 0], ['08-07', '08-13', '08-06', 0], ['08-17', '08-22', '08-15', 1], ['08-23', '08-23', '08-15', 0]];
 const LEAVES = { 50: 'pentecost', 55: 'pentecost' };
 // The katavasiae: the irmoi of these canons of our books, by the numbers in the Typikon's table (appendix/2)
-const KATAVASIAE = { 1: ['11-21', 0], 2: ['09-14', 0], 3: ['08-06', 0], 4: ['08-15', 0], '4b': ['08-15', 1], 5: ['12-25', 0], '5b': ['12-25', 1], 6: ['01-06', 0], '6b': ['01-06', 1], 7: ['02-02', 0], 8: ['publican', 0], '8b': ['cheesefare', 0], 9: ['prodigal', 0], 10: ['meatfare', 0], 11: ['lent1', 0], 12: ['lent3', 0], 14: ['palm', 0], 15: ['03-25', 0], 16: ['pascha', 0], 17: ['midPentecost', 1], 18: ['ascension', 0], 19: ['pentecost', 1], 20: ['pentecost', 0] };
+// 1 is the common one, „Отворя уста“: its irmoi are those of the Akathist, not of the Entrance of the Theotokos (GENERAL_KAT in build.mjs)
+const KATAVASIAE = { 1: ['general', 0], 2: ['09-14', 0], 3: ['08-06', 0], 4: ['08-15', 0], '4b': ['08-15', 1], 5: ['12-25', 0], '5b': ['12-25', 1], 6: ['01-06', 0], '6b': ['01-06', 1], 7: ['02-02', 0], 8: ['publican', 0], '8b': ['cheesefare', 0], 9: ['prodigal', 0], 10: ['meatfare', 0], 11: ['lent1', 0], 12: ['lent3', 0], 14: ['palm', 0], 15: ['03-25', 0], 16: ['pascha', 0], 17: ['midPentecost', 1], 18: ['ascension', 0], 19: ['pentecost', 1], 20: ['pentecost', 0] };
 function katavasiae(p, w, md) {
   if (md === '03-25' && !(p >= -6 && p <= 6)) return p === -28 ? [12] : [15];
   const meeting = md <= '02-09' && p >= -70 && p <= -50; // until the leave-taking of the Meeting, the Triodion's Sundays have its katavasiae
@@ -1843,7 +1844,7 @@ function src(book, hs) {
   const ours = hs.filter(h => h.cs && !h.lat), his = hs.filter(h => !h.cs || h.lat);
   if (!ours.length) return el('p.src', latin(book, hs), inLanguages(hs));
   if (!his.length) return whence(ours);
-  return el('p.src', latin(book, his), `, освен „${ours.map(h => firstWords(h.t)).join('“, „')}“: `, source({ s: 'cs', id: ours[0].id, book: ours[0].bk }, true));
+  return el('p.src', latin(book, his), `, освен „${ours.map(h => firstWords(h.t)).join('“, „')}“: `, source({ s: 'cs', id: ours[0].id, book: ours[0].bk }, true), inLanguages(his));
 }
 const firstWords = s => `${s.split(/\s+/).slice(0, 5).join(' ').replace(/[,.:;–-]+$/, '')}…`;
 const alt = (who, ...t) => step(who, el('p', t), '.alt'), steps = id => M.sections.find(s => s.id === id).steps, fixedStep = (id, i) => fixedText(steps(id)[i]);
@@ -1853,10 +1854,12 @@ function read(n, x) { if (x.w === 'Четец' && n.textContent.length > 160) n.
 
 /* ---- hymns ---- */
 const KIND = { glory: 'gl', now: 'now', both: 'both' };
+// A refrain before the troparia, in three languages where it is one of the common ones (src/sundays/refrains.txt)
+const refrain = t => { const x = M.refrains[t.toLowerCase().replace(/[^а-я]/g, '')]; return [el('p.refrain', el('span.cue', 'Припев: '), t), x ? [other('cu', x[0]), other('en', x[1])] : null]; };
 // One hymn of a service, with „Слава“ or „И сега“ before it. g: the tone that the title already names; kind: said here in place of the book's
 function one(h, { g, kind = KIND[h.l] } = {}) {
   if (h.v) return verseToo(h.v);
-  if (h.r) return el('p.refrain', el('span.cue', 'Припев: '), h.r);
+  if (h.r) return refrain(h.r);
   const who = [h.w, h.o].filter(Boolean).map(x => x.replace(/\.$/, '')).join(', '), cue = [who, h.g && h.g !== g ? `глас ${h.g}` : ''].filter(Boolean).join(', '), rep = q => [glory(q), el('p', firstWords(h.t), el('span.cue', ' (повтаря се)'))];
   if (h.lack) return [kind ? glory(kind) : null, gap(h.first ? `„${h.first}“. ` : '', who ? `${cap(who)}. ` : '', 'Нямаме тази песен на съвременен български.')];
   return [kind ? glory(kind) : null, el('p.hymn', cue ? el('span.cue', cap(cue) + '. ') : null, h.t, h.twice ? el('span.cue', ' (два пъти)') : null), h.cs ? other('cu', h.cs) : null, h.en ? other('en', h.en) : null, kind || !h.again ? null : rep(h.again)];
@@ -1998,13 +2001,13 @@ function canonBlock(r, c, n) {
   const o = odeOf(r, c, n), book = c.k ? SVC[c.k].book : 'octo', g = toneOfCanon(r, c);
   if (!o) return null;
   const refr = c.k && c.k !== r.noref?.k && SVC[c.k].canons[c.i].r, hs = refr && !o.pre && !o.t.some(h => h.r) ? [{ r: refr }, ...o.t] : o.t, name = `${canonName(c)}${g ? `, глас ${g}` : ''}`;
-  const body = [(o.pre ?? []).map(p => el('p.refrain', el('span.cue', 'Припев: '), p)), o.irmos ? el('p.irmos', el('span.cue', 'Ирмос: '), o.irmos) : null, hs.map(h => h.short ? el('p', h.t, el('span.cue', ' (повтаря се)')) : one(h, { g })), src(book, [o, ...hs.filter(h => h.p)])];
+  const body = [(o.pre ?? []).map(refrain), o.irmos ? el('p.irmos', el('span.cue', 'Ирмос: '), o.irmos) : null, o.irmosCs ? [other('cu', o.irmosCs), other('en', o.irmosEn)] : null, hs.map(h => h.short ? el('p', h.t, el('span.cue', ' (повтаря се)')) : one(h, { g })), src(book, [{ ...o, lat: !!o.irmosCs }, ...hs.filter(h => h.p || h.cs)])];
   if (!c.x) return el('div.canon', el('h4', name), body);
   const d = el('details.canon', el('summary', name), el('div', body)); d.open = opt.canons; return d;
 }
 function katavasia(r, n) {
   const first = r.canons[0], same = q => first.k === q.k && first.i === q.i;
-  return r.kat.map(id => KAT[id]).map((q, i) => el('p.kat', el('span.cue', i ? 'И втората: ' : `Катавасия${q.g ? `, глас ${q.g}` : ''}: `), same(q) && !i ? [firstWords(q.o[n]), el('span.cue', ' (ирмосът се повтаря)')] : q.o[n]));
+  return r.kat.map(id => KAT[id]).map((q, i) => { const again = same(q) && !i; return [el('p.kat', el('span.cue', i ? 'И втората: ' : `Катавасия${q.g ? `, глас ${q.g}` : ''}: `), again ? [firstWords(q.o[n]), el('span.cue', ' (ирмосът се повтаря)')] : q.o[n]), again ? null : [other('cu', q.cs[n]), other('en', q.en[n])]]; });
 }
 const odeTitle = n => { const h = titled(`Песен ${n}`); h.id = 'pesen-' + n; return h; };
 const odeLinks = () => el('nav.odes', el('span', 'Към песен'), [1, 3, 4, 5, 6, 7, 8, 9].map(n => { const a = link('#pesen-' + n, String(n)); a.setAttribute('aria-label', `Песен ${n}`); return a; })); // there is no second ode outside Lent
@@ -2046,7 +2049,7 @@ function canon(r) {
     out.push(ode(r, n));
     if (n === 3 || n === 6) out.push(litany(n === 3 ? 'exc3' : 'exc6'), between(r, n === 3 ? r.after3 : r.after6));
   }
-  return [...out, el('p.src', 'Катавасиите: ', r.kat.map((id, i) => [i ? '; ' : '', source({ s: 'lat', f: KAT[id].book, p: pagesOf(KAT[id].p.map(p => ({ p }))) }, true)]), '.')];
+  return [...out, el('p.src', 'Катавасиите: ', r.kat.map((id, i) => [i ? '; ' : '', source({ s: 'lat', f: KAT[id].book, p: pagesOf(KAT[id].p.map(p => ({ p }))) }, true), KAT[id].six ? ['; на шеста песен: ', source({ s: 'lat', f: KAT[id].six.book, p: String(KAT[id].six.p) }, true)] : '']), '.', slavonicIs(), englishDraft())];
 }
 const canonOf9 = r => r.nine && r.canons.some(c => c.k === r.nine.k && c.i === (r.nine.c ?? 0));
 function ode9(r) {
@@ -2358,7 +2361,7 @@ function summary(r, all) {
   if (r.pol) add('Полиелей', r.pol[0] === '44' ? 'Псалом 44' : r.riv ? 'Псалми 134, 135 и 136' : 'Псалми 134 и 135', 'polieley');
   if (r.gos) add('Евангелие', gospelRef(r) ? `${gospelRef(r)}${r.gos.n ? ` (${lower(NTH[r.gos.n - 1])} възкресно)` : ''}` : 'Липсва', 'evangelie');
   add(r.canons.length > 1 ? 'Канони' : 'Канон', el('ul', r.canons.map(c => el('li', link('#kanon', canonName(c) + (c.lack ? ' (липсва)' : toneOfCanon(r, c) ? `, глас ${toneOfCanon(r, c)}` : ''))))));
-  if (!P) add('Катавасии', [...new Set(r.kat.map(id => KAT[id]))].map(q => `„${q.o[1].split(/[,!.;:]/)[0]}“`).join(' и '), 'kanon');
+  if (!P) add('Катавасии', [...new Set(r.kat.map(id => KAT[id]))].map(q => { const s = q.o[1].split(/[,!.;:]/)[0]; return `„${s.length > 45 ? firstWords(s) : s}“`; }).join(' и '), 'kanon');
   if (r.laudsGl?.ev) add('Евангелска стихира', NTH[r.laudsGl.ev - 1].replace(/о$/, 'а'), 'hvalitni');
   const state = [];
   if (gaps) state.push(link('#lipsva', many(gaps, 'липсващ текст', 'липсващи текста')));

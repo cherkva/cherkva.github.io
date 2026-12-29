@@ -1582,6 +1582,8 @@ const PASCHAL = () => TX.get('pascha').bg;
 // Page numbers of Fr. Ivan's books under a group of hymns: „с. 5–7“
 const pagesOf = hs => { const p = [...new Set(hs.map(h => h.p))].sort((a, b) => a - b); return p.length > 1 ? `${p[0]}–${p.at(-1)}` : String(p[0]); };
 const latin = (book, hs) => source({ s: 'lat', f: book, p: pagesOf(hs) });
+// Fr. Ivan's hymns in the two other languages, where we have them (src/sundays), and what the line of their source says of it
+const too = t => t.lat && t.cs ? [other('cu', t.cs), other('en', t.en)] : [], inLanguages = hs => hs.some(t => t.lat && t.cs) ? ['.', slavonicIs(), englishDraft()] : null;
 // What the Typikon calls the hymns that no book of ours has. Its own words are shortened and declined; the plain ones are said in ours.
 const LACKS = { 'на св Атанасия': 'на св. Атанасий', 'на св Лука': 'на св. Лука', 'на преподобни Иоан Кукузел': 'на преп. Йоан Кукузел', 'на св Убрус': 'на Неръкотворния образ (Убруса)', 'на св Злата': 'на св. Злата', 'на св Игнатия': 'на св. Игнатий', 'на св Бонифация': 'на св. Бонифаций', 'на св Варвара': 'на св. Варвара', 'на преподобни Дамаскин': 'на преп. Йоан Дамаскин', 'на св богоотци': 'на светите богоотци',
   'на св Ал': 'на св. Александър', 'на св Стефана': 'на св. Стефан', 'на апостолите Петра и Павла': 'на апостолите Петър и Павел', 'на св равноапостоли': 'на светите равноапостоли', 'на св Богородица': 'на св. Богородица', 'на св архангел': 'на св. архангел', 'на св архистратига Михаила': 'на св. архистратиг Михаил', 'на преподобния Ромил Видински': 'на преп. Ромил Видински', 'на св Мина': 'на св. Мина', 'на св Ана': 'на св. Ана', 'на св Евтимия': 'на св. Евтимий', 'на преподобни Онуфрия': 'на преп. Онуфрий',
@@ -1618,7 +1620,7 @@ const svcTitle = (h, g) => [h.w ?? g?.w, h.b ?? g?.b].filter(Boolean).join(', ')
 // One hymn with „Слава“ or „И сега“ before it. t: the text, book: where it is printed, tone: its tone when the book gives none
 function glorious(kind, t, { book, tone, title } = {}) {
   const g = t.g ?? tone, what = [t.w ?? title, t.b].filter(Boolean).join(', ');
-  return [glory(kind), what || g ? el('p.cue', cap([what, g ? `глас ${g}` : ''].filter(Boolean).join(', ')) + '.') : null, el('p', t.bg ?? t.t), el('p.src', book ? latin(book, [t]) : source(t))];
+  return [glory(kind), what || g ? el('p.cue', cap([what, g ? `глас ${g}` : ''].filter(Boolean).join(', ')) + '.') : null, el('p', t.bg ?? t.t), ...too(t), el('p.src', book ? latin(book, [t]) : source(t), inLanguages([t]))];
 }
 const octo = (n, t) => ({ ...t, s: 'lat', f: 'octo' });
 // A hymn from another place of a feast's service, { key, from, n or part }: the n-th there or a closing one
@@ -1713,9 +1715,9 @@ function stichera(r) {
     box.push(el('h3', one(g.h.length, g.name), g.t ? `, глас ${g.t}` : ''), places(i), cue ? el('p.cue', cap(cue) + '.') : null, r.nearOwn && g.h[0].k === r.near ? el('p.cue', NEAROWN[r.nearOwn]) : null);
     for (const x of g.h) {
       const t = g.get(x), own = [t.g && t.g !== g.t ? `глас ${t.g}` : '', t.w && t.w !== g.s?.w ? t.w : '', t.b && t.b !== g.s?.b ? t.b : ''].filter(Boolean).join(', ');
-      box.push(placeLine(m, x.n), x.again ? el('p', firstWords(t.bg ?? t.t), el('span.cue', ' (повтаря се)')) : el('p.hymn', own ? el('span.cue', cap(own) + '. ') : null, t.bg ?? t.t));
+      box.push(placeLine(m, x.n), x.again ? el('p', firstWords(t.bg ?? t.t), el('span.cue', ' (повтаря се)')) : el('p.hymn', own ? el('span.cue', cap(own) + '. ') : null, t.bg ?? t.t), ...(x.again ? [] : too(t)));
     }
-    box.push(el('p.src', latin(g.book, g.h.map(g.get))));
+    box.push(el('p.src', latin(g.book, g.h.map(g.get)), inLanguages(g.h.map(g.get))));
   }
   return [...box, r.end.ifSaint ? el('p.cue', 'Ако минеят има „Слава“ на светията, първо се пее тя, а после „И сега“ с песента на празника.') : r.week ? el('p.cue', `Ако минеят има „Слава“ на светията, първо се пее тя, а после „И сега“ с ${r.w === 6 ? 'догматика' : 'богородичен на нейния глас'}.`) : null, ...ending(r, r.end, 'lord')];
 }
@@ -1789,9 +1791,9 @@ function group(s, g, title, verse = () => null) {
   let n = 0;
   for (const h of g.h) for (let k = 0; k < (verse.times ? h.n ?? 1 : 1); k++, n++) {
     const own = [h.g && h.g !== g.t ? `глас ${h.g}` : '', h.w && h.w !== g.w ? h.w : '', h.b && h.b !== g.b ? h.b : ''].filter(Boolean).join(', '), v = h.v ?? verse(n);
-    box.push(...(v ? verseToo(v) : []).flat(), k ? el('p', firstWords(h.bg), el('span.cue', ' (повтаря се)')) : el('p.hymn', own ? el('span.cue', cap(own) + '. ') : null, h.bg, !verse.times && h.n > 1 ? el('span.cue', ' (два пъти)') : null));
+    box.push(...(v ? verseToo(v) : []).flat(), k ? el('p', firstWords(h.bg), el('span.cue', ' (повтаря се)')) : el('p.hymn', own ? el('span.cue', cap(own) + '. ') : null, h.bg, !verse.times && h.n > 1 ? el('span.cue', ' (два пъти)') : null), ...(k ? [] : too(h)));
   }
-  box.push(el('p.src', latin(s.book, g.h)));
+  box.push(el('p.src', latin(s.book, g.h), inLanguages(g.h)));
   return box;
 }
 // The troparia of the saints with a service of their own, at the end of Vespers in Bright Week; the lesser saints wait until it is over
@@ -1826,14 +1828,14 @@ function aposticha(r) {
   if (a.lack) return [el('h3', 'Стиховни стихири'), gap(r.lentEnd || a.triod ? 'Те са в триода.' : r.w === 6 && !r.svc.some(s => !s.leave) ? 'Те са в октоиха, на гласа на седмицата.' : r.svc.some(s => !s.leave) ? 'Те са в минея за този ден.' : r.pentecostarion ? 'Те са в пентикостара за този ден.' : 'Те са в октоиха или в минея за този ден.'), el('details', el('summary', 'Стиховете между тях'), el('div', weekLine(0), weekLine(1), el('p.src', 'Служебник, 2022, с. 19'))), ...(a.both ? ending(r, { both: a.both }, 'apost') : a.gl || a.now ? ending(r, { gl: a.gl, now: a.now }, 'apost') : [])];
   if (a.pascha) {
     const t = TONE[r.tone].apost[0], P = NEW.pascha, vs = TX.get('fixed_pascha_v');
-    const box = [el('h3', `Възкресна стихира, глас ${r.tone}`), el('p.hymn', t.t), el('p.src', latin('octo', [t])), el('h3', 'Стихири на Пасха, глас 5'), P.slice(0, 4).flatMap((x, i) => [paschalLine(vs.bg[i], i), el('p.hymn', x.t)]), el('p.src', latin('cveten', P), '. Стихове: ', source(vs, true), '.')], last = P[4];
+    const box = [el('h3', `Възкресна стихира, глас ${r.tone}`), el('p.hymn', t.t), ...too(t), el('p.src', latin('octo', [t]), inLanguages([t])), el('h3', 'Стихири на Пасха, глас 5'), P.slice(0, 4).flatMap((x, i) => [paschalLine(vs.bg[i], i), el('p.hymn', x.t)]), el('p.src', latin('cveten', P), '. Стихове: ', source(vs, true), '.')], last = P[4];
     if (a.gl) box.push(...ending(r, { gl: a.gl, now: a.now ?? { lack: 'Воскресения ден' } }, 'apost').slice(0, a.now ? undefined : -2));
     if (a.now && !a.gl) box.push(...ending(r, { gl: null, now: a.now }, 'apost'));
     else if (!a.now) { if (a.gl) gaps--; box.push(...glorious(a.gl ? 'now' : 'both', { bg: last.t, p: last.p }, { book: 'cveten', tone: 5 })); }
     return [...box, ...guests(r)];
   }
   if (a.tone) {
-    const o = TONE[a.tone], box = [el('h3', `Възкресни стихири, глас ${a.tone}`), o.apost.flatMap((x, i) => [i ? verseToo(o.verses[i - 1]) : null, el('p.hymn', x.t)]), el('p.src', latin('octo', o.apost))];
+    const o = TONE[a.tone], box = [el('h3', `Възкресни стихири, глас ${a.tone}`), o.apost.flatMap((x, i) => [i ? verseToo(o.verses[i - 1]) : null, el('p.hymn', x.t), ...too(x)]), el('p.src', latin('octo', o.apost), inLanguages(o.apost))];
     if (a.both) return [...box, ...ending(r, { both: a.both }, 'apost')];
     if (a.gl?.m) return [...box, ...ending(r, a, 'apost')];
     const both = o.apostT, th = k => glorious(k, octo(a.tone, both), { tone: a.tone, title: 'Богородичен' });
