@@ -1087,6 +1087,17 @@ function hymn(title, id, { name, cn, en, note, tone = true } = {}) {
 }
 
 const verseLine = x => el('p', el('span.cue', 'Стих: '), x);
+// The prokeimena and the verses that are sung by themselves, in the other languages: LN, written by the build from src/psalms/lines.txt, has them by the letters of the Bulgarian line
+let LN = {};
+const letters = s => s.toLowerCase().normalize('NFD').replace(/и\u0306/g, 'й').replace(/a/g, 'а').replace(/o/g, 'о').replace(/[^а-я]/g, '');
+const inOthers = bg => (LN[letters(bg)] ?? []).map((s, i) => other(i ? 'en' : 'cu', s));
+const respToo = bg => [el('p.resp', bg), inOthers(bg)], verseToo = bg => [verseLine(bg), inOthers(bg)];
+// A psalm of a kathisma in parts of a few verses, each with the other languages under it: vs is [[verse, Bulgarian, Church Slavonic, English], …]
+function psalmParts(vs) {
+  const parts = [], words = (p, i) => p.map(v => v[i]).filter(Boolean).join(' ');
+  for (const v of vs) if (!parts.length || words(parts.at(-1), 1).length > 450) parts.push([v]); else parts.at(-1).push(v);
+  return parts.map(p => [el('p', words(p, 1)), other('cu', words(p, 2)), other('en', words(p, 3))]);
+}
 
 /* ---- one step of a service ---- */
 let last;
@@ -1183,7 +1194,7 @@ function stanzas(vs, size = 450) {
 const psalmBox = n => { last = null; const s = say('Четец', stanzas(PS[n])); s.classList.remove('choir'); return [el('h3', `Псалом ${n}`), s]; };
 const doxology = () => { last = null; return [gloryNow(), say('Четец', three('Алилуя, алилуя, алилуя, слава на Тебе, Боже!', 'alleluia'), 'три пъти'), mercy('три пъти')]; };
 function kathisma(k) {
-  return box(el('h3', `Катизма ${k}`), el('p.cue', `Чете се след трите псалма.`), el('details', el('summary', 'Псалмите'), el('div', KATH[k].flatMap((ps, i) => [i ? el('p.resp', 'Слава… И сега… Алилуя, алилуя, алилуя, слава на Тебе, Боже!') : null, ps.flatMap(([n, vs]) => [el('h4', `Псалом ${n}`), el('p', vs.map(v => v[1]).join(' '))])]), el('p.src', 'Псалтир, 2011'))), el('p', link(`/psalter/kathisma/${k}/`, `Катизма ${k} в Псалтира`)));
+  return box(el('h3', `Катизма ${k}`), el('p.cue', `Чете се след трите псалма.`), el('details', el('summary', 'Псалмите'), el('div', KATH[k].flatMap((ps, i) => [i ? el('p.resp', 'Слава… И сега… Алилуя, алилуя, алилуя, слава на Тебе, Боже!') : null, ps.flatMap(([n, vs]) => [el('h4', `Псалом ${n}`), psalmParts(vs)])]), el('p.src', 'Псалтир, 2011'))), el('p', link(`/psalter/kathisma/${k}/`, `Катизма ${k} в Псалтира`)));
 }
 
 /* ---- troparion and kontakion ---- */
@@ -1232,11 +1243,11 @@ const lesson = o => [el('p.cue', `${o.h[0]}.`), o.bg.map(x => el('p.read', x)), 
 function royal(r, h, i) {
   const R = ROYAL[r.royal], x = R.h[i], v = R.verse[i], f = R.f, st = x.st, tone = (n, prev) => n === prev ? null : el('p.cue', `Глас ${n}.`), ninth = h === 9;
   const out = [el('h3', 'Стихири', st.every(s => s.g === st[0].g) ? `, глас ${st[0].g}` : ''), el('p.cue', 'Пеят се по веднъж, а свещеникът кади храма.')], same = st.every(s => s.g === st[0].g);
-  out.push(same ? null : tone(st[0].g), el('p.hymn', st[0].bg), verseLine(v.bg), same ? null : tone(st[1].g), el('p.hymn', st[1].bg), glory('both'), same ? null : tone(st[2].g));
+  out.push(same ? null : tone(st[0].g), el('p.hymn', st[0].bg), verseToo(v.bg), same ? null : tone(st[1].g), el('p.hymn', st[1].bg), glory('both'), same ? null : tone(st[2].g));
   if (ninth) out.push(el('p.cue', 'Певецът застава насред храма и я чете велегласно, както се чете Апостол, а началото ѝ повтаря три пъти. След това я изпяват.'));
   out.push(el('p.hymn', st[2].bg), el('p.src', source({ s: 'lat', f, p: pagesOf(st) }), '. Стих: ', v.r, ', ', source(v, true), '.'));
   const pk = x.prok, o = R.ot[i], a = EP[R.ap][i], go = R.go[i];
-  return [box(out), box(el('h3', `Прокимен, глас ${pk.g}`), el('p.resp', pk.bg), verseLine(pk.v), el('p.src', source({ s: 'lat', f, p: pk.p })),
+  return [box(out), box(el('h3', `Прокимен, глас ${pk.g}`), respToo(pk.bg), verseToo(pk.v), el('p.src', source({ s: 'lat', f, p: pk.p })),
     el('h3', 'Четиво от Стария завет'), lesson(o),
     el('h3', 'Апостол'), el('p.cue', `${a.h}.`), a.bg.map(t => el('p.read', t)), el('p.src', `${a.ref}. ${APOSTLE(a.p)}`),
     el('h3', 'Евангелие'), bibleText(go).map(t => el('p.read', t)), el('p.src', `${go}. `, source({ s: 'go' }), `. ${refs3}`))];
@@ -1414,7 +1425,7 @@ function notes(r) {
     el('li', 'Молитвите на часовете и изобразителните са от „Часослов“, Синодално издателство, 1996 г., с. 79–134, в превода на съвременен български, който Синодът е отпечатал до църковнославянския текст. Църковнославянският им текст е от часослова в сайта azbyka.ru (московско издание), сравнен с този на Синода; където двата се различават, следваме Синода.'),
     el('li', 'Началото, „Свети Боже“ до „Отче наш“, „По-почитана от херувимите“ и отпустът са от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г., както и на страниците на Литургията и вечернята. Краткият отпуст е съставен от думите на дългия.'),
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
-    el('li', 'Псалмите са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия. Църковнославянският им текст е от часослова, триода и минея в сайта azbyka.ru.'),
+    el('li', 'Псалмите са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия. Църковнославянският им текст е от часослова, триода и минея в сайта azbyka.ru. Оттам са и църковнославянските стихове на прокимените и между стихирите.'),
     el('li', 'Английският превод на псалмите и молитвите е чернова от изкуствен интелект (Claude), направена от църковнославянския текст. Не е преглеждан от човек.'),
     el('li', 'Кондаците и тропарите, за които няма превод на съвременен български, са от църковнославянския миней и Общия миней, в сайта azbyka.ru (московски издания). Останалите са на български в превода на свещ. Иван Латковски, а църковнославянският и английският текст до тях са от същите църковнославянски книги; английският е чернова.'),
     el('li', 'Повечето тропари, част от кондаците, ипакоите, пасхалните часове и стихирите на Царските часове са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците.'),
@@ -1423,7 +1434,7 @@ function notes(r) {
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Апостолът е от „Апостол“, 1926 г., в днешен правопис.')),
     el('h3', 'Какво липсва'), el('ul',
     el('li', 'За всеки ден от 1970 до 2099 г. часовете имат текстовете си на съвременен български. Ако все пак някой липсва, на мястото му има бележка „Липсва“.'),
-    el('li', 'Още не всичко е на три езика. Само на български са катизмите, апостолите, евангелията, а на Царските часове и стихирите и прокимените. За кондаците на св. Харалампий, св. Нектарий Егински и св. Спиридон (12 декември) не намерихме църковнославянски текст със същите думи, затова английският им превод е по българския.')),
+    el('li', 'Още не всичко е на три езика. Само на български са апостолите, евангелията и стихирите на Царските часове. За кондаците на св. Харалампий, св. Нектарий Егински и св. Спиридон (12 декември) не намерихме църковнославянски текст със същите думи, затова английският им превод е по българския.')),
     el('h3', 'Какво още да знаете'), el('ul',
     el('li', 'Редът за всеки ден се съставя от програма по Типика и календара. Още не е преглеждан от свещеник или певец.'),
     el('li', 'Молитвите, които се повтарят на всеки час, са изцяло само първия път. После са затворени и се отварят с докосване.')));
@@ -1458,7 +1469,7 @@ async function load(r) {
   await Promise.all(jobs);
   if (!r.royal) return;
   const R = ROYAL[r.royal] = await get(`royal/${r.royal}.json`);
-  Object.assign(PS, R.ps);
+  Object.assign(PS, R.ps); Object.assign(LN, R.lines);
   await Promise.all([get(`../liturgy/epistle/${R.ap.split('/')[0]}.json`).then(x => Object.assign(EP, x)), ...[...new Set(R.go.flatMap(booksIn))].map(b => get(`../liturgy/gospel/${GOSPEL[b][0]}.json`).then(x => { BOOKS[b] = x; }))]);
 }
 

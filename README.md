@@ -29,14 +29,14 @@ The dismissals of the feasts, which begin with words of their own, are drafts fr
 ## Matins
 
 `matins/` is a draft open for feedback as well: Matins for the Sundays, the great feasts and the saints whose hymns our books have, 14,822 days from 1970 to 2099, `/matins/#2027-01-10`. Bright Week has Paschal Matins. On other days the page leads to the nearest day that has a service: weekdays need a Menaion and the weekday Octoechos, and Holy Week has an order of its own.
-The fixed part is that of the Service Book by Hieromonk Ephrem (2022). The canons, stichera and most other hymns are Fr. Ivan Latkovski's translations. What they lack is a draft by Claude, marked „чернова“, or is marked „Липсва“, mostly the canon of the saint of an ordinary Sunday.
+The fixed part is that of the Service Book by Hieromonk Ephrem (2022). The canons, stichera and most other hymns are Fr. Ivan Latkovski's translations. What they lack is a draft by Claude from the Church Slavonic, marked „чернова“.
 A program puts the order together from the Typikon, whose paragraphs for that day are printed at the end of the page. The Typikon does not say which Gospel is read on feasts and saints' days. Those references come from Russian tables and have not been checked against a Bulgarian source.
 It takes the dates from `/calendar/`, the Gospels from `/liturgy/`, the theotokia after the troparia from `/vespers/tone/` and the fonts from `/fonts/`. The form, the build script, `noindex` and the rule about licences are those of the Liturgy.
 
 ## The Hours
 
 `hours/` is a draft open for feedback as well: the First, Third, Sixth and Ninth Hours for any date from 1970 to 2099, `/hours/#2026-12-28`. In Great Lent they are the Lenten Hours with the Typika, on the eves of the Nativity and Theophany and on Great Friday the Royal Hours, and in Bright Week the Paschal Hours.
-The prayers are those of the Book of Hours of the Holy Synod (1996) in modern Bulgarian, and the psalms are those of `psalter/`. A program chooses the troparion, the kontakion and the kathismata of the day after the Typikon, whose paragraphs are printed at the end of the page. What no book at hand has is marked „Липсва“: the kontakia of many saints, and the readings from the prophets at the Sixth Hour in Lent and at the Royal Hours.
+The prayers are those of the Book of Hours of the Holy Synod (1996) in modern Bulgarian, and the psalms are those of `psalter/`. A program chooses the troparion, the kontakion and the kathismata of the day after the Typikon, whose paragraphs are printed at the end of the page. What no book at hand has in Bulgarian is a draft by Claude from the Church Slavonic, marked „чернова“.
 It takes the dates from `/calendar/`, the readings from `/liturgy/`, the kathismata from `/vespers/kathisma/` and the fonts from `/fonts/`. The form, the build script, `noindex` and the rule about licences are those of the Liturgy.
 
 ## The Gospel, the Old Testament readings, the Psalter and the hymns
@@ -45,7 +45,7 @@ These are the texts gathered for the Liturgy, as sections of their own, so that 
 
 - `gospel/`: the four Gospels by chapter, and every reading of the year with the days it is read on. `/gospel/luke/10.38-42_11.27-28/` is Luke 10:38–42; 11:27–28.
 - `old-testament/`: the readings at Vespers in Great Lent and Holy Week.
-- `psalter/`: the 151 psalms, the 20 kathismata, and the services each is read at. The numbers are those of the Septuagint. The text is from a Psalter in modern Bulgarian of 2011 that names no translator. On 27 December 2026 all 150 psalms were compared with the [Bible of the Bulgarian Patriarchate](https://bg-patriarshia.bg/bible-old-testament-22). It is the same translation, and the misprints and missing dashes were corrected after it.
+- `psalter/`: the 151 psalms, the 20 kathismata, and the services each is read at. The numbers are those of the Septuagint. The text is from a Psalter in modern Bulgarian of 2011 that names no translator. On 27 December 2026 all 150 psalms were compared with the [Bible of the Bulgarian Patriarchate](https://bg-patriarshia.bg/bible-old-testament-22). It is the same translation, and the misprints and missing dashes were corrected after it. Under each verse stand its Church Slavonic (from the service books at azbyka.ru) and an English draft by Claude from the Church Slavonic, shown by two switches.
 - `hymns/`: troparia, kontakia and stichera with their Church Slavonic. Search engines are asked not to list them (`noindex`), because no person has reviewed the translations.
 - `books/`: the style and the scripts that the four share. The dates come from `/calendar/` and `/liturgy/tables.json`.
 
