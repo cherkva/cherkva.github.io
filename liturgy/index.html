@@ -706,6 +706,11 @@ const FESTAL = {
     en: 'May He who in His surpassing goodness showed humility to be the best way, when He washed the feet of the disciples, and who came down to us even to the Cross and burial, Christ',
     // The Triodion prints the name in the dismissal of this Liturgy
     who: { at: 'liturgy', cs: 'иже во святых отца нашего Василия Великаго, архиепископа Кесарии Каппадокийския,', bg: 'на светия наш отец Василий Велики, архиепископ на Кесария Кападокийска,', en: 'of our father among the saints Basil the Great, Archbishop of Caesarea in Cappadocia,' } },
+  gospels12: { h: 'Отпустът след Дванадесетте Евангелия',
+    cs: 'Иже оплевания и биения, и заушения, и крест, и смерть претерпевый за спасение мира, Христос',
+    bg: 'Претърпелият заплювания, удари и плесници, кръст и смърт за спасението на света Христос',
+    en: 'May He who endured spitting and scourging, blows, the Cross and death for the salvation of the world, Christ',
+    who: { cs: 'святых славных и всехвальных апостол, святых праведных Богоотец Иоакима и Анны,', bg: 'на светите славни и всехвални апостоли, на светите праведни богоотци Йоаким и Анна', en: 'of the holy, glorious and all-praised apostles, of the holy and righteous ancestors of God Joachim and Anna,' } },
   friday: { h: 'Отпустът на Велики петък',
     cs: 'Иже нас ради человеков и нашего ради спасения страшныя страсти и животворящий крест, и вольное погребение плотию изволивый, Христос',
     bg: 'Оня, Който заради нас, човеците, и заради нашето спасение благоволи да приеме в плътта Си страшните страдания, животворящия кръст и доброволното погребение, Христос',
@@ -736,7 +741,8 @@ function festalKey({ md, p, w, tro = [], at }) {
   if (p === -7) return 'palm';
   if (p >= -6 && p <= -4) return 'passion';
   if (p === -3) return at === 'hours' ? 'passion' : 'thursday';
-  if (p === -2 || p === -1 && at === 'evening') return 'friday';
+  if (p === -2 && at === 'matins') return 'gospels12'; // the Twelve Gospels, on Thursday evening
+  if (p === -2 || p === -1 && (at === 'evening' || at === 'matins')) return 'friday';
   if (at === 'hour1' || at === 'hours') return null; // the Hours of a feast have the short dismissal
   if (p === 49) return 'pent';
   if (p === 50 && at === 'evening') return 'kneel';
@@ -902,8 +908,8 @@ function afterPascha(iso) {
 }
 function hasMatins(iso) {
   const md = iso.slice(5), p = afterPascha(iso);
-  if (iso < '1970-01-01' || iso > '2099-12-31' || p >= -6 && p <= -1) return false;
-  if (p % 7 === 0 || ALWAYS.includes(md) || MOVABLE.includes(p)) return true;
+  if (iso < '1970-01-01' || iso > '2099-12-31') return false;
+  if (p % 7 === 0 || p >= -6 && p <= -1 || ALWAYS.includes(md) || MOVABLE.includes(p)) return true;
   if (p === -58) return md === '02-23' || md === '03-08' || MOSTLY.includes(md); // the saint of the next day, a Saturday of the departed
   return MOSTLY.includes(md) && ![-57, -48, 48].includes(p);
 }
