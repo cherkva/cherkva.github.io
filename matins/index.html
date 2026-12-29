@@ -869,14 +869,14 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     // After Pascha a saint without a page of the Typikon, St Simon on 10 May too, has only the three stichera and „Слава“ (general/weekdays-in-triodion/#pentecostarion)
     const whole = M?.aw && !men.plain.includes(md) && (feast || !(r.p >= -55 && r.p <= -7)) && !(r.p > 7 && r.p < 56), byGeneral = r.end.ifSaint;
     // „И сега“ of a rule: dogm = the dogmatic of the tone of „Слава“; first = the same, but on Friday evening that of the week's tone; the name of a service = its own
-    const nowOf = (now, gl) => now === 'dogm' || now === 'first' ? { dogm: now === 'first' && w === 6 ? r.tone : gl } : /^\d/.test(now) ? at(now) : { key: now };
+    const nowOf = (now, gl) => now === 'dogm' || now === 'first' ? { dogm: now === 'first' && w === 6 ? r.tone : gl } : now.includes('/') ? at(now) : { key: now };
     if (X?.leave) r.end = { gl: at(X.gl), now: nowOf(X.now) };
     else if (X?.keep) ; // the Typikon's own „Слава“ and „И сега“ stay
     else if (r.p === 23 && !sunday && E.lg && r.end.gl === null) r.end = { gl: here('lg'), now: { list: [E.lg, ev] } }; // pentecostarion/paralytic-leavetaking/: „Слава от минея, И нине – Богородичен“
     else if (r.end.ifSaint || r.p > 7 && r.p < 56 && !sunday && r.end.gl === 'menaion') r.end = { gl: E.lg ? here('lg') : null, now: r.end.now }; // after Pascha: „Слава – на светията от минея (ако има), И нине – на празника“
     else if (r.p > 7 && r.p < 56 && !sunday) ; // the leave-takings, Mid-Pentecost and the feasts until All Saints have both of their own
     else if (X?.both) r.end = { both: at(X.both) };
-    else if (X?.gl) r.end = { gl: at(X.gl), now: X.now ? nowOf(X.now, tone(X.gl)) : r.end.now };
+    else if (X?.gl) r.end = { gl: X.gl.key ? X.gl : X.gl.includes('/') ? at(X.gl) : X.gl, now: X.now ? nowOf(X.now, tone(X.gl)) : r.end.now };
     else if (X?.fast && r.lent && !sunday && w < 6) r.end = { gl: null, now: at(X.fast[+cross]) };
     else if (feast && w === 6 && !men.nofriday.includes(md) && (E.lb || E.lg)) r.end = { gl: here(E.lb ? 'lb' : 'lg'), now: { dogm: r.tone } };
     else if (feast && !sunday && E.lb) r.end = { both: here('lb') };
@@ -930,6 +930,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
 
   const OT = new Set(Object.entries(rules).filter(x => x[1].o).map(([a]) => a.match(/^([a-z]+)\/(\d+)\//)).filter(Boolean).map(m => m[1] === 'april' && m[2] === '23' ? '05-06' : `${String(MONTHS.indexOf(m[1]) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`)); // days whose rules name readings
   OT.add('05-26'); // may/26/: „Последованието е същото както за 21 май и 25 май“, and both have readings
+  OT.add('10-09'); // october/9/: „Службата е изцяло от минея“, which has an entrance and refers to the three readings of 6 October; so does the Typikon on a Sunday
   return Object.assign(function vespers(E) {
     const D = shift(E, 1), e = order(E), o = order(D), p = since(D), w = wday(D), md = D.slice(5), r = { e: E, d: D, p, w, t: o.t, st: o.st ?? [], pascha: p === 1 };
     const bright = p >= 1 && p <= 6, lent = p >= -48 && p <= -7, great = p >= -6 && p <= 0, sunday = w === 0;
@@ -940,7 +941,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
     const svc = r.svc = services(D, o, p, w), keys = svc.map(s => s.key), has = k => svc.find(s => s.key === k);
     if (after) svc.push({ key: '06-24', leave: true });
     r.typ = o.typ.map(t => ({ ...t, a: address(t) })).filter(t => !nextDay.test(t.a));
-    r.typE = e.typ.map(t => ({ ...t, a: address(t) })).filter(t => t.a === after || /evening/.test(t.a));
+    r.typE = e.typ.map(t => ({ ...t, a: address(t) })).filter(t => t.a === after || /evening/.test(t.a) || t.a === 'october/26/#2'); // „На вечернята в тази събота срещу неделя“: St Nestor on a Sunday
     if (!r.typ.length && md === '06-24') r.typ = [{ bg: 'Типик, 24 юни', url: 'https://cherkva.org/typikon/june/24/', a: 'june/24/' }];
     // The rule whose numbers are used: the most detailed of those that speak of this evening
     const R = [...r.typE, ...r.typ].map(t => ({ ...rules[t.a], at: t.a })).filter(x => (x.c || x.t || x.g) && !/royal-hours/.test(x.at)).sort((a, b) => (b.c?.length ?? 0) - (a.c?.length ?? 0))[0] ?? {};
