@@ -385,7 +385,7 @@ function makeOrder(C, D) {
     const ownEp = x.epistle.some(e => dateOf(e.url.split('/epistle/')[1] ?? '') === md);
     const moved = [...new Set(typ.map(dateOf).filter(q => q && q !== md && q !== '02-02' && !(meetEarly && q === '02-10' && md === '02-10')))].map(q => q === '04-23' ? '05-06' : q).filter(q => saints[q]);
     const movedRows = moved.map(q => ({ ...saints[q], md: q }));
-    const none = why => ({ ...r, lit: null, why, st: names(x.observances, md, null, movedRows) }); // Vespers and Matins name the saints also where there is no Liturgy
+    const who = names(x.observances, movedRows, q => C.day(`${r.d.slice(0, 4)}-${q}`).observances), none = why => ({ ...r, lit: null, why, who, st: who.map(q => q.bg) }); // Vespers and Matins name the saints also where there is no Liturgy
     if (p === -2) return none('На Велики петък не се служи Литургия. Четат се царските часове, а следобед е вечернята с изнасянето на Плащаницата.');
     if (royal) return none(`Днес се четат царските часове. ${/^12/.test(md) ? 'Рождество Христово' : 'Богоявление'} е в ${md === '12-22' || md === '01-03' ? 'понеделник' : 'неделя'}, затова те са преместени в петък и Литургия няма.`);
     const common = md === '02-11' && x.epistle.some(e => e.url.includes('/general/martyr/')); // St George of Sofia: the Typikon names the common Epistle of a martyr for him (february/11/), so there is a Liturgy
@@ -654,8 +654,9 @@ function makeOrder(C, D) {
       ?? (md === '01-07' && !sun ? 'theo' : r.ves === 'nat' ? 'nat' : r.ves === 'theo' ? 'theo' : 'vidyahme');
     r.bright = range(p, 0, 6) || p === 38;
 
-    if (moved.length) n.add(`Службата на ${movedRows.map(q => q.s[0].label).join(' и ')} е преместена на този ден по Типика.`);
-    r.st = names(x.observances, md, r.lit, movedRows);
+    const elsewhere = movedRows.filter(q => q.md !== md); // 23 April in the Typikon is 6 May
+    if (elsewhere.length) n.add(`Службата на ${elsewhere.map(q => q.s[0].label).join(' и ')} е преместена на този ден по Типика.`);
+    r.who = who; r.st = who.map(q => q.bg);
     r.p = p;
     if (r.lit === 'pre' || (r.lit === 'ves' && r.ves === 'thu')) r.ot = p < -7 ? LENT_OT[Math.floor((p + 48) / 7)].split(' / ')[w - 1].split(' + ') : HOLY_OT[p];
     r.n = [...n];
@@ -664,13 +665,14 @@ function makeOrder(C, D) {
 }
 
 const isoOf = d => typeof d === 'string' ? d : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-// The names for the dismissal; the author of the Liturgy and St John the Baptist are in it already
-function names(obs, md, lit, movedRows) {
-  const skip = ['Йоан Кръстител', lit === 'chr' ? 'Йоан Златоуст' : 'Василий Велики'];
-  return movedRows.map(q => q.s[0].label).concat(obs.filter(o => o.type === 'fixed').map(o => o.name.bg)
-    .map(s => (s.match(/^(?:Събор|Пренасяне мощите|Честни вериги) на (св\..*)/) || [0, s])[1]).map(s => s.replace(/^Св\. Трисветители.*/, 'св. Трисветители'))
-    .filter(s => /^(св\.|Св\.|Преп|Свещеном|Блажена)/.test(s) && !/Богоявление/.test(s) && !skip.some(q => s.includes(q))).map(s => s.replace(/^./, c => c.toLowerCase())))
-    .filter((s, i, a) => a.indexOf(s) === i);
+// The saints for the dismissal, as the calendar names them: { bg, en, cu }, bg as the dismissal says it. St John the Baptist is in it already, an icon is not a saint; a feast of relics, the repose and the like give the saint.
+const OF = /^(?:Събор|Пренасяне (?:честните )?мощи(?:те)?|Честни вериги|Успение|Преставяне|Чудо|Прославление на св\. мощи|Намиране честните мощи|Зачатие|Възвръщане (?:честните )?мощи(?:те)?) на ((?:св\.|преп\.) .*)/;
+function names(obs, movedRows, observed) {
+  const ofDay = list => list.filter(o => o.type === 'fixed').map(({ name: n }) => ({ bg: ((n.bg.match(OF) ?? [0, n.bg])[1]).replace(/^Св\. Трисветители.*/, 'св. Трисветители').replace(/^Свети /, 'св. ').replace(/^Мъченици /, 'св. мъченици ').replace(/^Праведен /, 'св. праведен ').replace(/ \([^)]*\)/g, ''), en: n.en, cu: n.cu }))
+    .filter(({ bg: s }) => /^(св\.|Св\.|Преп|преп|Свещеном|Блажена)/.test(s) && !/Богоявление|^[Сс]в\. Йоан (Кръстител|Предтеча)|^Св\. Богородица/.test(s)).map(n => ({ ...n, bg: n.bg.replace(/^./, c => c.toLowerCase()) }));
+  // A feast moved to this day has the short name of our table; the calendar's own is that of the saint with the same name on the feast's date. The calendar may already name the saint here (St Ignatius, 19 December)
+  const today = ofDay(obs), like = (label, n) => (label.match(/[А-Я][а-я]+/g) ?? [label]).every(w => n.bg.includes(w));
+  return movedRows.filter(q => !today.some(n => like(q.s[0].label, n))).map(q => { const n = ofDay(observed(q.md)).find(n => like(q.s[0].label, n)); return n && { ...n, bg: q.s[0].label }; }).filter(Boolean).concat(today);
 }
 
 return makeOrder;
@@ -684,57 +686,57 @@ const FESTAL = {
   nat: { h: 'Отпустът на Рождество Христово',
     cs: 'Иже в вертепе родивыйся, и в яслех возлегий, нашего ради спасения, Христос',
     bg: 'Роденият в пещера и легнал в ясли заради нашето спасение Христос',
-    en: 'May He Who was born in a cave and lay in a manger for our salvation, Christ' },
+    en: 'May He who was born in a cave and lay in a manger for our salvation, Christ' },
   circ: { h: 'Отпустът на Обрезание Господне',
     cs: 'Иже во осмый день плотию обрезатися изволивый, нашего ради спасения, Христос',
     bg: 'Благоволилият да бъде обрязан по плът на осмия ден заради нашето спасение Христос',
-    en: 'May He Who was pleased to be circumcised in the flesh on the eighth day for our salvation, Christ',
+    en: 'May He who was pleased to be circumcised in the flesh on the eighth day for our salvation, Christ',
     who: { cs: 'и иже во святых отца нашего Василия Великаго, архиепископа Кесарии Каппадокийския, егоже и память ныне совершаем,', bg: 'на светия наш отец Василий Велики, архиепископ на Кесария Кападокийска, чиято памет честваме днес,', en: 'of our father among the saints Basil the Great, Archbishop of Caesarea in Cappadocia, whose memory we keep today,' } },
   theo: { h: 'Отпустът на Богоявление',
     cs: 'Иже во Иордане креститися изволивый от Иоанна, нашего ради спасения, Христос',
     bg: 'Благоволилият да се кръсти в Йордан от Йоан заради нашето спасение Христос',
-    en: 'May He Who was pleased to be baptized in the Jordan by John for our salvation, Christ' },
+    en: 'May He who was pleased to be baptized in the Jordan by John for our salvation, Christ' },
   meet: { h: 'Отпустът на Сретение Господне',
     cs: 'Иже во объятиих праведнаго Симеона носитися изволивый, нашего ради спасения, Христос',
     bg: 'Благоволилият да бъде носен в обятията на праведния Симеон заради нашето спасение Христос',
-    en: 'May He Who was pleased to be carried in the arms of the righteous Simeon for our salvation, Christ' },
+    en: 'May He who was pleased to be carried in the arms of the righteous Simeon for our salvation, Christ' },
   palm: { h: 'Отпустът на Цветница',
     cs: 'Иже на жребяти осли сести изволивый, нашего ради спасения, Христос',
     bg: 'Благоволилият да седне на младо осле заради нашето спасение Христос',
-    en: 'May He Who was pleased to sit upon the foal of an ass for our salvation, Christ' },
+    en: 'May He who was pleased to sit upon the foal of an ass for our salvation, Christ' },
   passion: { h: 'Отпустът на Страстната седмица',
     cs: 'Грядый Господь на вольную страсть, нашего ради спасения, Христос',
     bg: 'Господ, Който отива на доброволно страдание заради нашето спасение, Христос',
-    en: 'May the Lord Who goes to His voluntary Passion for our salvation, Christ' },
+    en: 'May the Lord who goes to His voluntary Passion for our salvation, Christ' },
   thursday: { h: 'Отпустът на Велики четвъртък',
     cs: 'Иже за превосходящую благость путь добрейший смирения показавый, внегда умыти ноги учеников, даже и до креста и погребения снизшедый нам, Христос',
     bg: 'Оня, Който в превъзходната Си благост показа смирението като най-добрия път, когато изми нозете на учениците, и слезе при нас дори до кръст и погребение, Христос',
-    en: 'May He Who in His surpassing goodness showed humility to be the best way, when He washed the feet of the disciples, and Who came down to us even to the Cross and burial, Christ',
+    en: 'May He who in His surpassing goodness showed humility to be the best way, when He washed the feet of the disciples, and who came down to us even to the Cross and burial, Christ',
     // The Triodion prints the name in the dismissal of this Liturgy
     who: { at: 'liturgy', cs: 'иже во святых отца нашего Василия Великаго, архиепископа Кесарии Каппадокийския,', bg: 'на светия наш отец Василий Велики, архиепископ на Кесария Кападокийска,', en: 'of our father among the saints Basil the Great, Archbishop of Caesarea in Cappadocia,' } },
   friday: { h: 'Отпустът на Велики петък',
     cs: 'Иже нас ради человеков и нашего ради спасения страшныя страсти и животворящий крест, и вольное погребение плотию изволивый, Христос',
     bg: 'Оня, Който заради нас, човеците, и заради нашето спасение благоволи да приеме в плътта Си страшните страдания, животворящия кръст и доброволното погребение, Христос',
-    en: 'May He Who for us men and for our salvation was pleased to accept in the flesh the fearful sufferings, the life-giving Cross and a voluntary burial, Christ' },
+    en: 'May He who for us men and for our salvation was pleased to accept in the flesh the fearful sufferings, the life-giving Cross and a voluntary burial, Christ' },
   asc: { h: 'Отпустът на Възнесение Господне',
     cs: 'Иже во славе вознесыйся от нас на небо, и одесную седый Бога и Отца, Христос',
     bg: 'Възнеслият се от нас в слава на небето и седнал отдясно на Бога и Отца Христос',
-    en: 'May He Who ascended from us into heaven in glory and sat down at the right hand of His God and Father, Christ' },
+    en: 'May He who ascended from us into heaven in glory and sat down at the right hand of His God and Father, Christ' },
   pent: { h: 'Отпустът на Петдесетница',
     cs: 'Иже в видении огненных язык с небесе низпославый Пресвятаго Духа, на святыя Своя ученики и апостолы, Христос',
     bg: 'Изпратилият от небето Пресветия Дух във вид на огнени езици върху светите Си ученици и апостоли Христос',
-    en: 'May He Who sent down from heaven the most holy Spirit in the likeness of tongues of fire upon His holy disciples and apostles, Christ' },
+    en: 'May He who sent down from heaven the most holy Spirit in the likeness of tongues of fire upon His holy disciples and apostles, Christ' },
   tf: { h: 'Отпустът на Преображение Господне',
     cs: 'Иже на горе Фаворстей преобразивыйся во славе, пред святыми Своими ученики и апостолы, Христос',
     bg: 'Преобразилият се в слава на планината Тавор пред светите Си ученици и апостоли Христос',
-    en: 'May He Who was transfigured in glory on Mount Tabor before His holy disciples and apostles, Christ' },
+    en: 'May He who was transfigured in glory on Mount Tabor before His holy disciples and apostles, Christ' },
   ex: { h: 'Отпустът на Въздвижение', cs: 'Христос', bg: 'Христос', en: 'May Christ',
     who: { cs: 'силою Честнаго и Животворящаго Креста,', bg: 'със силата на честния и животворящ Кръст', en: 'by the power of the precious and life-giving Cross,', and: ['и по молитвите на всички светии', 'and through the prayers of all the saints'] } },
   // The whole text is its own; the page has it at the Vespers with the kneeling prayers
   kneel: { h: 'Отпустът на вечернята на Петдесетница', whole: 1,
     cs: 'Иже от Отчих и Божественных недр истощивый Себе, и с небесе на землю сошедый, и наше все восприемый естество, и обоживый е, по сих же на небеса паки возшедый, и одесную седый Бога и Отца, Божественнаго же и Святаго, и Единосущнаго, и Единосильнаго, и Единославнаго, и Соприсносущнаго Духа низпославый на святыя Своя ученики и апостолы, и Сим просветивый убо их, и теми же всю вселенную, Христос Истинный Бог наш, молитвами Пречистыя и Пренепорочныя Святыя Своея Матере, святых славных, прехвальных богопроповедников и духоносных апостолов, и всех святых, помилует и спасет нас, яко Благ и Человеколюбец.',
     bg: 'Оня, Който от божествените недра на Отца понизи Себе Си, слезе от небето на земята, прие цялото наше естество и го обожи, след това отново се възнесе на небесата и седна отдясно на Бога и Отца, изпрати върху светите Си ученици и апостоли Божествения и Свети Дух, Който е единосъщен, равен по сила и слава и съвечен, и чрез Него просвети тях, а чрез тях – целия свят, Христос, истинският наш Бог, по молитвите на Своята Пречиста и Пренепорочна света Майка, на светите славни и всехвални апостоли, които проповядваха Бога и носеха Духа, и на всички светии, да ни помилва и спаси, защото е благ и човеколюбив.',
-    en: 'May He Who emptied Himself from the divine bosom of the Father, came down from heaven to earth, took upon Himself the whole of our nature and made it divine, and after this ascended again into heaven and sat down at the right hand of His God and Father; Who sent down upon His holy disciples and apostles the divine and holy Spirit, one in essence, in power and in glory, and co-eternal, and through Him enlightened them, and through them the whole world: Christ our true God, through the prayers of His most pure and all-immaculate holy Mother, of the holy, glorious and all-praised apostles, who preached God and bore the Spirit, and of all the saints, have mercy on us and save us, for He is good and loves mankind.' },
+    en: 'May He who emptied Himself from the divine bosom of the Father, came down from heaven to earth, took upon Himself the whole of our nature and made it divine, and after this ascended again into heaven and sat down at the right hand of His God and Father; who sent down upon His holy disciples and apostles the divine and holy Spirit, one in essence, in power and in glory, and co-eternal, and through Him enlightened them, and through them the whole world: Christ our true God, through the prayers of His most pure and all-immaculate holy Mother, of the holy, glorious and all-praised apostles, who preached God and bore the Spirit, and of all the saints, have mercy on us and save us, for He is good and loves mankind.' },
 };
 // Which of them is said: at is 'evening' (the Vespers of the day that begins), 'matins', 'liturgy', 'hour1' or 'hours'; tro: the troparia of the day's Liturgy.
 // The Service Book has them „в день праздника, и до отдания“; on a Sunday after the feast, and when the Circumcision or the Meeting is a Sunday, the Sunday dismissal is said (Menaion, 2 February: „обычный отпуст“).
@@ -756,24 +758,73 @@ function festalKey({ md, p, w, tro = [], at }) {
   if (md === '09-14' || w && md > '09-14' && md <= '09-21') return 'ex';
   return null;
 }
-// The whole text in three languages. names: the saints of the day, said on the days after the feast (Menaion, 31 December and 14 January: „Святаго же, иже на ряду, поминаем на отпусте“)
+// The whole text in three languages. names: the saints of the day, { bg, cs, en } (named() in names.js), said on the days after the feast (Menaion, 31 December and 14 January: „Святаго же, иже на ряду, поминаем на отпусте“)
 function festal(day, names) {
   const k = festalKey(day), F = FESTAL[k];
   if (!k) return null;
   const T = { id: 'dis_' + k, s: 'cs', book: 'Служебник', h: F.h };
   if (F.whole) return { ...T, cs: F.cs, bg: F.bg, en: F.en, n: '' };
   const own = { nat: '12-25', theo: '01-06', meet: '02-02', tf: '08-06', ex: '09-14' }[k], after = own ? day.md !== own : k === 'asc' ? day.p > 39 : k === 'pent' && day.p > 49;
-  const who = F.who && (!F.who.at || F.who.at === day.at) ? F.who : null, st = after && names ? `, на светиите на деня, ${names}, чиято памет честваме,` : '';
+  const who = F.who && (!F.who.at || F.who.at === day.at) ? F.who : null, st = after && names ? names : null;
   return { ...T,
-    cs: `${F.cs} Истинный Бог наш, молитвами Пречистыя Своея Матере, ${who ? who.cs + ' ' : ''}и всех святых, помилует и спасет нас, яко Благ и Человеколюбец.`,
-    bg: `${F.bg}, истинският наш Бог, по молитвите на Своята Пречиста Майка${st}${who ? `, ${who.bg}` : ''} ${who?.and?.[0] ?? 'и на всички светии'}, да ни помилва и спаси, защото е благ и човеколюбив.`,
-    en: `${F.en} our true God, through the prayers of His most pure Mother${who ? `, ${who.en}` : ''} ${who?.and?.[1] ?? 'and of all the saints'}, have mercy on us and save us, for He is good and loves mankind.`,
-    n: [own || k === 'asc' || k === 'pent' ? 'Казва се от празника до отданието му. В неделя след празника отпустът е възкресният.' : '', st ? 'Имената на светиите са добавени само на български, както в обикновения отпуст.' : ''].filter(Boolean).join(' ') };
+    cs: `${F.cs} Истинный Бог наш, молитвами Пречистыя Своея Матере, ${st ? st.cs.replace(/\u0301/g, '') + ' ' : ''}${who ? who.cs + ' ' : ''}и всех святых, помилует и спасет нас, яко Благ и Человеколюбец.`,
+    bg: `${F.bg}, истинският наш Бог, по молитвите на Своята Пречиста Майка${st ? `, на светиите на деня, ${st.bg}, чиято памет честваме,` : ''}${who ? `, ${who.bg}` : ''} ${who?.and?.[0] ?? 'и на всички светии'}, да ни помилва и спаси, защото е благ и човеколюбив.`,
+    en: `${F.en} our true God, through the prayers of His most pure Mother${st ? `, ${st.en}` : ''}${who ? `, ${who.en}` : ''} ${who?.and?.[1] ?? 'and of all the saints'}, have mercy on us and save us, for He is good and loves mankind.`,
+    n: [own || k === 'asc' || k === 'pent' ? 'Казва се от празника до отданието му. В неделя след празника отпустът е възкресният.' : ''].filter(Boolean).join(' ') };
 }
 // Where they are from, in words for the pages' lists of sources: before the link, its address, its words, after it
 festal.about = ['Отпустите, които започват със собствени думи (на Рождество, Обрезание, Богоявление, Сретение, Цветница, Страстната седмица, Възнесение, Петдесетница, Преображение и Кръстовден), ги няма в Служебника от 2022 г. Те са преведени от изкуствен интелект (Claude) на български и на английски, чернова, от ', 'https://azbyka.ru/vse-bogosluzhebnye-otpusty', 'стария църковнославянски Служебник', '.'];
 
 return festal;
+})();
+
+const named = (() => {
+// The names of the day's saints at the dismissal, in three languages, from the calendar (bg, en, cu): one file for the Liturgy, Vespers and Matins; README, "The saints' names at the dismissals".
+// The calendar has the Church Slavonic names as the Menaion prints them, in the genitive, which is what the dismissal needs, but in Church Slavonic letters and with abbreviations. civil() writes them in the letters of our other Slavonic texts.
+const LETTER = { ѡ: 'о', ѻ: 'о', ᲂ: 'о', ꙋ: 'у', ѧ: 'я', ꙗ: 'я', ѣ: 'е', є: 'е', ѳ: 'ф', і: 'и', ї: 'и', ѷ: 'и', ѯ: 'кс', ѱ: 'пс', ѕ: 'з', ѿ: 'от' };
+// The abbreviated words, after the letters are changed (_ is any mark of abbreviation): the beginning of the word and what it stands for. The longer ones first
+const SHORT = 'гд_ня Госпо́дня|гд_а Го́спода|бг_ооте́цъ богооте́ц|бг_осло́ва Богосло́ва|бг_о бого|бг_а Бо́га|сп_са Спа́са|ии_са Иису́са|хр_та́ Христа́|хр_то́ Христо́|прест_ пресвят|ст_и́тел святи́тел|ст_ свят|архиеп_кп архиепи́скоп|еп_кп епи́скоп|прп_бномч_нк преподобному́ченик|прп_бномч_нц преподобному́чениц|прп_бн преподо́бн|оц_ отц|пр_ро́ проро́|великомч_нк великому́ченик|великомч_нц великому́чениц|первомч_нк первому́ченик|первомч_нц первому́чениц|сщ_енномч_нк священному́ченик|мч_нк му́ченик|мч_нц му́чениц|равноап_т равноапо́ст|равноап_л равноапо́стол|ап_л апо́стол|пр_те́ч Предте́ч|кр_ти́ Крести́|кр_та́ Креста́|бл_же́нн блаже́нн|бл_гов благов|ч_т чест|прв_н пра́ведн|прв_н пра́ведн|иер_ли́м Иерусали́м|иер_лим Иерусалим|бж_и Бо́жи|вл_чц Влады́чиц|бц_ Богоро́диц|приснодв_ Присноде́в|дв_да дави́да|дв_ де́в|мр_и́ Мари́|арха́гг_л арха́нгел|ев_ли́ст евангели́ст|цр_е́ царе́|цр_я́ царя́|цр_тв ца́рств|цр_яг Царяг|осщ_ освящ|сщ_ свящ|мт_р ма́тер|кн_з кня́з|рж_тв Рождеств|воскр_н Воскресе́н|мл_не младе́не'.split('|').map(l => l.split(' ')).sort((a, b) => b[0].length - a[0].length);
+// The words that the Menaion prints with a small letter; the rest of a heading is names of people and places
+const LOWER = new Set('апостол апостола апостолов архидиакона архиепископа архиепископов архиереев безсребреник безсребреников благовернаго благоверныя блаженнаго блаженныя богоноснаго брата бывшаго в великомученика великомученицы вериг верховных во возвращение воздвижение воскресения воспоминание всемирное всех всехвальнаго всехвальных всея второе вход главы горе град града двадесяти дву двунадесяти дев девицы девяти десяти диакон диакона диаконов достойно древ другаго дружины дщерей евангелиста егда его единаго еже езере ей епископа епископствовавших есть ея жены житий за затворника зачат зачатие и игумена иже из избиенных иконома иконописца иконы индикта иных исповедник исповедника их канонов княгини князя короля крещении лествице лествицы лета матере мироносицы мироточиваго мироточца митрополита младенец монастырь мощей мученик мученика мучеников мучениц мученицы мучившихся мучителе на нареченнаго нареченных нареченныя нарицаемыя начало начальника начертаннаго нашего нашей нашея наших ним ними нотарий обители обновлений образа обрезание обретение обручника общих освященнаго от отец отрок отроков отца отшельника память папы патриарха патриархов первое первомученика первомученицы песнописца плоти по победоносца поклонение покров положение постившагося постника пострадавшаго пострадавших пояса праведнаго праведных праведныя празднование пренесение преображение преподобнаго преподобномученик преподобномученика преподобномученицы преподобных преподобныя пресвитера преставление преставления прехвальныя при происхождение пророка пророчицы просветителей просветителя прочих пустынножителя пяти равноапостола равноапостолов равноапостольнаго равноапостольных равноапостольныя ради радости ризы с самобратий свидетельствованнаго святаго святем святителей святителя святое святом святых святыя священней священномученик священномученика седми седмидесяти седмочисленных сестры сил сиречь сиротокормителя скончавшихся скорбящих славнаго славных славныя славяноболгарских словеном словенских собор сожженных сотника списателя спостника сретение сродника столпника странноприимца сту творца тму третие третия трех тридесяти триех тысящ усекновение успение ученик ученика учителей учителя философа храм храма царей царицы царствующий царя целителя церкве человека честнаго честных честныя честь четыредесяти четыренадесяти чудесе чудотворныя чудотворца чудотворцев шести юродиваго яже языка'.split(' '));
+const NUMBER = [[/еди́наго от о_$/, 'еди́наго от седми́десяти'], [/м_е(?=,)/, 'четы́редесяти пяти́'], [/л_г(?=,)/, 'три́десяти трие́х'], [/д_и (?=ты́сящ)/, 'четырена́десяти '], [/ ҂ар_д$/, '']];
+/** The heading in the letters of our Slavonic texts; null when it has a mark that we do not know */
+function civil(cu) {
+  let s = cu.toLowerCase().normalize('NFD').replace(/и\u0306/g, 'й').replace(/[\u0483\u2de0-\u2dff]\u0487?/g, '_').replace(/[\u0300\u0311]/g, '\u0301').replace(/ᲂу|(?<![а-я])оу/g, 'у').replace(/ѵ(?=[\u0301\u0486\u030f])/g, 'и').replace(/ѵ/g, 'в')
+    .replace(/[\u0486\u033e\u030f\u0308]/g, '').replace(/[ѡѻᲂꙋѧꙗѣєѳіїѷѯѱѕѿ]/g, c => LETTER[c]).replace(/ъ(?![а-я])/g, '');
+  for (const [a, b] of NUMBER) s = s.replace(a, b);
+  let big = false;
+  s = s.replace(/[а-я\u0301_]+/g, w => {
+    for (const [a, b] of SHORT) w = w.replace(a, b);
+    w = w.replace(/([ие]\u0301?|[км]ола\u0301|сисо\u0301)а$/, '$1я').replace(/г(?=к)|г(?=г(?!е\u0301?я$))/g, 'н').replace(/^лог(?=гин)|^ло\u0301г(?=гин)/, x => x.replace('г', 'н'));
+    const bare = w.replace(/\u0301/g, ''), small = LOWER.has(bare) || !big && /^(вели[кц]|нов)/.test(bare);
+    big = !small || w !== w.toLowerCase();
+    return small ? w : w[0].toUpperCase() + w.slice(1);
+  });
+  return /[^А-Яа-я\u0301 ,.:;()-]/.test(s) ? null : s;
+}
+// What stands before the saint in the name of a feast of relics, of the repose and the like, and what stands after
+const CUT = { cs: [/^(?:собо́р|покло[^ ]+ честны́х вери́г|пренесе́ние(?: честны́х)? моще́й,?|преставле́ние|па́мять(?: преставле́ния)?|обре́тение честны́х моще́й,?|возвраще́ние моще́й|успе́ние|зача́тие|друга́го|воспомина́ние.* от) /,
+    /(?: из Те́рново|, из Влади́мира|, от Ми́р| от ми́р|, егда́).*$/],
+  en: [/^(?:(?:Translation|Return|Finding|Glorification) of the relics|Synaxis|Repose|Veneration of the Chains|Miracle|Conception) of /, / \([^)]*\)/g] };
+const TITLES = /^(?:(?:Great |Venerable |Virgin |New )?Martyrs?|Hieromartyrs?|Martyred|Apostles?|Prophets?|Righteous|Right-believing|Blessed|Holy) /;
+/** Of whom, in the two other languages: { cs, en } for the dismissal. who: [{ bg, en, cu }], the names of the calendar. Where it has no Church Slavonic name, the Slavonic says „and the other saints“ or, when it has none at all, only „the saints“. */
+function named(who) {
+  const en = who.map(x => { const s = x.en.replace(CUT.en[0], '').replace(CUT.en[1], ''); return 'of ' + (TITLES.test(s) ? 'the ' : '') + s.replace(/^The /, 'the '); });
+  const cs = who.map(x => x.cu && civil(x.cu)).filter(Boolean).map(s => s.replace(CUT.cs[0], '').replace(CUT.cs[1], '').replace(/[,.]$/, '')), all = cs.length === who.length, [one] = cs;
+  const many = cs.length !== 1 || !all || /^(?:святы́х|преподо́бных|и́же во святы́х оте́ц)|,? и (?:и́же )?с ни́ми?|,? и (?:дружи́ны|святы́я|А́нны|дву́|десяти́|святы́х|тре́х|Кири́лла|преподо́бныя|жены́|Иоа́нна спо́стника|про́чих)/.test(one);
+  if (!all) cs.push(cs.length ? 'и про́чих святы́х' : 'святы́х');
+  return { cs: `${cs.join(', ').replace(/:/g, '')}, ${many ? 'и́хже' : /^(?:святы́я|преподо́бныя|блаже́нныя)/.test(one) ? 'ея́же' : 'его́же'} па́мять соверша́ем,`, en: `${en.join(', ')}, whose memory we keep,` };
+}
+/** A dismissal that says „the saints whose memory we keep“, with their names. x: { cs, en } */
+named.into = (x, who) => {
+  const n = named(who), out = { cs: x.cs.replace('святы́х, и́хже па́мять соверша́ем,', n.cs), en: x.en.replace('of the saints whose memory we keep,', n.en) };
+  if (out.cs === x.cs && n.cs !== 'святы́х, и́хже па́мять соверша́ем,' || out.en === x.en) throw new Error('the names at the dismissal');
+  return out;
+};
+// In words for the pages' lists of sources
+named.about = 'Имената на светиите в отпуста са от календара на този сайт. За около една трета от светиите той няма църковнославянско име. Тогава църковнославянският текст казва само „святы́х“ или „и про́чих святы́х“.';
+
+return named;
 })();
 
 const kathismataBy = (() => {
@@ -1069,7 +1120,7 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
   OT.add('05-26'); // may/26/: „Последованието е същото както за 21 май и 25 май“, and both have readings
   OT.add('10-09'); // october/9/: „Службата е изцяло от минея“, which has an entrance and refers to the three readings of 6 October; so does the Typikon on a Sunday
   return Object.assign(function vespers(E) {
-    const D = shift(E, 1), e = order(E), o = order(D), p = since(D), w = wday(D), md = D.slice(5), r = { e: E, d: D, p, w, t: o.t, st: o.st ?? [], pascha: p === 1 };
+    const D = shift(E, 1), e = order(E), o = order(D), p = since(D), w = wday(D), md = D.slice(5), r = { e: E, d: D, p, w, t: o.t, st: o.st ?? [], who: o.who ?? [], pascha: p === 1 };
     const bright = p >= 1 && p <= 6, lent = p >= -48 && p <= -7, great = p >= -6 && p <= 0, sunday = w === 0;
     if (e.lit === 'ves' || e.lit === 'pre') { r.joined = e.lit; r.typ = e.typ; return r; }
     r.tone = BRIGHT[p] ?? (p === 38 ? 1 : o.tone); r.bright = bright;
@@ -1566,6 +1617,7 @@ const also = (id, answer) => {
   if (!x || answer && !a) throw new Error(`no prayer ${id} ${answer ?? ''}`);
   return Object.entries(LANGS).filter(l => x[l[1]]).map(([lang, k]) => other(lang, a ? [x[k] + ' ', el('b', a[k])] : x[k]));
 };
+const inLangs = x => Object.entries(LANGS).map(([lang, k]) => other(lang, x[k]));
 const say = (who, words, id, cls) => step(who, [el('p', words), also(id)], cls);
 const risenHymn = () => [el('p.resp', PASCHAL()), also('p_risen')], paschalLine = (x, i) => [verseLine(x), also(`p_v${i + 1}`)];
 // A step of the fixed text with its other languages; a long psalm has its verses in parts
@@ -1910,13 +1962,13 @@ function lentEnd(r) {
 // Palm Sunday, Pentecost and the feasts of the Lord that take the place of the Sunday: nothing of the Resurrection is sung, so these words are not said either
 const risen = (w, p, md) => w === 0 && ![-7, 49].includes(p) && !['12-25', '01-06', '08-06', '09-14'].includes(md);
 function dismissal(r) {
-  const own = festal({ md: r.d.slice(5), p: r.p, w: r.w, tro: order(r.d).tro, at: 'evening' }, saintsOf(r).replace(/ \([^)]*\)/g, ''));
+  const own = festal({ md: r.d.slice(5), p: r.p, w: r.w, tro: order(r.d).tro, at: 'evening' }, r.st.length ? { bg: saintsOf(r), ...named(r.who) } : null);
   if (own) return { st: [el('div.day', festalKids(own))] };
-  let id = 'v_dismissal', s = FIXED.dismissal[1].replace(/ \(имената на светиите на деня\), чиято памет честваме,/, r.st.length ? `, ${saintsOf(r).replace(/ \([^)]*\)/g, '')}, чиято памет честваме,` : '');
+  let id = 'v_dismissal', s = FIXED.dismissal[1].replace(/ \(имената на светиите на деня\), чиято памет честваме,/, r.st.length ? `, ${saintsOf(r)}, чиято памет честваме,` : '');
   if (paschal(r)) s = s.replace('Христос, истинският наш Бог,', 'Христос, истинският наш Бог, Който възкръсна от мъртвите, като със смърт смъртта потъпка и на ония, които са в гробовете, живот подари,'), id += '_pascha';
   else if (risen(r.w, r.p, r.d.slice(5))) s = 'Възкръсналият от мъртвите ' + s, id += '_sunday';
   if (s.includes('(')) throw new Error('dismissal');
-  return { st: [say('Свещеник', s, r.st.length ? id + '_saints' : id)] };
+  return { st: [r.st.length ? step('Свещеник', [el('p', s), inLangs(named.into(FIXED.pr[id + '_saints'], r.who))]) : say('Свещеник', s, id)] };
 }
 
 /* ---- the parts in their places ---- */
@@ -2095,6 +2147,7 @@ function notes(r) {
     el('li', 'Постоянната част на вечернята, прокимените за дните от седмицата и стиховете между стихирите са от „Служебник и Требник“ на йеромонах Ефрем, второ издание, 2022 г.'),
     el('li', 'Църковнославянските молитви, ектении и стихове са от Часослова, Постния триод и Служебника (московски издания) на ', link('https://azbyka.ru/bogosluzhenie/', 'azbyka.ru'), '. Молитвите, които са и в Часослова на Св. Синод от 1996 г., са сравнени с него, а „Небесный Царю“ е по него. Прошенията за страната, за митрополита и за светиите са на места по-различни от българските. Английският превод на постоянната част е чернова, направена от изкуствен интелект (Claude) от църковнославянски.'),
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
+    el('li', named.about),
     el('li', 'Стихирите за осемте гласа и за 75 празника и недели са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците. Църковнославянският текст на песните от тях е от минея, триода, пентикостара и осмогласника (московски издания) в ', link('https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/', 'библиотеката на azbyka.ru'), '. Английският им превод е чернова, направена от изкуствен интелект (Claude) от църковнославянски. Където нямаме славянския текст или не знаем дали може да се препечатва, английският е от българския превод. Това пише под песента.'),
     el('li', 'Песните за обикновените дни от седмицата са преведени от изкуствен интелект (Claude) на български и на английски, чернова, от църковнославянския Октоих (Москва, 1981 г.), а богородичните след тропара – от Часослова. Църковнославянският текст е от ', link('https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/', 'библиотеката на azbyka.ru'), '. Щом се появи одобрен български превод, той ще ги замени.'),
     el('li', 'Песните от минея за дните от цялата година са преведени от изкуствен интелект (Claude) на български и на английски, чернова, от църковнославянския Миней (Москва, 2002–2003 г.) в ', link('https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/', 'същата библиотека'), '. „Подобен“ е напевът, по който се пеят: първите думи на друга песен, както са в минея. Стиховете между тях са от Псалтира.'),
