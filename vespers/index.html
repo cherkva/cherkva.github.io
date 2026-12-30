@@ -1343,6 +1343,8 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
       const list = [...(resT && !(women && p < 20) ? [resT] : []), ...baptist, ...(after && sunday ? [] : sa)], last = list.at(-1);
       r.trop = !list.length && fe.length === 1 ? { one: fe[0], times: svc.some(s => !s.leave && FEASTS.includes(s.key) || s.leave && /^\d|ascension|pentecost/.test(s.key)) ? 3 : 1 } : { list, feast: fe.length ? fe : null, theotokion: fe.length ? null : { of: last?.id ?? null, sure: sunday || w === 6 || svc.some(s => !s.leave), ...(w > 0 && w < 6 && { ev: w - 1 }) } };
       if (after) r.trop.theotokion = { of: null, t: 4, sure: true };
+      if (p === -57 || p === 48) r.trop.theotokion = { id: 'departed_b' }; // Meatfare Saturday and the Saturday before Pentecost: „Слава, И нине: Тебе и стену“ (triodion/meatfare-saturday/#vespers)
+      if (p === -50 && !svc.some(s => !s.leave)) { r.trop.list = r.trop.list.filter(t => t.id === 'g_fathers'); r.trop.theotokion = { of: 'g_fathers', sure: true }; } // Cheesefare Saturday: only „Боже отец наших“, „Слава, И нине: Еже от века утаенное“ (triodion/cheesefare-week/#saturday)
       if (sunday && r.trop.feast && MOTHER.includes(feast)) r.trop.twice = true; // the resurrectional troparion once and the feast's twice, without „Слава“
     }
     // On the evening of Pentecost: the feast's, „Слава“ of the saint whose service is sung with it, and the feast's again; without such a saint the feast's alone
@@ -1385,7 +1387,7 @@ const hasMatins = (() => {
 // Which days have Matins at /matins/. The other services need it for their links, without loading the rules of Matins.
 // build.mjs compares it with the rules themselves for every day from 1970 to 2099.
 const ALWAYS = '01-01 01-06 01-07 01-14 01-17 01-30 02-02 03-25 05-02 05-06 05-08 05-09 05-11 06-29 07-01 07-20 07-24 07-27 08-01 08-06 08-13 08-15 08-18 08-23 08-29 09-01 09-08 09-12 09-14 09-21 09-23 09-26 10-01 10-10 10-14 10-19 10-26 11-08 11-09 11-21 11-25 12-06 12-12 12-25 12-26 12-31'.split(' ');
-const MOSTLY = '02-09 02-10 02-11 02-24 03-09 05-25 06-15 06-24'.split(' '); // in the weeks of the Triodion; not on the Saturday of the departed, nor on the first day of Lent
+const MOSTLY = '02-09 02-10 02-11 02-24 03-09 05-25 06-15 06-24'.split(' '); // in the weeks of the Triodion; not on the first day of Lent, nor on the Saturday before Pentecost
 const MOVABLE = [1, 2, 3, 4, 5, 6, 13, 20, 23, 24, 31, 34, 37, 38, 39, 47, 50, 55];
 // How many days a date is after Pascha of its year (the Julian reckoning, 13 days behind until 2099)
 function afterPascha(iso) {
@@ -1396,8 +1398,9 @@ function hasMatins(iso) {
   const md = iso.slice(5), p = afterPascha(iso);
   if (iso < '1970-01-01' || iso > '2099-12-31') return false;
   if (p % 7 === 0 || p >= -6 && p <= -1 || ALWAYS.includes(md) || MOVABLE.includes(p)) return true;
+  if (p >= -57 && p <= -50) return true; // Meatfare Saturday, Cheesefare week
   if (p >= 57 || p <= -58) return new Date(iso).getUTCDay() !== 6 || md < '11-01' || md > '11-07'; // the ordinary weekdays, but not the Saturday of the departed before 8 November
-  return MOSTLY.includes(md) && ![-57, -48, 48].includes(p);
+  return MOSTLY.includes(md) && ![-48, 48].includes(p);
 }
 
 return hasMatins;
@@ -1747,7 +1750,7 @@ function lordGroups(r) { // the hymns in their places, put together by whose the
 // The verse sung before the n-th hymn from the start when there are m of them
 const placeLine = (m, n) => { const x = FIXED.places[10 - m + n]; return x ? [verseLine(x[1]), also(x[2])] : null; };
 const weekLine = i => [verseLine(FIXED.apost.week[i]), also(FIXED.apost.l[i])]; // before the aposticha on weekdays
-const firstWords = s => `${s.split(/\s+/).slice(0, 5).join(' ').replace(/[,.:;–-]+$/, '')}…`;
+const firstWords = s => { const w = s.split(/\s+/).slice(0, 5).join(' ').replace(/[,.:;–-]+$/, ''); return `${w.includes('“') ? w : w.replace('„', '')}…`; };
 // Beside the hymns of a feast that is still being kept, when the book of the day has some of its own
 const NEAROWN = {
   menaion: 'За този ден минеят има други стихири на празника. Нямаме ги на съвременен български и затова тук са тези от самия празник.',
@@ -1942,7 +1945,8 @@ function troparia(r) {
   L.forEach((q, i) => box.push(i && i === L.length - 1 ? glory('gl') : null, ...trop(q)));
   box.push(glory(L.length > 1 ? 'now' : 'both'));
   if (F.length) return [...box, ...F.flatMap(q => trop(q))];
-  const th = t.theotokion, n = th.t ?? (r.w === 6 ? r.tone : TX.get(th.of)?.t);
+  const th = t.theotokion; if (th.id) return [...box, ...trop(th)];
+  const n = th.t ?? (r.w === 6 ? r.tone : TX.get(th.of)?.t);
   const own = !th.sure && THEO[th.ev]?.[n];
   if (own) return [...box, el('h3', `${crossed(th.ev)}, глас ${n}`), ...three(own), el('p.src', slav(own, 'часослов'))];
   return [...box, ...(th.sure && TONE[n] ? dismissalT(n) : [gap(`Богородичен отпустителен${n ? `, глас ${n}` : ''}, за ${cap(r.e2)}. Те са различни за всеки ден от седмицата и са в Часослова.`)])];
