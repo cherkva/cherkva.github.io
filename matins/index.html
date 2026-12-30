@@ -193,7 +193,7 @@ section>.cue,section>.src{color:var(--soft);font-size:1rem;line-height:1.45;marg
 <main class="in">
 <section class="about" aria-labelledby="about">
 <h2 id="about">Чернова за отзиви</h2>
-<p>Тук е утренята за неделите, празниците, Страстната седмица и делничните дни. Редът е съставен от компютърна програма по Типика. Част от песните са преведени от изкуствен интелект и са означени с <span class="tag">чернова</span>. В делничните дни повечето песни на каноните още са само на църковнославянски. Страницата още не е преглеждана от свещеник или певец и засега не е за богослужебна употреба.</p>
+<p>Тук е утренята за неделите, празниците, Страстната седмица и делничните дни. Редът е съставен от компютърна програма по Типика. Част от песните са преведени от изкуствен интелект и са означени с <span class="tag">чернова</span>. В делничните дни много от песните на каноните още са само на църковнославянски, най-вече от юни до декември. Страницата още не е преглеждана от свещеник или певец и засега не е за богослужебна употреба.</p>
 <p class="do"><button type="button" class="go" id="send">Напишете отзив</button> <a href="#iztochnici">Откъде са текстовете</a></p>
 <form class="note" id="note" aria-labelledby="note-h" novalidate hidden>
 <div id="ask">
@@ -1362,6 +1362,8 @@ function makeVespers(order, kathismata, { index, rules, read, men }) {
       const list = [...(resT && !(women && p < 20) ? [resT] : []), ...baptist, ...(after && sunday ? [] : sa)], last = list.at(-1);
       r.trop = !list.length && fe.length === 1 ? { one: fe[0], times: svc.some(s => !s.leave && FEASTS.includes(s.key) || s.leave && /^\d|ascension|pentecost/.test(s.key)) ? 3 : 1 } : { list, feast: fe.length ? fe : null, theotokion: fe.length ? null : { of: last?.id ?? null, sure: sunday || w === 6 || svc.some(s => !s.leave), ...(w > 0 && w < 6 && { ev: w - 1 }) } };
       if (after) r.trop.theotokion = { of: null, t: 4, sure: true };
+      if (p === -57 || p === 48) r.trop.theotokion = { id: 'departed_b' }; // Meatfare Saturday and the Saturday before Pentecost: „Слава, И нине: Тебе и стену“ (triodion/meatfare-saturday/#vespers)
+      if (p === -50 && !svc.some(s => !s.leave)) { r.trop.list = r.trop.list.filter(t => t.id === 'g_fathers'); r.trop.theotokion = { of: 'g_fathers', sure: true }; } // Cheesefare Saturday: only „Боже отец наших“, „Слава, И нине: Еже от века утаенное“ (triodion/cheesefare-week/#saturday)
       if (sunday && r.trop.feast && MOTHER.includes(feast)) r.trop.twice = true; // the resurrectional troparion once and the feast's twice, without „Слава“
     }
     // On the evening of Pentecost: the feast's, „Слава“ of the saint whose service is sung with it, and the feast's again; without such a saint the feast's alone
@@ -1481,6 +1483,8 @@ const PASSION = {
   6: { name: 'Опело Христово', when: 'в петък вечерта', eve: 1, gos: ['Мт 27:62–66'], rules: ['triodion/great-friday/#p8', 'triodion/great-friday/#p9', 'triodion/great-friday/#p10'] },
 };
 // The weekdays outside the Triodion, without the Saturday of the departed before 8 November: Cheesefare week, Lent and the weeks until Pentecost have an order of their own
+// Meatfare Saturday (m6) and the weekdays of Cheesefare week (c1 to c6), when no feast takes their place: the hymns of the Lenten Triodion (triodion/, lent.js)
+const triodion = p => p === -57 ? 'm6' : p >= -55 && p <= -50 ? `c${p + 56}` : null;
 const ordinary = (p, w, md) => w > 0 && (p >= 57 || p <= -58) && !(w === 6 && md >= '11-01' && md <= '11-07');
 function makeMatins(order, vespers, { index, rules, same = {}, men = {} }) {
   const DAY = 864e5, ms = iso => Date.parse(iso + 'T00:00Z'), shift = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 10), EASTER = {};
@@ -1529,9 +1533,10 @@ function makeMatins(order, vespers, { index, rules, same = {}, men = {} }) {
       return finish(r, o, asked);
     }
     if (!sunday && !svc.length) {
-      if (!ordinary(p, w, md)) { r.none = 'weekday'; return r; }
+      r.tri = triodion(p);
+      if (!r.tri && !ordinary(p, w, md)) { r.none = 'weekday'; return r; }
       // An ordinary weekday: the Octoechos of the day and the Menaion. What is sung is chosen in ordinary.js, when the page has the date's file
-      r.kind = 'weekday'; r.three = md >= '09-22' && md <= '12-19' || p < 0 && md >= '01-15'; // three kathismata, and so three groups of sedalens (general/weekdays/#p30)
+      r.kind = 'weekday'; r.three = !r.tri && (md >= '09-22' && md <= '12-19' || p < 0 && md >= '01-15'); // three kathismata, and so three groups of sedalens (general/weekdays/#p30)
       Object.assign(r, { canons: [], lauds: [], exap: [], kat: [], nine: null, season: katavasiae(p, w, md) });
       return finish(r, o, asked);
     }
@@ -1565,6 +1570,7 @@ function makeMatins(order, vespers, { index, rules, same = {}, men = {} }) {
     const six = F.hv?.[0]; if (six?.[0] === 6 && six[1] === 'на 6' && r.kind !== 'sunday' && !r.both && r.lauds.length === 1 && r.lauds[0].n < 6) r.lauds = [{ ...r.lauds[0], n: 6 }];
     if (F.once && r.after3.length === 1) r.after3[0].once = 1; // the sedalen after the third ode is read once
     if (F.ex3 && r.exap.length === 1) r.ex3 = 1; // the feast's exapostilarion is sung three times
+    if (p === -50) note('В събота на Сирната седмица Типикът съединява тази служба със службата на преподобните отци от триода: техният тропар, каноните след тези на празника, светилен и 3 стихири на Хвалитните псалми. Тяхната част тук още липсва.'); // 24 February and 9 March (february/24/#4, march/9/#4)
     return finish(r, o, asked);
 
     /* ---- Sunday: the resurrection service of the tone, with that of the Sunday, the feast or the saint ---- */
@@ -1938,7 +1944,7 @@ function src(book, hs) {
   if (!his.length) return whence(ours);
   return el('p.src', latin(book, his), `, освен „${ours.map(h => firstWords(h.t)).join('“, „')}“: `, source({ s: 'cs', id: ours[0].id, book: ours[0].bk }, true), inLanguages(his));
 }
-const firstWords = s => `${s.split(/\s+/).slice(0, 5).join(' ').replace(/[,.:;–-]+$/, '')}…`;
+const firstWords = s => { const w = s.split(/\s+/).slice(0, 5).join(' ').replace(/[,.:;–-]+$/, ''); return `${w.includes('“') ? w : w.replace('„', '')}…`; };
 const alt = (who, ...t) => step(who, el('p', t), '.alt'), steps = id => M.sections.find(s => s.id === id).steps, fixedStep = (id, i) => fixedText(steps(id)[i]);
 const own = hs => (hs ?? []).filter(h => h.t || h.lack), titled = (t, g) => el('h3', t, g ? `, глас ${g}` : '');
 // What the reader reads at length is not bold
@@ -2447,7 +2453,7 @@ function near(d, step) { for (let x = move(d, step); x >= FIRST && x <= LAST; x 
 function absent(r) {
   const a = near(r.d, -1), b = near(r.d, 1), go = (x, label) => x && el('p.more', label, link('#' + x.d, `${longDate(x.d)}, ${x.t}`), '.');
   return el('div.sum', el('h2', 'За този ден още няма утреня'),
-    el('p.why', 'Тук са неделите, празниците, Страстната седмица и обикновените делнични дни. Още липсват делничните дни от Сирната седмица до Цветница и от Томина неделя до Петдесетница, както и съботите за починалите.'),
+    el('p.why', 'Тук са неделите, празниците, Страстната седмица, Сирната седмица и обикновените делнични дни. Още липсват делничните дни от Великия пост до Цветница и от Томина неделя до неделята на Вси светии, както и съботите за починалите преди Архангеловден и преди Петдесетница.'),
     go(b, 'Следващата утреня: '), go(a, 'Предишната: '), el('p.more', link(`/hours/#${r.d}`, 'Часовете'), r.lit ? [' и ', link(`/liturgy/#${r.d}`, 'Литургията')] : null, ' за този ден ги има.'.replace('ги има', 'са готови')));
 }
 const KINDS = { sunday: 'Възкресна', lord: 'На Господски празник', mother: 'На празник на Пресвета Богородица', saint: 'На светия, с полиелей', leave: 'На отдание или попразненство', pascha: 'Пасхална' };
@@ -2457,7 +2463,8 @@ function summary(r, all) {
   if (r.kind === 'passion') for (const row of passionRows(r)) add(...row);
   else {
   add('Утреня', r.wk ? kindOfDay(r) : (r.kind === 'saint' && !r.pol ? 'На светия' : KINDS[r.kind]) + (r.sunday && !P ? `, глас ${r.tone}` : ''));
-  if (!P) {
+  if (r.wk?.strict) add('Вместо тропар', 'Троични песни', 'gospod');
+  else if (!P) {
     const t = r.trop, L = t.one ? [t.one] : [...t.list ?? [], ...t.feast ?? []];
     add(L.length === 1 ? 'Тропар' : 'Тропари', L.length ? el('ul', L.map(q => el('li', link('#gospod', nameOf(q.id, q.of) + (q.name && !q.of ? ` (${q.name})` : ''))))) : 'Липсва', L.length ? null : 'gospod');
   }
@@ -2527,12 +2534,12 @@ function notes(r) {
     el('li', festal.about[0], link(festal.about[1], festal.about[2]), festal.about[3]),
     el('li', named.about),
     el('li', 'Каноните, стихирите, седалните, светилните и повечето тропари са от седемте книги на свещ. Иван Латковски, ', link(LATKOVSKI, 'неговата страница'), ', дума по дума, без ударенията и без знаците за певците. Църковнославянският текст на песните от тях е от минея, триода, пентикостара и осмогласника (московски издания) в ', link('https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/', 'библиотеката на azbyka.ru'), '. Английският им превод е чернова, направена от изкуствен интелект (Claude) от църковнославянски. Където нямаме славянския текст или не знаем дали може да се препечатва, английският е от българския превод. Това пише под песента.'),
-    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник и в делничните дни: те са от славянския миней (Москва, 2002–2003). Песните на дните от седмицата са от славянския Октоих (Москва, 1981). За св. Злата Мъгленска и преп. Теодосий Търновски е взет общият канон за мъченица и за преподобен. От минея и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
+    el('li', 'Песните с надпис „чернова“ са преведени от изкуствен интелект (Claude) от църковнославянски и не са преглеждани от човек, който познава богослужението. Такива са повечето величания, възгласите след песните на канона и покайните песни от триода. Такива са и каноните, кондаците, седалните, светилните и стихирите на светиите в неделите без празник и в делничните дни: те са от славянския миней (Москва, 2002–2003). Песните на дните от седмицата са от славянския Октоих (Москва, 1981), а на Месопустна събота и Сирната седмица – от Постния триод (Москва, 2002). За св. Злата Мъгленска и преп. Теодосий Търновски е взет общият канон за мъченица и за преподобен. От минея и от славянския пентикостар са и песните на празниците, които липсват в другите ни книги. Църковнославянския текст и превода на английски ще видите с отметките най-горе.'),
     el('li', 'Псалми 23, 44 и 136 са от Псалтира на съвременен български, 2011 г., сверен стих по стих с Библията на Българската патриаршия. Прокимените и стиховете между песните са на три езика: църковнославянският е от Псалтира в същите книги, а английският е чернова.'),
     el('li', 'Църковнославянският текст на Евангелията е от богослужебните книги на Московската патриаршия (1984 г.), по файловете на ', link('https://github.com/slavonic/cu-md-sandbox', 'Slavonic Computing Initiative'), ' (', link('../liturgy/new-testament-license.txt', 'разрешение'), '). Прехвърлихме го с граждански букви с програма и никой още не го е прочел. В българския и в славянския превод текстът на места се различава. Английският текст на тези четива още липсва.'),
     el('li', 'Евангелията са от Библията на сайта на Българската патриаршия, ', link(PATRIARCHATE, 'www.bg-patriarshia.bg'), '. Кое възкресно Евангелие се чете, е сверено с официалните календари от 2009 до 2026 г. Кое Евангелие се чете на празниците и на светиите, Типикът не казва. Взехме го от ', link('https://azbyka.ru/otechnik/Vasilij-Skvorcov/missionerskij-sputnik/2', 'руски указател'), ', от ', link('https://azbyka.ru/days/', 'руски календар'), ' и от славянския миней. Не сме го сверили с български извор.')),
     el('h3', 'Какво липсва'), el('ul',
-    el('li', 'Делничните утрени от Сирната седмица до Цветница и от Томина неделя до Петдесетница, както и съботите за починалите.'),
+    el('li', 'Делничните утрени от Великия пост до Цветница и от Томина неделя до неделята на Вси светии, както и съботите за починалите преди Архангеловден и преди Петдесетница.'),
     el('li', 'Повечето песни на каноните в делничните дни и част от кратките им песни още не са преведени: показани са само на църковнославянски, с черта отстрани.'),
     el('li', 'Още не всичко е на три езика. Евангелията са на български и църковнославянски. Около една десета от песните на празниците нямат църковнославянски текст.'),
     el('li', 'В показаните дни засега не липсва нищо. Ако все пак някой текст го няма, на мястото му има бележка „Липсва“.')),
@@ -2676,9 +2683,41 @@ function weekdayOrder(day, { w, oct, week: { x: WX }, now, three = false }) {
   return r;
 }
 
+// Matins of Meatfare Saturday and of Cheesefare week: which hymns of the Lenten Triodion are sung, and what stays from the Octoechos and the Menaion (triodion/meatfare-saturday/, triodion/cheesefare-week/).
+// It gives the same lists as weekdayOrder (ordinary.js), which it calls. The page and the tests use it. key: c1 (Monday) to c6 (Saturday), m6; T: triodion/c1.json …; lent: triodion/lent.json; the others as for weekdayOrder.
+function triodionOrder(day, T, { key, w, tone, oct, week, now, lent }) {
+  const kinds = L => ({ hs: L.filter(h => !h.l), end: L.filter(h => h.l) }), octo = h => ({ ...h, book: 'октоих' });
+  // The two Saturdays: all of it is from the Triodion
+  if (key === 'm6' || key === 'c6') {
+    const x = { tri: key, men: false, cls: null, feast: null, note: [], third: null, can: T.can, season: false, after3: T.t, after6: T.u, exap: T.x, lauds: kinds(T.l) };
+    if (key === 'c6') return { ...x, note: day.cls === 'pol' ? ['Днес е и ден на празнуван светия. Типикът не казва как се съединява службата му със службата на преподобните отци. Тук е само службата на отците от триода.'] : [], sed: [{ hs: T.a }, { hs: T.b }], each: 1, dox: 'great', apost: null }; // each: the irmos is sung again at the end of every ode
+    return { ...x, sed: [weekdayOrder({ ...day, a: undefined, v: undefined }, { w, oct, week, now }).sed[0], null], dead: { hs: T.e, p: T.p }, dox: 'small', apost: [...oct.s.filter(h => !h.l).map(octo), ...T.s] };
+  }
+  // A saint with polyeleos, or the leave-taking of the Meeting: the service is all from the Menaion
+  if (day.cls === 'pol' || day.m === 'men') { const x = weekdayOrder(day, { w, oct, week, now }); return { ...x, note: [...x.note, day.cls === 'pol' ? 'През Сирната седмица службата на празнуван светия е само от минея. Триодът се оставя.' : 'В дните около Сретение службата е от минея. По Типика така е, когато в Сирната седмица се падне празник. За попразненството той не казва нищо отделно и изборът е наш.'] }; }
+  const bare = ({ a, b, ...d }) => d, x = weekdayOrder({ ...bare(day), ...(day.v && { v: Object.fromEntries(Object.entries(day.v).map(([k, d]) => [k, bare(d)])) }) }, { w, oct, week, now });
+  const strict = w === 3 || w === 5, odes = new Set(T.can.flatMap(c => Object.keys(c.own.o))), without = c => ({ ...c, own: { ...c.own, o: Object.fromEntries(Object.entries(c.own.o).filter(([n]) => !odes.has(n))) } });
+  const wk = week.x.map(octo), ours = x.exap.filter(h => h.book !== 'октоих' && h.l !== 'now' && h.l !== 'both'), end = x.apost.filter(h => h.l), theirs = end.some(h => h.l === 'glory') ? end : null;
+  Object.assign(x, {
+    tri: key, sed: [x.sed[0], { hs: T.b }],
+    // On Wednesday and Friday the Octoechos is left out; on the other days its canons lack the odes that the triodes have
+    can: [...x.can.filter(c => !strict || c.oct === undefined).map(c => c.oct === undefined ? c : without(c)), ...T.can],
+    // „Слава“ of the saint, where the Menaion has one, is sung after the hymn to the martyrs, with its Theotokion
+    apost: theirs ? [...T.s.filter(h => !h.l), ...theirs] : T.s,
+    exap: ours.length ? [...wk.slice(0, -1).map(({ l, ...h }) => h), ...ours.map((h, i) => i === ours.length - 1 ? { ...h, l: 'glory' } : h), { ...wk.at(-1), l: 'now' }] : wk,
+  });
+  if (!strict) return x;
+  const own = x.after6?.some(h => !h.title);
+  return Object.assign(x, {
+    strict: 1, trin: [lent.trin[`${tone}-${w}`], { ...lent.trin[`${tone}-g`], l: 'glory' }, { ...lent.trin[`${tone}-n`], l: 'now' }].map(h => ({ ...h, book: 'часослов' })), lauds: null, dox: 'small',
+    after6: own ? x.after6 : [{ ...lent.mart[`${tone}-${w}`], title: 'Мъченичен' }], // without a kontakion of the saint, the hymn to the martyrs of the tone
+    exap: [lent.exap[`${tone}-${w}`], { ...lent.exap[`${tone}-g`], l: 'glory' }, { ...lent.exap[`${tone}-n`], l: 'now' }].map(h => ({ ...h, g: tone, book: 'часослов' })),
+  });
+}
+
 /* ---- Matins of the ordinary weekdays ---- */
 // weekdayOrder (ordinary.js) has chosen what is sung: r.wk. Here it is put on the page, in the order of the Typikon (general/weekdays). A hymn that is not translated yet is shown in Church Slavonic, whatever the reader has chosen.
-const DATE = {}, OCTO = {}, WEEKDAY = {}, EVENING = {}; let COMMON, untold = 0; // ordinary/MM-DD, the Octoechos by tone and day, week-W, the Theotokia of the troparia; untold: how many hymns of the day wait for a translation
+const DATE = {}, OCTO = {}, WEEKDAY = {}, EVENING = {}, TRIOD = {}; let COMMON, untold = 0; // ordinary/MM-DD, the Octoechos by tone and day, week-W, the Theotokia of the troparia; untold: how many hymns of the day wait for a translation
 const SIGN = { m: 'Мъченичен', d: 'За починалите', b: 'Богородичен', k: 'Кръстобогородичен', x: 'Кръстобогородичен' }, wordsIn = h => h.t ?? h.bg;
 const cueOf = (...t) => { const s = t.filter(Boolean).join(', '); return s ? el('span.cue', cap(s) + '. ') : null; };
 const verse3 = v => [verseLine(v.bg), other('cu', v.cs), other('en', v.en)];
@@ -2715,44 +2754,57 @@ function underTitles(hs) {
 const words2 = (who, id, tag = 'p') => step(who, words3(tag, M.words[id]), '.alt');
 
 /* ---- the troparia, at „Господ е Бог“ and (end) after the last stichera ---- */
-function dayTroparia(r, end) {
+function dayTroparia(r, close) {
+  const end = close && !(r.tri && r.w === 6); // on the two Saturdays of the Triodion they are the same at the end as at the beginning
   const t = r.trop, L = t.list ?? [], [F] = t.feast ?? [], out = [], back = q => el('p', firstWords(TX.get(q.id).bg), el('span.cue', ' (повтаря се)'));
   if (t.one) return trop(t.one, end ? undefined : times(3));
   if (F && !end) out.push(...trop(F, times(2)));
-  L.forEach((q, i) => out.push(i === L.length - 1 && (F ? !end : i) ? glory('gl') : null, ...trop(q, !i && !F && !end ? times(2) : undefined)));
+  L.forEach((q, i) => out.push(i === L.length - 1 && (F ? !end : i) ? glory('gl') : null, ...trop(q, !i && !F && !close ? times(2) : undefined)));
   if (F) return [...out, glory(end ? 'both' : 'now'), ...(end ? trop(F) : [back(F)])];
+  if (t.theotokion.id) return [...out, glory('both'), ...trop(t.theotokion)];
   const n = t.theotokion.t ?? TX.get(t.theotokion.of).t, { sure, ev } = t.theotokion;
   out.push(glory(L.length > 1 ? 'now' : 'both'));
   if (end) return [...out, ...group('Богородичен', [{ ...WEEKDAY[r.w].end[n], g: n }])]; // „в конец утрени“
   if (sure) return [...out, ...his('Богородичен', { ...VTONE[n].dismT, g: n, bg: VTONE[n].dismT.t, f: 'octo' })];
   return [...out, ...group(ev === 2 || ev === 4 ? SIGN.x : SIGN.b, [{ ...EVENING[ev][n], g: n, book: 'часослов' }])];
 }
-function dayGod(r) { const t = toneNow(r); return [t ? el('p.cue', `„Господ е Бог“ се пее на глас ${t}, на който е тропарът.`) : null, ...[1, 2, 3, 4, 5].map(i => fixedStep('gospod', i)), box(dayTroparia(r))]; }
+function dayGod(r) { if (r.wk.strict || r.wk.dead) return dayAlleluia(r); const t = toneNow(r); return [t ? el('p.cue', `„Господ е Бог“ се пее на глас ${t}, на който е тропарът.`) : null, ...[1, 2, 3, 4, 5].map(i => fixedStep('gospod', i)), box(dayTroparia(r))]; }
 
 /* ---- sedalens ---- */
 const kathismaCue = r => r.kath?.length ? el('p.cue', 'В манастирите преди седалните се четат катизмите ', r.kath.flatMap((n, i, k) => [i ? i === k.length - 1 ? ' и ' : ', ' : '', link(`/psalter/kathisma/${n}/`, String(n))]), '. В енорийските храмове катизми не се четат.') : null;
 function daySedalens(r) {
+  if (r.wk.strict) return strictSedalens(r);
   const out = [kathismaCue(r)], S = steps('katizmi'), put = (n, x) => out.push(box(group(`Седални след ${n} стихословие`, x.hs)));
-  S.forEach((x, i) => { if (x.slot === 'sed1') put('първото', r.wk.sed[0]); else if (x.slot === 'sed2') put('второто', r.wk.sed[1]); else if (!x.slot) out.push(fixedStep('katizmi', i)); });
+  S.forEach((x, i) => { if (!r.wk.sed[1] && i > 7) return; if (x.slot === 'sed1') put('първото', r.wk.sed[0]); else if (x.slot === 'sed2') put('второто', r.wk.sed[1]); else if (!x.slot) out.push(fixedStep('katizmi', i)); });
   if (r.wk.third) { for (const i of [16, 17, 18, 19, 20, 21]) out.push(fixedStep('polieley', i)); put('третото', r.wk.third); }
   return out;
 }
 
 /* ---- the canons ---- */
-const canonTitle = w => w === 'покаен' ? 'Покаен канон' : /^трипеснец/.test(w) ? cap(w) : `Канон ${w}`, bookOf = c => c.oct !== undefined ? 'октоих' : c.own.book ?? 'миней';
+const canonTitle = w => w === 'покаен' ? 'Покаен канон' : /^(друг )?трипеснец/.test(w) ? cap(w) : `Канон ${w}`, bookOf = c => c.oct !== undefined ? 'октоих' : c.own.book ?? 'миней';
 const ofMother = x => /Богородица/.test(x.w), hymnsOf = (c, n) => (c.own.o[n]?.h ?? []).map(h => ({ ...h, book: bookOf(c) })), irmosOf = (c, n) => c.own?.o[n]?.i ? { ...c.own.o[n].i, book: bookOf(c) } : null;
 const idOf = c => `canon/${c.own.from ?? c.own.t + c.own.w}`, plea3 = x => [el('p.refrain', el('span.cue', 'Припев: '), x[0]), other('cu', x[1]), other('en', x[2])], refrain3 = r => plea3([r.bg, r.cs, r.en]);
 // The canon whose irmos is sung at the end of an ode: the last one that has the ode (a canon of three odes lacks the others)
-const lastWith = (r, n) => r.wk.can.findLast(c => irmosOf(c, n));
+// In Cheesefare week the irmos of the sixth ode is always the Menaion's, and that of the third too, except on Wednesday (triodion/cheesefare-week/#matins)
+const ofMenaion = (r, n) => r.wk.tri?.[0] === 'c' && !r.wk.each && (n === 6 || n === 3 && r.wk.tri !== 'c3'), lastWith = (r, n) => r.wk.can.findLast(c => irmosOf(c, n) && !(c.own.tri && ofMenaion(r, n)));
+const lastIn = (r, n) => r.wk.can.findLast(c => c.k || hymnsOf(c, n).length);
 // One canon in one ode. was: the irmos of the canon before; the last canon has „Слава“ and „И сега“ before its last two troparia
 function dayCanon(r, c, n, was) {
   if (c.k) return { box: canonBlock(r, c, n, true), hs: [] };
-  const x = c.own, i = irmosOf(c, n), hs = hymnsOf(c, n), last = c === r.wk.can.at(-1), id = idOf(c), out = []; let said = null;
+  const x = c.own, i = irmosOf(c, n), hs = hymnsOf(c, n), last = c === lastIn(r, n), id = idOf(c), out = [], close = x.tri ? hs.findLastIndex(h => 'bx'.includes(h.k?.[0] ?? '-')) : -1; let said = null;
   if (!i && !hs.length) return null;
   const same = was && i && letters(was.cs) === letters(i.cs), blessed = () => n === 8 ? words3('p.resp.glory', M.words.ode8) : glory('gl'), pray = (key, y) => { if (said !== key) out.push(y); said = key; };
   if (i) out.push(same ? againOf(i, 'p.irmos', el('span.cue', 'Ирмос: '), ' (същият)') : told('p.irmos', i, el('span.cue', 'Ирмос: '), id));
   hs.forEach((h, j) => {
-    const left = hs.length - j, mother = h.k?.[0] === 'b';
+    const left = hs.length - j, mother = h.k?.[0] === 'b' || x.tri && h.k?.[0] === 'x';
+    if (x.tri) { // a canon of the Triodion: „Слава“ and „И сега“ in the last one, and after them sometimes a troparion more
+      if (h.k?.[0] === 'z') pray('z', plea3(M.words.lord));
+      else if (last && j === close) out.push(glory('now'));
+      else if (last && j === close - 1) out.push(blessed());
+      else if (mother) pray('b', plea3(M.words.mother));
+      else if (h.k?.[0] === 't') pray('t', plea3(M.words.trinity3));
+      else pray('own', refrain3(x.r));
+    } else
     if (last && left === 1) { if (!mother && !ofMother(x) && hs.length > 1) out.push(blessed()); out.push(glory('now')); }
     else if (last && left === 2 && (hs[j + 1].k?.[0] === 'b' || ofMother(x))) out.push(blessed());
     else if (mother && !ofMother(x)) pray('b', plea3(M.words.mother));
@@ -2768,7 +2820,8 @@ function dayOde(r, n) {
   for (const c of r.wk.can) { const x = dayCanon(r, c, n, was); if (!x) continue; out.push(x.box); hs.push(...x.hs); if (x.i) was = x.i; if (x.id && x.hs.some(h => wordsIn(h) && !h.src)) id ??= x.id; }
   out.push(fromBooks(hs, id));
   if (r.kat.length) out.push(n === 8 ? beforeKatavasia() : null, katavasia(r, n));
-  else if (n === 3 || n === 6) out.push(againOf(irmosOf(lastWith(r, n), n), 'p.kat', el('span.cue', 'Катавасия: '), ' (ирмосът на последния канон се повтаря)'));
+  else if (r.wk.each) out.push(n === 8 ? beforeKatavasia() : null, againOf(irmosOf(lastWith(r, n), n), 'p.kat', el('span.cue', 'Катавасия: '), ' (ирмосът се повтаря)'));
+  else if (n === 3 || n === 6) out.push(againOf(irmosOf(lastWith(r, n), n), 'p.kat', el('span.cue', 'Катавасия: '), ofMenaion(r, n) ? ' (ирмосът на канона от минея се повтаря)' : ' (ирмосът на последния канон се повтаря)'));
   return out;
 }
 // The irmos of the last canon that is sung after the ninth ode is read: that of the eighth, and with „По-почитана“ that of the ninth
@@ -2790,24 +2843,28 @@ function remembered(r) {
   const by = [['неговите', 'Того́', 'his'], ['нейните', 'Тоя́', 'her'], ['техните', 'Те́х', 'their']][whose];
   return [titled('Паметта на деня'), words3('p', [`${when[0]} ${what[0]}. По ${by[0]} молитви, Христе Боже, помилуй и спаси ни. Амин.`, `${when[1]} ${what[1]}. ${by[1]} моли́твами, Христе́ Бо́же, поми́луй и спаси́ нас. Ами́нь.`, `${when[2]} ${what[2]}. Through ${by[2]} prayers, O Christ God, have mercy on us and save us. Amen.`])];
 }
+const hymnsOf2 = c => c.own?.o[2]?.h ?? []; // the second ode, which only some canons of the Triodion have
 function dayCanons(r) {
-  const season = r.kat.length, out = [el('p.cue', `Припевът се казва преди всеки тропар. Тук е написан само веднъж, пред първия. ${season ? 'В края на всяка песен се пее катавасията.' : 'След трета и шеста песен се пее ирмосът на последния канон. Седма, осма и девета песен се четат без прекъсване.'}`), odeLinks()];
-  for (const n of season ? [1, 3, 4, 5, 6, 7, 8] : [1, 3, 4, 5, 6, 7, 8, 9]) {
+  // On Meatfare Saturday nothing is said after the sixth ode of the three feasts that the Typikon moves to the Friday (february/10/#3, february/24/#3, march/9/#2)
+  const season = r.kat.length, whole = season || r.wk.each, two = r.wk.can.some(c => hymnsOf2(c).length), odes = [1, ...(two ? [2] : []), 3, 4, 5, 6, 7, 8, 9];
+  const how = season ? 'В края на всяка песен се пее катавасията.' : r.wk.each ? 'В края на всяка песен ирмосът се повтаря.' : (r.wk.tri === 'c3' ? 'След трета песен се пее ирмосът на последния трипеснец, а след шеста – на канона от минея.' : ofMenaion(r, 6) ? 'След трета и шеста песен се пее ирмосът на канона от минея.' : 'След трета и шеста песен се пее ирмосът на последния канон.') + ' Седма, осма и девета песен се четат без прекъсване.';
+  const out = [el('p.cue', `Припевът се казва преди всеки тропар. Тук е написан само веднъж, пред първия. ${how}`), odeLinks(odes)];
+  for (const n of whole ? odes.slice(0, -1) : odes) {
     out.push(dayOde(r, n));
     if (n === 3 || n === 6) out.push(litany(n === 3 ? 'exc3' : 'exc6'), underTitles(n === 3 ? r.wk.after3 : r.wk.after6));
-    if (n === 6) out.push(remembered(r));
+    if (n === 6) out.push(r.wk.tri === 'm6' && ['02-10', '02-24', '03-09'].includes(r.md) ? null : remembered(r), r.wk.tri && r.w === 6 ? words3('p', M.words['mem_' + r.wk.tri]) : null);
   }
-  if (!season) out.push(titled('След девета песен'), beforeKatavasia(), sungIrmos(r, 8));
+  if (!whole) out.push(titled('След девета песен'), beforeKatavasia(), sungIrmos(r, 8));
   return [...out, season ? katavasiaeFrom(r) : null];
 }
 function dayMagnificat(r) {
   const out = [];
-  steps('velichanie').forEach((x, i) => { if (!x.slot) out.push(fixedText(x)); else out.push(box(r.kat.length ? dayOde(r, 9) : [titled('Девета песен'), sungIrmos(r, 9)])); });
+  steps('velichanie').forEach((x, i) => { if (!x.slot) out.push(fixedText(x)); else out.push(box(r.kat.length || r.wk.each ? dayOde(r, 9) : [titled('Девета песен'), sungIrmos(r, 9)])); });
   return out;
 }
 
 /* ---- from the exapostilaria to the end ---- */
-const dayExap = r => box(group(r.wk.exap.filter(h => !h.rep).length > 1 ? 'Светилни' : 'Светилен', r.wk.exap.map(h => h.book === 'октоих' || h.l === 'now' || h.l === 'both' ? h : { ...h, name: h.of ?? (r.wk.men ? null : r.st.length ? 'на светията' : 'на празника') })));
+const dayExap = r => box(group(r.wk.exap.filter(h => !h.rep).length > 1 ? 'Светилни' : 'Светилен', r.wk.exap.map(h => h.book === 'октоих' || h.book === 'триод' || h.l === 'now' || h.l === 'both' ? h : { ...h, name: h.of ?? (r.wk.men ? null : r.st.length ? 'на светията' : 'на празника') })));
 function dayLauds(r) {
   const x = r.wk.lauds;
   if (!x) return [el('p.cue', 'Днес няма хвалитни стихири. Трите псалма се четат.'), ...[148, 149, 150].map(n => PLAY.ps(n, M.psalms[n]))];
@@ -2822,7 +2879,7 @@ function smallDoxology(r) {
 const WITH_LITURGY = 'Когато след утренята има Литургия, Апостолът и Евангелието не се четат тук, а сугубата ектения свещеникът прочита тихо по време на стиховните.';
 function dayGreat(r) {
   const out = []; steps('slavoslovie').forEach((x, i) => { if (!x.slot && x.k !== 'today') out.push(fixedText(x)); });
-  return [...out, box(dayTroparia(r, true), el('p.cue', 'Когато след утренята има Литургия, пее се само тропарът от минея, без Богородичния.'))];
+  return [...out, box(dayTroparia(r, true), r.wk.tri ? null : el('p.cue', 'Когато след утренята има Литургия, пее се само тропарът от минея, без Богородичния.'))];
 }
 function dayAposticha(r) { return [box(group('Стихири на стиховните', r.wk.apost)), words2('Четец', 'good'), ...[4, 5, 6, 7, 8, 9, 10, 11].map(i => fixedStep('nachalo', i)), box(dayTroparia(r, true))]; }
 function dayEnd(r) {
@@ -2833,28 +2890,60 @@ function dayEnd(r) {
 function dayParts(r) {
   const x = r.wk, pol = x.cls === 'pol', great = x.dox === 'great';
   return [['nachalo', 'Начало', opening, 'Така започва утренята, когато преди нея не е четена полунощница.'], ['shestopsalmie', 'Шестопсалмие', sixPsalms], ['velika', 'Велика ектения', () => steps('velika').map((_, i) => fixedStep('velika', i))],
-    ['gospod', '„Господ е Бог“ и тропари', dayGod], ['katizmi', 'Седални', daySedalens], pol ? ['polieley', 'Полиелей, степенна и прокимен', polyeleosPart] : null,
+    ['gospod', x.strict ? '„Алилуя“ и троични песни' : x.dead ? '„Алилуя“ и тропари' : '„Господ е Бог“ и тропари', dayGod], ['katizmi', 'Седални', daySedalens], x.dead ? ['polieley', 'Псалом 118 и тропари за починалите', dayDeparted] : null, pol ? ['polieley', 'Полиелей, степенна и прокимен', polyeleosPart] : null,
     ['evangelie', pol ? 'Евангелие и псалом 50' : 'Псалом 50', gospelPart], ['kanon', x.can.length > 1 ? 'Канони' : 'Канон', q => box(dayCanons(q)), r.kat.length ? 'Песни 1–8.' : null], ['velichanie', r.kat.length ? 'Девета песен' : 'Песен на Пресвета Богородица', dayMagnificat],
-    ['svetilni', 'Светилни', dayExap], ['hvalitni', x.lauds ? 'Хвалитни псалми и стихири' : 'Хвалитни псалми', dayLauds],
+    ['svetilni', x.strict ? 'Великопостни светилни' : 'Светилни', dayExap], ['hvalitni', x.lauds ? 'Хвалитни псалми и стихири' : 'Хвалитни псалми', dayLauds],
     ...(great ? [['slavoslovie', 'Велико славословие', dayGreat], ['ektenii', 'Ектении и отпуст', endPart]]
-      : [['slavoslovie', 'Всекидневно славословие', smallDoxology], ['prositelna', 'Просителна ектения', () => { last = null; return steps('ektenii').slice(11, 29).map(fixedText); }], ['stihovni', 'Стихири на стиховните и тропари', dayAposticha], ['ektenii', 'Сугуба ектения и отпуст', dayEnd, WITH_LITURGY]])].filter(Boolean);
+      : [['slavoslovie', 'Всекидневно славословие', smallDoxology], ['prositelna', 'Просителна ектения', () => { last = null; return steps('ektenii').slice(11, 29).map(fixedText); }], ...(x.strict ? [['stihovni', 'Стихири на стиховните', r => [box(group('Стихири на стиховните', r.wk.apost))]], ['kray', 'Край с молитвата на св. Ефрем', strictEnd]] : [['stihovni', 'Стихири на стиховните и тропари', dayAposticha], ['ektenii', 'Сугуба ектения и отпуст', dayEnd, WITH_LITURGY]])])].filter(Boolean);
+}
+
+/* ---- what the weeks of the Lenten Triodion have of their own (lent.js) ---- */
+const spoken = (who, w, cue) => step(who, words3('p', w, cue), '.alt');
+// „Алилуя“ in the place of „Господ е Бог“: for the departed in the eighth tone with their troparia, in the Lenten order in the tone of the week with the hymns to the Trinity
+function dayAlleluia(r) {
+  const x = r.wk, V = x.dead ? ['dal1', 'dal2', 'dal3'] : ['al1', 'al2', 'al3', 'al4'];
+  return [titled('Алилуя', x.dead ? 8 : r.tone), el('p.cue', `Пее се вместо „Господ е Бог“, ${x.dead ? 'на осми глас' : 'на гласа на седмицата'}, след всеки от стиховете.`), spoken('Певец', M.words.alle),
+    V.map((k, i) => [spoken('Певец', M.words[k], `Стих ${i + 1}: `), again3(M.words.alle[0])]), x.dead ? box(dayTroparia(r)) : box(group('Троични песни', x.trin))];
+}
+// In the Lenten order there is no litany after the hymns to the Trinity nor between the sedalens
+function strictSedalens(r) {
+  const between = () => [glory('both'), fixedStep('polieley', 15), fixedStep('nachalo', 7), glory('both')];
+  return [kathismaCue(r), box(group('Седални след първото стихословие', r.wk.sed[0].hs)), el('p.cue', 'Между седалните не се казва ектения, а само:'), ...between(), box(group('Седални след второто стихословие', r.wk.sed[1].hs))];
+}
+// Psalm 118 and the troparia for the departed between its verses
+function dayDeparted(r) {
+  const { hs, p } = r.wk.dead;
+  return [el('p.cue', 'Пее се ', link('/psalter/kathisma/17/', 'псалом 118'), ', а след него тропарите за починалите.'), titled('Тропари за починалите', 5), fixedStep('polieley', 3),
+    box(hs.map((h, i) => [i && !h.l ? againOf({ t: steps('polieley')[3].t.at(-1)[1] }, 'p.refrain') : null, ...each(h, 5)]), fromBooks(hs)), fixedStep('polieley', 15), el('p.cue', 'Малка ектения:'), ...[16, 17, 18, 19, 20, 21].map(i => fixedStep('polieley', i)), box(group('Седален', p))];
+}
+// The end with the prayer of St Ephrem: the Book of Hours, 1996, p. 64–66
+function strictEnd(r) {
+  last = null;
+  return [words2('Четец', 'good'), ...[4, 5, 6, 7, 8, 9, 10, 11].map(i => fixedStep('nachalo', i)), box(titled('Тропар', null), words3('p.hymn', M.words.temple), el('p.src', source({ s: 'syn', p: 65 }), '.', englishDraft())),
+    say('Четец', 'mercy', 'Господи, помилуй!', el('span.n', ' (четиридесет пъти)')), glory('both'), fixedStep('ektenii', 35), spoken('Четец', M.words.bless), fixedStep('ektenii', 31), fixedStep('ektenii', 32), fixedStep('ektenii', 33), ...PLAY.ephrem(M.ephrem),
+    el('p.cue', 'Отпуст няма. Веднага започва ', link(`/hours/#${r.d}`, 'Първият час'), '. Днес литургия не се служи.')];
 }
 
 /* ---- what stands above and below the service ---- */
-const kindOfDay = r => (r.wk.men ? 'В дните около празник' : 'Делнична') + `, глас ${r.tone}` + ({ pol: ', с полиелей', great: ', с велико славословие' }[r.wk.cls] ?? '');
-const GROUPS = r => [r.wk.men ? 'feast' : null, r.wk.cls === 'pol' ? 'saint' : null, r.w === 6 ? 'saturday' : null, 'weekday'].filter(Boolean);
+const kindOfDay = r => r.wk.tri === 'm6' ? 'За починалите, от триода' : r.wk.tri === 'c6' ? 'На всички преподобни отци, от триода' : (r.wk.strict ? 'Делнична, по великопостния ред' : r.wk.tri ? 'Делнична, с песни от триода' : r.wk.men ? 'В дните около празник' : 'Делнична') + `, глас ${r.tone}` + ({ pol: ', с полиелей', great: ', с велико славословие' }[r.wk.cls] ?? '');
+const GROUPS = r => r.wk.tri ? r.w === 6 || r.wk.strict ? [] : ['weekday'] : [r.wk.men ? 'feast' : null, r.wk.cls === 'pol' ? 'saint' : null, r.w === 6 ? 'saturday' : null, 'weekday'].filter(Boolean);
 const DAY_NOTES = r => [...r.wk.note,
   ...(untold ? [`На съвременен български още не са преведени ${untold === 1 ? 'една песен' : `${untold} песни`} от тази утреня. Дадени са на църковнославянски. Преводите се добавят постепенно.`] : []),
+  ...(r.wk.tri ? ['Песните от триода и от минея се превеждат от славянските книги. Триод и миней на съвременен български нямаме.'] : []),
+  ...(r.wk.dead ? ['Триодът поставя пред канона за починалите и канона на светията, на когото е храмът. По Типика каноните са само от триода.', 'Припевът на канона за починалите не е написан в триода. Изборът е наш.', 'Трите стихири за починалите на стиховните са от октоиха, на гласа на седмицата, както казват Типикът и триодът.'] : []),
+  ...(r.wk.each ? ['Припевът на канона не е написан в триода. Изборът е наш.'] : []),
+  ...(r.wk.strict && r.wk.after6[0].title ? ['Светията няма свой кондак. По Типика на мястото му се чете мъченичният на гласа.'] : []),
+  ...(r.wk.tri && r.w !== 6 ? ['Припевите на трипеснеците са по общото указание на Типика за Великия пост. За Сирната седмица той не ги дава отделно.'] : []),
   'Каноните са дадени цели, с ирмосите на всеки от тях. Припевът към Пресвета Богородица пред последния тропар на каноните, които не са последни, е общоприетият: в книгите той не е написан. Изборът е наш.',
   ...(r.w === 6 && r.wk.can.at(-1).oct !== undefined && r.wk.can.length > 1 ? ['В събота каноните на светията се четат преди канона от октоиха.'] : []),
   ...(r.w === 6 && r.wk.can.some(c => c.own?.rs) ? ['Където в канона от октоиха има повече тропари, отколкото припеви дава Типикът, третият припев се повтаря.'] : []),
   ...(r.wk.dox === 'small' ? ['Всекидневното славословие е съставено от думите на великото славословие в Служебника, в реда на славянския Часослов.'] : [])];
 // Loading: first the date and the Octoechos of the day, then what they name
 async function loadDay(r) {
-  const k = weekId(r), th = r.trop.theotokion, n = th && (th.t ?? TX.get(th.of).t), at = async (m, key, f) => { m[key] ??= await get(f); };
-  await Promise.all([at(DATE, r.md, `ordinary/${r.md}.json`), at(OCTO, k, `ordinary/oct-${k}.json`), at(WEEKS, k, `weekday/${k}.json`), at(WEEKDAY, r.w, `ordinary/week-${r.w}.json`), get('ordinary/now.json').then(x => { COMMON = x; }),
-    th ? th.sure ? at(VTONE, n, `../vespers/tone/${n}.json`) : at(EVENING, th.ev, `../vespers/theotokia/${th.ev}.json`) : null]);
-  const x = r.wk = weekdayOrder(DATE[r.md], { w: r.w, oct: { ...WEEKS[k], ...OCTO[k] }, week: WEEKDAY[r.w], now: COMMON, three: r.three });
+  const k = weekId(r), T = r.tri, th = ['c3', 'c5'].includes(T) || r.trop.theotokion?.id ? null : r.trop.theotokion, n = th && (th.t ?? TX.get(th.of).t), at = async (m, key, f) => { m[key] ??= await get(f); };
+  await Promise.all([T === 'm6' ? null : at(DATE, r.md, `ordinary/${r.md}.json`), at(OCTO, k, `ordinary/oct-${k}.json`), at(WEEKS, k, `weekday/${k}.json`), at(WEEKDAY, r.w, `ordinary/week-${r.w}.json`), get('ordinary/now.json').then(x => { COMMON = x; }),
+    th ? th.sure ? at(VTONE, n, `../vespers/tone/${n}.json`) : at(EVENING, th.ev, `../vespers/theotokia/${th.ev}.json`) : null, T ? at(TRIOD, T, `triodion/${T}.json`) : null, T === 'c3' || T === 'c5' ? at(TRIOD, 'lent', 'triodion/lent.json') : null]);
+  const of = { w: r.w, oct: { ...WEEKS[k], ...OCTO[k] }, week: WEEKDAY[r.w], now: COMMON }, x = r.wk = T ? triodionOrder(T === 'm6' ? { can: [] } : DATE[r.md], TRIOD[T], { ...of, key: T, tone: r.tone, lent: TRIOD.lent }) : weekdayOrder(DATE[r.md], { ...of, three: r.three });
   r.canons = x.can; r.kat = x.season ? r.season : [];
   if (x.cls === 'pol') Object.assign(r, { pol: ['134', '135'], magn: { id: x.pol.magn }, ant: 'own', prok: x.pol.prok ? { own: x.pol.prok } : { k: x.pol.prokOf }, gos: { ref: x.gos }, ask: { who: x.pol.ask } });
   return new Set([...x.can.filter(c => c.k).map(c => c.k), ...(x.pol?.prokOf ? [x.pol.prokOf] : [])]); // the services of the feasts that it takes something from
